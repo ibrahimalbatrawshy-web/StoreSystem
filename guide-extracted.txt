@@ -1,0 +1,508 @@
+--- PAGE 1 ---
+Store Management System  Architecture Guide
+Page 1
+STORE MANAGEMENT SYSTEM
+ POS  Inventory  Purchasing  Customers  Finance
+ 
+ Database Architecture & Project Guide
+ 
+A practical blueprint for an offline-first desktop application using C#, WPF, SQL Server, EF Core,
+ MVVM, and layered architecture.
+ 
+ Development reference  Version 1.0
+ 
+
+--- PAGE 2 ---
+Store Management System  Architecture Guide
+Page 2
+1. Project Overview
+This application is designed for a kiosk, grocery, or supermarket. It manages products, prices, purchases, sales, stock,
+customers, suppliers, payments, expenses, cashier shifts, and reports.
+The first release targets one store and works offline. Warehouses/stock locations are included in the schema to make
+future expansion easier.
+Main objectives
+ Fast point-of-sale with barcode scanning.
+ Support piece, package, and fractional/weighted quantities.
+ Retail and wholesale price levels.
+ Cash, credit, partial payments, and account statements.
+ Accurate stock history and financial auditability.
+ Maintainable, testable architecture.
+2. Technology Stack
+Technology
+Role
+C# / .NET 10 LTS
+Language and runtime
+WPF
+Windows desktop UI and data binding
+SQL Server
+Relational storage and transactional consistency
+Entity Framework Core
+ORM, migrations, queries, persistence
+MVVM
+Separates UI, state, and logic
+Dependency Injection
+Composition of services and dependencies
+QuestPDF (optional)
+Receipts, invoices, printable reports
+3. Application Architecture
+Keep the business rules independent from the WPF screens and database implementation.
+Layer
+Responsibilities
+Examples
+Presentation
+WPF screens, ViewModels, navigation, display validation
+POS view, Product ViewModel
+Application
+Use cases, orchestration, DTOs, interfaces
+CreateSale, ReceivePurchase,
+ApplyPayment
+Domain
+Entities and business rules
+Invoice rules, stock constraints
+Infrastructure
+EF Core, SQL, printing, backups
+DbContext, migrations
+Typical request flow
+WPF View
+ViewModel → Application Use Case
+Domain rules / validation
+Infrastructure / EF Core
+SQL Server transaction
+4. Functional Modules
+Product Catalog & Pricing
+
+
+--- PAGE 3 ---
+Store Management System  Architecture Guide
+Page 3
+Categories, brands, units, products, unit conversions, barcodes, price types, and price history. Supports piece, package,
+and weighted products.
+Inventory
+Warehouses, stock movements, adjustments, stock counts, damaged goods, and stock-balance projections. Movements
+are the audit trail.
+Purchasing & Suppliers
+Supplier profiles, purchase invoices and lines, purchase returns, supplier payments, supplier ledger, payment allocation
+Sales & POS
+Barcode cart, unit selection, discounts, sales invoices/lines, split payments, returns, and receipts
+Customers & Credit
+Customer accounts, credit terms, periodic accounts, payments, allocations, and statements
+Cash & Expenses
+Cash registers, cashier sessions, opening/closing, expenses, cash transactions, expected-vs-actual reconciliation
+Users & Security
+Users, roles, permissions, role assignments, and audit logs
+Reports & Backup
+Sales, profit, inventory, debt aging, cash reports, exports, backup and restore
+
+
+--- PAGE 4 ---
+Store Management System  Architecture Guide
+Page 4
+5. Database Table Catalog
+Core tables are listed below. PK means Primary Key; FK means Foreign Key. This is the conceptual schema reference;
+exact column types and constraints are finalized during implementation.
+A. Product Catalog & Pricing
+Table
+Core fields & purpose
+Categories
+CategoryId PK, ParentCategoryId FK nullable, Name, Description, IsActive, CreatedAt
+Nested product categories.
+Brands
+BrandId PK, Name, Description, IsActive
+Brand lookup.
+Units
+UnitId PK, Code, Name, AllowsFraction, IsActive
+Piece, kg, g, liter, pack, etc.
+Products
+ProductId PK, SKU, Name, CategoryId FK, BrandId FK nullable, BaseUnitId FK, IsWeighted,
+MinimumStock, IsActive, timestamps, RowVersion
+Main product details and stock behavior.
+ProductUnits
+ProductUnitId PK, ProductId FK, UnitId FK, ConversionToBase, default sale/purchase flags, IsActive
+Unit conversions per product.
+ProductBarcodes
+BarcodeId PK, ProductId FK, ProductUnitId FK, Barcode unique, IsPrimary, CreatedAt
+One or multiple barcodes per product/unit.
+PriceTypes
+PriceTypeId PK, Code unique, Name, IsActive
+PURCHASE, RETAIL, WHOLESALE.
+ProductUnitPrices
+PriceId PK, ProductUnitId FK, PriceTypeId FK, Price decimal(18,4), EffectiveFrom/To, IsActive,
+CreatedAt
+Historical unit prices.
+B. Purchasing & Inventory
+Table
+Core fields & purpose
+SupplierTypes
+SupplierTypeId PK, Name
+Company, wholesaler, distributor, individual.
+Suppliers
+SupplierId PK, SupplierTypeId FK, CreditTermsId FK (planned), Name, Phone, Address, TaxNumber,
+IsActive
+Supplier profile.
+PurchaseInvoices
+PurchaseInvoiceId PK, SupplierId FK, InvoiceNumber, PurchaseDate, SubTotal, Discount, Total, Status,
+UserId FK
+Purchase header.
+PurchaseInvoiceItems
+PurchaseInvoiceItemId PK, PurchaseInvoiceId FK, ProductId FK, ProductUnitId FK, Quantity, UnitCost,
+Discount, Total
+Purchase lines.
+PurchaseReturns
+PurchaseReturnId PK, SupplierId FK, PurchaseInvoiceId FK nullable, ReturnDate, Total, Status
+Return header.
+PurchaseReturnItems
+PurchaseReturnItemId PK, PurchaseReturnId FK, ProductId FK, ProductUnitId FK, Quantity, UnitCost,
+Total, Condition
+Returned items.
+Warehouses
+WarehouseId PK, Name, IsActive
+Store or stock locations.
+StockMovements
+StockMovementId PK, ProductId FK, WarehouseId FK, ProductUnitId FK, MovementDate,
+QuantityBase, MovementType, ReferenceType/Id
+Immutable stock history in base units.
+StockAdjustments
+StockAdjustmentId PK, WarehouseId FK, AdjustmentDate, Reason, Status, UserId FK
+Adjustment document.
+StockAdjustmentItems
+StockAdjustmentItemId PK, StockAdjustmentId FK, ProductId FK, QuantityDeltaBase, Reason
+Adjustment details.
+StockBalances
+ProductId + WarehouseId key, QuantityBase, UpdatedAt
+Cached on-hand projection; reconcile with movements.
+C. Sales, Customers & Credit
+Table
+Core fields & purpose
+CustomerTypes
+CustomerTypeId PK, Name
+Customer classification.
+
+
+--- PAGE 5 ---
+Store Management System  Architecture Guide
+Page 5
+Table
+Core fields & purpose
+CreditTerms
+CreditTermsId PK, Name, DueDays, BillingCycle, CreditLimit
+Due rules such as 10/15/30 days or monthly.
+Customers
+CustomerId PK, CustomerTypeId FK, CreditTermsId FK nullable, Name, Phone, Address, CreditLimit,
+IsActive
+Customer profile.
+CreditPeriods
+CreditPeriodId PK, CustomerId FK, StartDate, EndDate, DueDate, OpeningBalance, Status
+Periodic account cycle.
+SalesInvoices
+SalesInvoiceId PK, CustomerId FK nullable, UserId FK, CreditPeriodId FK nullable, InvoiceNumber,
+InvoiceDate, SubTotal, Discount, Total, Status
+Sales header; anonymous cash sale may omit customer.
+SalesInvoiceItems
+SalesInvoiceItemId PK, SalesInvoiceId FK, ProductId FK, ProductUnitId FK, Quantity, UnitPrice,
+Discount, Total, CostAtSale
+Invoice lines and cost snapshot.
+SalesReturns
+SalesReturnId PK, SalesInvoiceId FK, CustomerId FK, ReturnDate, Total, Status
+Return header.
+SalesReturnItems
+SalesReturnItemId PK, SalesReturnId FK, ProductId FK, ProductUnitId FK, Quantity, UnitPrice,
+Condition, Total
+Return lines; condition affects stock.
+CustomerPayments
+CustomerPaymentId PK, CustomerId FK, UserId FK, PaymentDate, Amount, PaymentNumber, Notes
+Customer payment record.
+PaymentMethods
+PaymentMethodId PK, Code, Name
+Cash, card, other.
+PaymentAllocations
+PaymentAllocationId PK, CustomerPaymentId FK, SalesInvoiceId FK, AllocatedAmount
+Payment applied to invoice(s); supports partial/unallocated.
+CustomerTransactions
+CustomerTransactionId PK, CustomerId FK, TransactionDate, TransactionType, Debit, Credit,
+ReferenceType/Id
+Customer ledger.
+D. Supplier Finance, Cash & Expenses
+Table
+Core fields & purpose
+SupplierPayments
+SupplierPaymentId PK, SupplierId FK, UserId FK, PaymentMethodId FK, PaymentDate, Amount,
+PaymentNumber, Notes
+Money paid to suppliers.
+SupplierPaymentAllocations
+SupplierPaymentAllocationId PK, SupplierPaymentId FK, PurchaseInvoiceId FK, AllocatedAmount
+Payment-to-bill links.
+SupplierTransactions
+SupplierTransactionId PK, SupplierId FK, TransactionDate, TransactionType, Debit, Credit,
+ReferenceType/Id
+Supplier ledger.
+CashRegisters
+CashRegisterId PK, Name, IsActive
+Cash drawers/registers.
+CashSessions
+CashSessionId PK, CashRegisterId FK, UserId FK, OpenedAt, ClosedAt, OpeningBalance,
+ExpectedClosing, ActualClosing, Difference, Status
+Cashier shift/session.
+CashTransactions
+CashTransactionId PK, CashSessionId FK, UserId FK, TransactionDate, TransactionType, Amount,
+ReferenceType/Id, Notes
+Cash in/out and corrections.
+ExpenseCategories
+ExpenseCategoryId PK, Name, IsActive
+Expense classification.
+Expenses
+ExpenseId PK, ExpenseCategoryId FK, CashSessionId FK nullable, UserId FK, ExpenseDate, Amount,
+Description
+Expenses.
+SalesPayments
+SalesPaymentId PK, SalesInvoiceId FK, PaymentMethodId FK, CashSessionId FK nullable, Amount,
+PaymentDate
+Invoice tender records.
+E. Users & Audit
+Table
+Core fields & purpose
+Users
+UserId PK, Username unique, PasswordHash, FullName, IsActive, CreatedAt
+User identity; never store plaintext passwords.
+Roles
+RoleId PK, Name unique, Description
+Role groups.
+
+
+--- PAGE 6 ---
+Store Management System  Architecture Guide
+Page 6
+Table
+Core fields & purpose
+Permissions
+PermissionId PK, Code unique, Name
+Permission catalog.
+UserRoles
+UserRoleId PK, UserId FK, RoleId FK
+Many-to-many user/role junction.
+RolePermissions
+RolePermissionId PK, RoleId FK, PermissionId FK
+Many-to-many role/permission junction.
+AuditLogs
+AuditLogId PK, UserId FK nullable, ActionDate, EntityName, EntityId, ActionType, Details
+Change/action audit.
+
+
+--- PAGE 7 ---
+Store Management System  Architecture Guide
+Page 7
+6. Relationships & Master ERD Guide
+Use connected sub-diagrams rather than one overcrowded diagram. Each table box should show its PK and FK columns;
+label relationships with 1-to-many where appropriate.
+ Categories → Categories: optional parent for nested categories; Categories → Products: one category contains many
+products.
+ Brands → Products: optional brand relationship.
+ Products → ProductUnits → ProductUnitPrices: units and prices belong to product-specific selling/purchasing units.
+ Products/ProductUnits → ProductBarcodes: barcodes identify product and unit/package.
+ Suppliers → PurchaseInvoices → PurchaseInvoiceItems: purchase history and invoice details.
+ PurchaseInvoices → PurchaseReturns → PurchaseReturnItems: supplier return trail.
+ Products + Warehouses → StockMovements and StockBalances: stock by item and location.
+ Customers → SalesInvoices → SalesInvoiceItems: customer sales history; CustomerId can be null for anonymous sale.
+ SalesInvoices → SalesPayments: split tenders; SalesInvoices may have multiple payment rows.
+ CustomerPayments → PaymentAllocations → SalesInvoices: account payment allocations.
+ Suppliers → SupplierPayments → SupplierPaymentAllocations → PurchaseInvoices: supplier payment allocation.
+ CashRegisters → CashSessions → CashTransactions: cashier sessions and drawer activity.
+ Users → documents and AuditLogs: actor traceability.
+Diagram groups
+ Catalog: Categories, Brands, Units, Products, ProductUnits, ProductBarcodes, PriceTypes, ProductUnitPrices.
+ Purchasing/Inventory: SupplierTypes, Suppliers, PurchaseInvoices, PurchaseInvoiceItems, PurchaseReturns,
+PurchaseReturnItems, Warehouses, StockMovements, StockAdjustments, StockAdjustmentItems, StockBalances.
+ Sales/Customers: CustomerTypes, CreditTerms, Customers, CreditPeriods, SalesInvoices, SalesInvoiceItems,
+SalesReturns, SalesReturnItems, CustomerPayments, PaymentMethods, PaymentAllocations, CustomerTransactions.
+ Cash/Finance: SupplierPayments, SupplierPaymentAllocations, SupplierTransactions, CashRegisters, CashSessions,
+CashTransactions, ExpenseCategories, Expenses, SalesPayments.
+ Security: Users, Roles, Permissions, UserRoles, RolePermissions, AuditLogs.
+7. Product Units, Barcodes & Pricing
+ Every product has one base unit used for stock accounting.
+ ProductUnits defines ConversionToBase. Example: 1 carton = 12 bottles.
+ Weighted products support fractional quantities; suggested quantity precision is decimal(18,3).
+ Use decimal for money, never float/double. Suggested unit-price precision: decimal(18,4); invoice totals usually
+decimal(18,2).
+ Seed PriceTypes with PURCHASE, RETAIL, WHOLESALE. Keep effective dates for price history.
+ USB barcode scanners commonly behave like keyboards. Keep barcode input focused, parse the scan, look up
+ProductBarcode, and add its mapped product-unit.
+ Scale barcodes may encode product ID, weight, or price; implement configurable parsing separately.
+Conversion example
+If the base unit is Piece and one Box equals 6 pieces, selling 2 boxes creates a stock movement of 12 base pieces. Store
+the cashier-entered unit and quantity on the invoice line; store the converted base quantity in stock movements.
+
+
+--- PAGE 8 ---
+Store Management System  Architecture Guide
+Page 8
+8. Stock Ledger & Reconciliation
+StockMovements is the append-only source of stock history. StockBalances is a cached projection used for fast reads
+and must be rebuildable/reconcilable.
+ Purchase receipt: positive movement.
+ Sale: negative movement.
+ Customer return: movement depends on condition (restock, damaged, quarantine).
+ Supplier return: negative movement.
+ Adjustment: signed movement with reason and authorization.
+ Never silently overwrite a stock balance; correct it with an adjustment document.
+ Reconcile balances against summed movement quantities per product/warehouse.
+ Update stock ledger and cached balance inside the same database transaction when posting.
+9. POS / Sales Workflow
+ Validate an open cashier session if required.
+ Scan barcode or search; select unit, quantity, and price tier.
+ Add cart lines; validate stock policy and discount permission.
+ Select customer if applicable; anonymous cash sale is allowed.
+ Choose one or more tender methods.
+ Calculate subtotal, line discount, invoice discount, and final total using decimal.
+ Post invoice, lines, stock movements, customer ledger, sales payments, cash impact, and audit log atomically.
+ Print receipt only after successful posting; failures must roll back related changes.
+10. Purchasing Workflow
+ Select supplier; create purchase draft.
+ Add products, purchase units, quantities, unit costs, and discounts.
+ Convert received quantities to base units for stock movements.
+ Record invoice and supplier payable effects.
+ Record payment and optional allocations to one or more invoices.
+ Post invoice, stock, supplier ledger, payment, and cash effects in a transaction.
+ Returns reference original purchase when possible and reverse appropriate stock/financial effects.
+11. Customers, Credit & Payment Allocation
+Payment behavior belongs to transactions, not a permanent customer setting: the same customer can pay cash on one
+invoice and buy on credit on another.
+ CreditTerms define due rules (10/15/30 days, per-invoice, monthly cycle).
+ CreditPeriods represent periodic accounts such as a monthly ledger; define opening-balance rollover carefully.
+ CustomerPayments record received funds; PaymentAllocations apply money to invoices.
+ Support partial allocations and unallocated customer credit.
+ CustomerTransactions is an append-only ledger generated from posted invoices, payments, returns, and adjustments.
+ Compute/reconcile balance from transactions; do not manually edit customer balance.
+
+
+--- PAGE 9 ---
+Store Management System  Architecture Guide
+Page 9
+12. Supplier Finance
+Suppliers may have credit terms. Purchase invoices increase payable; supplier payments decrease payable.
+SupplierPaymentAllocations connect a payment to specific bills, support partial payment, and allow unallocated supplier
+credit. SupplierTransactions is the supplier account ledger.
+13. Cash Sessions & Expenses
+Expected cash = opening cash + cash received − cash paid +/− documented cash adjustments. Reconcile expected
+amount with the cashier's actual cash count.
+ Only cash tenders affect the physical drawer; card/other tender is tracked separately.
+ Link expenses to a cash session when paid from the drawer.
+ CashTransactions document deposits, withdrawals, corrections, and other drawer movements.
+ Difference = ActualClosing − ExpectedClosing; investigate and audit it.
+ Close a session once; changes to a closed session should require elevated permission and audit.
+14. Data Integrity & Financial Rules
+ Use decimal for all money fields.
+ Post related document rows inside a SQL transaction.
+ Do not physically delete posted documents; use void/reversal/return workflows.
+ Snapshot sale price, discounts, and CostAtSale so historical reports remain stable.
+ Use IsActive/soft deactivation for catalog items while preserving history.
+ Use RowVersion concurrency tokens for important records.
+ Audit price changes, voids, stock adjustments, session closure, and permission changes.
+ Use unique indexes for invoice numbers and barcodes; validate overlapping active price ranges.
+ Use real FKs whenever possible. ReferenceType/ReferenceId polymorphic links are flexible but not enforced by SQL
+FK constraints.
+15. Security
+ Store password hashes with a suitable hashing library; never plaintext passwords.
+ Define permission codes such as sales.create, sales.void, inventory.adjust, reports.view, users.manage.
+ Check permissions in application services—not only by hiding buttons.
+ Audit login events and sensitive actions.
+ Secure backups and database access; offline apps still need security.
+16. Reports
+Report
+What it shows
+Sales summary
+Sales by day, cashier, product, category, and tender
+Profit
+Revenue minus cost snapshots and returns; define expenses separately
+Inventory
+On-hand quantities, stock value, low stock, movement and adjustment history
+Customer aging
+Outstanding receivables grouped by overdue days
+Supplier aging
+Outstanding payables grouped by overdue days
+Cash session
+Opening, cash sales, cash expenses, cash-in/out, expected and counted closing
+
+
+--- PAGE 10 ---
+Store Management System  Architecture Guide
+Page 10
+Report
+What it shows
+Returns
+Return quantities and values by item, date, customer/supplier, reason
+
+
+--- PAGE 11 ---
+Store Management System  Architecture Guide
+Page 11
+17. Offline Deployment, Backup & Restore
+ Select a local SQL Server deployment and validate its licensing/installation requirements.
+ Automate daily backups to a separate disk or location; keep multiple dated copies.
+ Do not keep backups only on the same disk as the database.
+ Test restore on a separate test database/device regularly; a backup is only verified after successful restore.
+ Provide a clear admin backup/restore process and audit it.
+ Version database schema changes through EF Core migrations.
+ Offline-first means local workflows; future cloud sync needs explicit conflict handling.
+18. Development Roadmap
+Phase 0 — Foundation
+Solution structure, DI, configuration, EF Core, migrations, logging, navigation.
+Phase 1 — Catalog
+Categories, brands, units, products, unit conversions, barcodes, prices.
+Phase 2 — Inventory
+Warehouse, movements, balances, adjustments, stock count.
+Phase 3 — POS
+Barcode scan, cart, price tiers, discounts, invoice posting, receipt.
+Phase 4 — Purchasing
+Suppliers, purchase invoices, stock receiving, purchase returns.
+Phase 5 — Credit
+Customers, terms, periodic accounts, statements, payments/allocations.
+Phase 6 — Cash
+Cash registers, sessions, cash transactions, expenses, closing reconciliation.
+Phase 7 — Reports
+Sales, profit, stock, debts, supplier balances, cash, returns.
+Phase 8 — Security & hardening
+Roles, permissions, audit, validation, errors, concurrency, tests.
+Phase 9 — Release
+Restore test, installer, user guide, sample data, acceptance tests.
+19. MVP Recommendation
+Avoid trying to build every module at once. The first complete milestone should be Catalog → Purchase Receiving →
+POS Sale → Stock Reconciliation.
+ Create products, unit conversions, retail price, and barcode.
+ Receive a purchase invoice and increase stock.
+ Scan items in POS, sell, take cash, and print receipt.
+ Handle returns with stock/financial reversal.
+
+
+--- PAGE 12 ---
+Store Management System  Architecture Guide
+Page 12
+ Show current stock, daily sales, and cashier totals.
+ Build and test backup/restore.
+ Then expand to customer/supplier credit and advanced reporting.
+20. Glossary
+PK — Primary Key: unique row identifier.
+FK — Foreign Key: relationship to another table.
+Ledger — Append-only history of stock or financial events.
+Projection/cache — Derived total for faster reading; rebuildable from source records.
+Allocation — Assign payment amount to invoice(s).
+Base unit — Canonical unit used for stock calculations.
+ConversionToBase — Multiplier converting chosen unit to base unit.
+Posting — Finalizing a document and creating its stock/financial effects.
+RowVersion — Concurrency token that detects competing edits.
+MVVM — Model-View-ViewModel pattern for WPF.
+Migration — Versioned database schema change.
+21. Decisions to Confirm Before Production
+ Scale barcode format and weight-price encoding.
+ Whether negative stock is permitted; who can override it.
+ Invoice number format and reset rules.
+ Discount rules and maximum permissions.
+ Credit period closing/rollover behavior.
+ Stock costing method: weighted average is a practical starting point; FIFO requires cost layers.
+ Return item condition and disposition rules.
+ SQL Server edition and installation strategy.
+ Receipt printer width and cash drawer integration.
+ Tax/VAT requirements and configuration.
+22. Closing Principles
+Think of the database as an inventory and financial ledger, not a set of totals that can be freely edited. Posted invoices,
+stock movements, account transactions, payment allocations, and audit records should be traceable. Build module by
+module, use transactions and constraints, and test backup restoration.
+Next recommended artifact: a reviewed master ERD, followed by EF Core migrations and a small end-to-end MVP.

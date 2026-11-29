@@ -1,0 +1,102 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using StoreManagement.Domain.Catalog;
+using StoreManagement.Domain.Customers;
+using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Infrastructure.Persistence.Migrations;
+
+namespace StoreManagement.Persistence.Tests;
+
+public sealed class StoreDbContextTests
+{
+    [Fact]
+    public void Model_contains_all_database_aggregates()
+    {
+        using var context = new StoreDbContextFixture().CreateContext();
+
+        var entityTypes = context.Model.GetEntityTypes().ToDictionary(x => x.ClrType);
+
+        Assert.Contains(typeof<Product>, entityTypes.Keys);
+        Assert.Contains(typeof<Customer>, entityTypes.Keys);
+        Assert.Contains(typeof<Warehouse>, entityTypes.Keys);
+        Assert.Contains(typeof<SalesInvoice>, entityTypes.Keys);
+        Assert.Contains(typeof<PurchaseInvoice>, entityTypes.Keys);
+        Assert.Equal("Products", entityTypes[typeof(Product)].GetTableName());
+        Assert.Equal("Customers", entityTypes[typeof(Customer)].GetTableName());
+    }
+
+    [Fact]
+    public void Model_contains_required_indexes_and_relationships()
+    {
+        using var context = new StoreDbContextFixture().CreateContext();
+        var product = context.Model.FindEntityType(typeof(Product))!;
+        var category = context.Model.FindEntityType(typeof(Category))!;
+
+        Assert.Contains(product.GetIndexes(), index => index.IsUnique && index.Properties.Any(x => x.Name == nameof(Product.SKU)));
+        Assert.Contains(category.GetIndexes(), index => index.IsUnique && index.Properties.Any(x => x.Name == nameof(Category.Code)));
+        Assert.Contains(product.GetForeignKeys(), foreignKey => foreignKey.PrincipalEntityType.ClrType == typeof(Category));
+    }
+
+    [Fact]
+    public void EnsureCreated_inserts_reference_seed_data()
+    {
+        using var context = new StoreDbContextFixture().CreateInitializedContext();
+
+        Assert.Equal(2, context.CustomerTypes.Count());
+        Assert.Equal(2, context.CreditTerms.Count());
+        Assert.Single(context.Customers.Where(x => x.IsWalkIn));
+        Assert.Single(context.Warehouses.Where(x => x.IsDefault));
+        Assert.Equal(3, context.Units.Count());
+        Assert.Equal(3, context.PaymentMethods.Count());
+    }
+
+    [Fact]
+    public void Catalog_entity_can_be_saved_and_loaded()
+    {
+        using var context = new StoreDbContextFixture().CreateInitializedContext();
+        var category = new Category("TEST-CATEGORY", "Test category");
+
+        context.Categories.Add(category);
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        var saved = context.Categories.Single(x => x.Code == "TEST-CATEGORY");
+        Assert.Equal("Test category", saved.Name);
+        Assert.True(saved.Id > 0);
+    }
+
+    [Fact]
+    public void Customer_can_be_saved_with_seeded_reference_data()
+    {
+        using var context = new StoreDbContextFixture().CreateInitializedContext();
+        var customerType = context.CustomerTypes.Single(x => x.Code == "RETAIL");
+        var creditTerms = context.CreditTerms.Single(x => x.Code == "NET30");
+        var customer = new Customer("TEST-CUSTOMER", "Test customer", customerType, creditTerms);
+
+        context.Customers.Add(customer);
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+
+        var saved = context.Customers.Single(x => x.CustomerCode == "TEST-CUSTOMER");
+        Assert.Equal(customerType.Id, saved.CustomerTypeId);
+        Assert.Equal(creditTerms.Id, saved.CreditTermsId);
+    }
+
+    [Fact]
+    public void Migrations_include_all_database_areas()
+    {
+        var migrations = typeof(StoreDbContext).Assembly
+            .GetTypes()
+            .Where(type => type.IsClass && !type.IsAbstract && type.BaseType == typeof(Migration))
+            .Select(type => type.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.Contains(nameof(CatalogInitial), migrations);
+        Assert.Contains(nameof(InventoryPurchasingInitial), migrations);
+        Assert.Contains(nameof(SalesPosInitial), migrations);
+        Assert.Contains(nameof(CustomersCreditInitial), migrations);
+        Assert.Contains(nameof(OrganizeTablesBySchema), migrations);
+        Assert.Contains(nameof(CashExpensesInitial), migrations);
+        Assert.Contains(nameof(SecurityAuditInitial), migrations);
+    }
+}

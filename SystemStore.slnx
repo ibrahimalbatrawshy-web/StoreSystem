@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StoreManagement.Desktop/StoreManagement.Desktop.csproj" />
+    <Project Path="src/StoreManagement.Persistence/StoreManagement.Persistence.csproj" />
+  </Folder>
+</Solution>

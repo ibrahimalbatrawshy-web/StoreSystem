@@ -1,0 +1,127 @@
+<UserControl x:Class="StoreManagement.Desktop.Views.CashView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:StoreManagement.Desktop.Localization">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource D365CommandBar}">
+            <DockPanel>
+                <TextBlock Text="{Binding [CashTitle], Source={x:Static loc:Loc.Instance}}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <Button Style="{StaticResource D365CommandButton}" Command="{Binding OpenExpenseFormCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#C50F1F"/>
+                        <TextBlock Text="{Binding [NewExpense], Source={x:Static loc:Loc.Instance}}"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource D365CommandButton}" Command="{Binding RefreshCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource D365AccentBrush}"/>
+                        <TextBlock Text="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}"/>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="16"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource D365Card}" Grid.Row="0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding [ShiftControl], Source={x:Static loc:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource D365TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding ActiveSessionSummary}" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding [OpeningLabel], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource D365TextSecondaryBrush}"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Width="90" Height="32" Text="{Binding OpeningBalance}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource D365PrimaryButton}" Content="{Binding [OpenShift], Source={x:Static loc:Loc.Instance}}" Command="{Binding OpenSessionCommand}" Margin="0,0,16,0"/>
+
+                        <TextBlock Text="{Binding [ClosingLabel], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource D365TextSecondaryBrush}"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Width="90" Height="32" Text="{Binding ClosingBalance}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource D365SecondaryButton}" Content="{Binding [CloseShift], Source={x:Static loc:Loc.Instance}}" Command="{Binding CloseSessionCommand}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource D365Card}" Grid.Column="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{Binding [CashSessions], Source={x:Static loc:Loc.Instance}}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <DataGrid Grid.Row="1" Style="{StaticResource D365DataGrid}" ItemsSource="{Binding Sessions}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding Id}" Width="50"/>
+                                <DataGridTextColumn Header="{Binding [ColRegister], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Register}" Width="*"/>
+                                <DataGridTextColumn Header="{Binding [ColOpened], Source={x:Static loc:Loc.Instance}}" Binding="{Binding OpenedAt}" Width="125"/>
+                                <DataGridTextColumn Header="{Binding [ColOpen], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Opening, StringFormat={}{0:N2}}" Width="75"/>
+                                <DataGridTextColumn Header="{Binding [ColClose], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Closing, StringFormat={}{0:N2}}" Width="75"/>
+                                <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="70"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource D365Card}" Grid.Column="2">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{Binding [CashTransactions], Source={x:Static loc:Loc.Instance}}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <DataGrid Grid.Row="1" Style="{StaticResource D365DataGrid}" ItemsSource="{Binding Transactions}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{Binding [Date], Source={x:Static loc:Loc.Instance}}" Binding="{Binding DateDisplay}" Width="125"/>
+                                <DataGridTextColumn Header="{Binding [ColType], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Type}" Width="90"/>
+                                <DataGridTextColumn Header="{Binding [ColDir], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Direction}" Width="60"/>
+                                <DataGridTextColumn Header="{Binding [ColAmount], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Amount, StringFormat={}{0:N2}}" Width="85"/>
+                                <DataGridTextColumn Header="{Binding [ColDescription], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Description}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Expense Entry Panel -->
+                <Border Style="{StaticResource D365Card}" Grid.Column="3" Width="300" Margin="16,0,0,0"
+                        Visibility="{Binding IsExpenseFormOpen, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [NewExpense], Source={x:Static loc:Loc.Instance}}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14"/>
+
+                        <TextBlock Text="{Binding [ExpenseCategory], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <ComboBox Style="{StaticResource D365ComboBox}" ItemsSource="{Binding ExpenseCategories}" SelectedItem="{Binding SelectedExpenseCategory}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding [ExpenseAmount], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Height="34" Text="{Binding ExpenseAmount, UpdateSourceTrigger=PropertyChanged}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding [ExpenseDesc], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Height="64" TextWrapping="Wrap" AcceptsReturn="True" Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource D365SecondaryButton}" Content="{Binding [Cancel], Source={x:Static loc:Loc.Instance}}" Command="{Binding CancelExpenseFormCommand}" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource D365PrimaryButton}" Content="{Binding [PostExpense], Source={x:Static loc:Loc.Instance}}" Command="{Binding SaveExpenseCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

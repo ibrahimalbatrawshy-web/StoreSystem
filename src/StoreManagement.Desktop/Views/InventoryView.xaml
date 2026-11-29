@@ -1,0 +1,73 @@
+<UserControl x:Class="StoreManagement.Desktop.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:StoreManagement.Desktop.Localization">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource D365CommandBar}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding [InventoryTitle], Source={x:Static loc:Loc.Instance}}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <Button Style="{StaticResource D365CommandButton}" Command="{Binding RefreshCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource D365AccentBrush}"/>
+                        <TextBlock Text="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="16"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource D365Card}" Grid.Row="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding [StockBalances], Source={x:Static loc:Loc.Instance}}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                    <DataGrid Grid.Row="1" Style="{StaticResource D365DataGrid}" ItemsSource="{Binding Balances}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding [ColSku], Source={x:Static loc:Loc.Instance}}" Binding="{Binding SKU}" Width="110"/>
+                            <DataGridTextColumn Header="{Binding [ColProduct], Source={x:Static loc:Loc.Instance}}" Binding="{Binding ProductName}" Width="*"/>
+                            <DataGridTextColumn Header="{Binding [ColWarehouse], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Warehouse}" Width="140"/>
+                            <DataGridTextColumn Header="{Binding [ColOnHand], Source={x:Static loc:Loc.Instance}}" Binding="{Binding OnHand, StringFormat={}{0:N2}}" Width="90"/>
+                            <DataGridTextColumn Header="{Binding [ColReserved], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Reserved, StringFormat={}{0:N2}}" Width="90"/>
+                            <DataGridTextColumn Header="{Binding [ColAvgCost], Source={x:Static loc:Loc.Instance}}" Binding="{Binding AvgCost, StringFormat={}{0:N2}}" Width="95"/>
+                            <DataGridTextColumn Header="{Binding [ColValue], Source={x:Static loc:Loc.Instance}}" Binding="{Binding TotalValue, StringFormat={}{0:N2}}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource D365Card}" Grid.Row="2">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding [StockMovements], Source={x:Static loc:Loc.Instance}}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                    <DataGrid Grid.Row="1" Style="{StaticResource D365DataGrid}" ItemsSource="{Binding Movements}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding [ColProduct], Source={x:Static loc:Loc.Instance}}" Binding="{Binding ProductName}" Width="*"/>
+                            <DataGridTextColumn Header="{Binding [ColType], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Type}" Width="130"/>
+                            <DataGridTextColumn Header="{Binding [ColQty], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Qty, StringFormat={}{0:N2}}" Width="80"/>
+                            <DataGridTextColumn Header="{Binding [ColBefore], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Before, StringFormat={}{0:N2}}" Width="80"/>
+                            <DataGridTextColumn Header="{Binding [ColAfter], Source={x:Static loc:Loc.Instance}}" Binding="{Binding After, StringFormat={}{0:N2}}" Width="80"/>
+                            <DataGridTextColumn Header="{Binding [ColCost], Source={x:Static loc:Loc.Instance}}" Binding="{Binding UnitCost, StringFormat={}{0:N2}}" Width="90"/>
+                            <DataGridTextColumn Header="{Binding [Date], Source={x:Static loc:Loc.Instance}}" Binding="{Binding DateDisplay}" Width="135"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

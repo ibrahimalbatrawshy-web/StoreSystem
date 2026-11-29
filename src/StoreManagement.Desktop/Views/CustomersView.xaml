@@ -1,0 +1,200 @@
+<UserControl x:Class="StoreManagement.Desktop.Views.CustomersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:StoreManagement.Desktop.Localization">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Command Bar -->
+        <Border Style="{StaticResource D365CommandBar}">
+            <DockPanel>
+                <TextBlock Text="{Binding [CustomersTitle], Source={x:Static loc:Loc.Instance}}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <Button Style="{StaticResource D365CommandButton}" Command="{Binding OpenNewFormCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource D365AccentBrush}"/>
+                        <TextBlock Text="{Binding [NewCustomer], Source={x:Static loc:Loc.Instance}}"/>
+                    </StackPanel>
+                </Button>
+                <!-- Collect Payment Button -->
+                <Button Style="{StaticResource D365CommandButton}" Command="{Binding OpenPaymentPanelCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#107C10"/>
+                        <TextBlock Text="{Binding [CollectPayment], Source={x:Static loc:Loc.Instance}}"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource D365CommandButton}" Command="{Binding RefreshCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content: Grid + Side Panel -->
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Customer List -->
+            <Border Style="{StaticResource D365Card}" Grid.Column="0">
+                <DataGrid Style="{StaticResource D365DataGrid}"
+                          ItemsSource="{Binding Customers}"
+                          SelectedItem="{Binding SelectedCustomerRow, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding [Code], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Code}" Width="110"/>
+                        <DataGridTextColumn Header="{Binding [Name], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="{Binding [ColType], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Type}" Width="130"/>
+                        <DataGridTextColumn Header="{Binding [ColTerms], Source={x:Static loc:Loc.Instance}}" Binding="{Binding CreditTerms}" Width="110"/>
+                        <DataGridTextColumn Header="{Binding [ColCreditLimit], Source={x:Static loc:Loc.Instance}}" Binding="{Binding CreditLimit, StringFormat={}{0:N2}}" Width="110"/>
+                        <DataGridTextColumn Header="{Binding [Balance], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Balance, StringFormat={}{0:N2}}" Width="100"/>
+                        <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="80"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Right Panel: New Customer Form OR Payment Panel -->
+            <!-- New Customer Form -->
+            <Border Style="{StaticResource D365Card}" Grid.Column="1" Width="320" Margin="16,0,0,0"
+                    Visibility="{Binding IsNewFormOpen, Converter={StaticResource BoolToVis}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="2">
+                        <TextBlock Text="{Binding [QuickCreateCustomer], Source={x:Static loc:Loc.Instance}}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14"/>
+
+                        <TextBlock Text="{Binding [FieldCustomerCode], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Style="{StaticResource D365TextBox}" Height="32" Text="{Binding NewCode, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Grid.Column="1" Style="{StaticResource D365SecondaryButton}" Height="32" Width="34" Margin="6,0,0,0" Padding="0"
+                                    Command="{Binding GenerateCodeCommand}"
+                                    ToolTip="{Binding [AutoGenerateTooltip], Source={x:Static loc:Loc.Instance}}">
+                                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="13"/>
+                            </Button>
+                        </Grid>
+
+                        <TextBlock Text="{Binding [FieldCustomerName], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Height="32" Text="{Binding NewName}" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding [FieldPhone], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Height="32" Text="{Binding NewPhone}" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding [FieldCustomerType], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <ComboBox Style="{StaticResource D365ComboBox}" ItemsSource="{Binding CustomerTypes}" SelectedItem="{Binding SelectedType}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding [FieldCreditTerms], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <ComboBox Style="{StaticResource D365ComboBox}" ItemsSource="{Binding CreditTermsList}" SelectedItem="{Binding SelectedTerms}" DisplayMemberPath="Name" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding [FieldCreditLimit], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Height="32" Text="{Binding NewCreditLimit}" Margin="0,0,0,14"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource D365SecondaryButton}" Content="{Binding [Cancel], Source={x:Static loc:Loc.Instance}}" Command="{Binding CancelNewFormCommand}" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource D365PrimaryButton}" Content="{Binding [Save], Source={x:Static loc:Loc.Instance}}" Command="{Binding SaveNewCustomerCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Payment Collection Panel -->
+            <Border Style="{StaticResource D365Card}" Grid.Column="1" Width="340" Margin="16,0,0,0"
+                    Visibility="{Binding IsPaymentPanelOpen, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Panel Header -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource D365SecondaryButton}" Width="28" Height="28" Padding="0"
+                                Command="{Binding ClosePaymentPanelCommand}">
+                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                        </Button>
+                        <StackPanel>
+                            <TextBlock Text="{Binding [CollectPayment], Source={x:Static loc:Loc.Instance}}" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedCustomerRow.Name}" FontSize="12" Foreground="{StaticResource D365AccentBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Open Invoices List -->
+                    <Border Grid.Row="1" BorderBrush="{StaticResource D365BorderBrush}" BorderThickness="1" CornerRadius="4" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <!-- Header -->
+                            <Grid Grid.Row="0" Background="#1A0078D4" Margin="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="70"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding [ColInvoiceNo], Source={x:Static loc:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Margin="6,4" Foreground="{StaticResource D365TextSecondaryBrush}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding [Total], Source={x:Static loc:Loc.Instance}}"  FontSize="11" FontWeight="SemiBold" Margin="4" Foreground="{StaticResource D365TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Column="2" Text="{Binding [Paid], Source={x:Static loc:Loc.Instance}}"   FontSize="11" FontWeight="SemiBold" Margin="4" Foreground="{StaticResource D365TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Column="3" Text="{Binding [Balance], Source={x:Static loc:Loc.Instance}}" FontSize="11" FontWeight="SemiBold" Margin="4" Foreground="{StaticResource D365TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <!-- Rows -->
+                            <ScrollViewer Grid.Row="1" MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding OpenInvoices}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="70"/>
+                                                    <ColumnDefinition Width="70"/>
+                                                    <ColumnDefinition Width="70"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Margin="6,4">
+                                                    <TextBlock Text="{Binding InvoiceNumber}" FontSize="11" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Date}" FontSize="10" Foreground="{StaticResource D365TextSecondaryBrush}"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat={}{0:N2}}" FontSize="11" Margin="4" HorizontalAlignment="Right"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Paid, StringFormat={}{0:N2}}"  FontSize="11" Margin="4" HorizontalAlignment="Right"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding Remaining, StringFormat={}{0:N2}}" FontSize="11" Margin="4" HorizontalAlignment="Right" Foreground="#C50F1F" FontWeight="SemiBold"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <!-- Payment Entry -->
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Text="{Binding [PaymentMethod], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <ComboBox Style="{StaticResource D365ComboBox}" ItemsSource="{Binding PaymentMethods}"
+                                  SelectedItem="{Binding SelectedPaymentMethodOption}"
+                                  DisplayMemberPath="Name" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="{Binding [PaymentAmountLabel], Source={x:Static loc:Loc.Instance}}" FontSize="12" Foreground="{StaticResource D365TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Style="{StaticResource D365TextBox}" Height="36" Text="{Binding PaymentAmount, UpdateSourceTrigger=PropertyChanged}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+                        <Button Style="{StaticResource D365PrimaryButton}" Command="{Binding CollectPaymentCommand}" Height="36" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [ConfirmPayment], Source={x:Static loc:Loc.Instance}}"/>
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="{Binding PaymentStatusMessage}" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{StaticResource D365AccentBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

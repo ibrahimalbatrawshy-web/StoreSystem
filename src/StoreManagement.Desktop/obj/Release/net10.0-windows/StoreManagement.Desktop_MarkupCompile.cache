@@ -1,0 +1,20 @@
+﻿StoreManagement.Desktop
+
+
+winexe
+C#
+.cs
+d:\SuperMarket System\SystemStore\src\StoreManagement.Desktop\obj\Release\net10.0-windows\
+StoreManagement.Desktop
+none
+false
+TRACE;RELEASE;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
+d:\SuperMarket System\SystemStore\src\StoreManagement.Desktop\App.xaml
+9123123298
+
+21905947339
+2381209926464
+MainWindow.xaml;Themes\DynamicsTheme.xaml;Views\CashView.xaml;Views\CustomersView.xaml;Views\DashboardView.xaml;Views\InventoryView.xaml;Views\PosView.xaml;Views\ProductsView.xaml;Views\PurchasingView.xaml;
+
+False
+
