@@ -144,7 +144,7 @@ public sealed class PurchaseInvoiceLineConfiguration : IEntityTypeConfiguration<
         builder.Property(x => x.TaxRateSnapshot).HasPrecision(9, 4);
         builder.Property(x => x.TaxAmount).HasPrecision(18, 2);
         builder.Property(x => x.LineTotal).HasPrecision(18, 2);
-        builder.Property(x => x.BatchNumber).HasMaxLength(50);
+        builder.Property(x => x.BatchNumber).HasMaxLength(60);
         builder.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.ProductUnit).WithMany().HasForeignKey(x => x.ProductUnitId).OnDelete(DeleteBehavior.Restrict);
     }

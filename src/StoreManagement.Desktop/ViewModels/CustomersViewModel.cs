@@ -5,6 +5,8 @@ using StoreManagement.Desktop.Localization;
 using StoreManagement.Desktop.Services;
 using StoreManagement.Domain.Customers;
 using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Persistence.Application.Services;
+using StoreManagement.Domain.Sales;
 
 namespace StoreManagement.Desktop.ViewModels;
 
@@ -12,6 +14,8 @@ public sealed class CustomersViewModel : ViewModelBase
 {
     private readonly IDbContextFactory<StoreDbContext> _dbFactory;
     private readonly CodeGeneratorService _codeGen;
+    private readonly FinancialPostingService _financialPosting;
+    private AccountPaymentRequest? _pendingPayment;
 
     // ── New Customer form ─────────────────────────────────────────────────────
     private bool _isNewFormOpen;
@@ -33,9 +37,11 @@ public sealed class CustomersViewModel : ViewModelBase
 
     public CustomersViewModel(
         IDbContextFactory<StoreDbContext> dbFactory,
-        CodeGeneratorService codeGen)
+        CodeGeneratorService codeGen,
+        FinancialPostingService financialPosting)
     {
         _dbFactory = dbFactory;
+        _financialPosting = financialPosting;
         _codeGen   = codeGen;
 
         RefreshCommand           = new AsyncRelayCommand(LoadAsync);
@@ -180,7 +186,7 @@ public sealed class CustomersViewModel : ViewModelBase
         SelectedTerms ??= CreditTermsList.FirstOrDefault();
 
         PaymentMethods.Clear();
-        var methods = await db.PaymentMethods.AsNoTracking().Where(x => x.IsActive)
+        var methods = await db.PaymentMethods.AsNoTracking().Where(x => x.IsActive && x.MethodType != PaymentMethodType.CustomerCredit)
             .Select(x => new LookupOption(x.Id, isAr ? (x.NameAr ?? x.Name) : x.Name)).ToListAsync();
         foreach (var m in methods) PaymentMethods.Add(m);
         SelectedPaymentMethodOption ??= PaymentMethods.FirstOrDefault();
@@ -310,6 +316,7 @@ public sealed class CustomersViewModel : ViewModelBase
         if (SelectedCustomerRow is null) return;
 
         IsNewFormOpen      = false;
+        _pendingPayment = null;
         PaymentAmount      = 0;
         PaymentStatusMessage = string.Empty;
         SelectedPaymentMethodOption ??= PaymentMethods.FirstOrDefault();
@@ -324,7 +331,7 @@ public sealed class CustomersViewModel : ViewModelBase
 
         var invoices = await db.SalesInvoices
             .AsNoTracking()
-            .Where(si => si.CustomerId == customerId && si.GrandTotal > si.PaidTotal)
+            .Where(si => si.CustomerId == customerId && si.Status == SalesDocumentStatus.Posted && si.GrandTotal > si.PaidTotal)
             .OrderBy(si => si.InvoiceDateUtc)
             .Select(si => new
             {
@@ -358,103 +365,41 @@ public sealed class CustomersViewModel : ViewModelBase
     }
 
     // ── Collect payment ───────────────────────────────────────────────────────
+
     private async Task CollectPaymentAsync()
     {
-        if (SelectedCustomerRow is null)
-        {
-            PaymentStatusMessage = Loc.Instance.IsArabic ? "اختر عميلاً أولاً" : "Select a customer first.";
+        if (!IsPaymentPanelOpen || SelectedCustomerRow is not { } customer || SelectedPaymentMethodOption is not { } method)
             return;
-        }
-        if (PaymentAmount <= 0)
-        {
-            PaymentStatusMessage = Loc.Instance.IsArabic ? "يرجى إدخال مبلغ صحيح" : "Enter a valid payment amount.";
-            return;
-        }
-        if (SelectedPaymentMethodOption is null)
-        {
-            PaymentStatusMessage = Loc.Instance.IsArabic ? "اختر طريقة الدفع" : "Select a payment method.";
-            return;
-        }
 
+        var amount = PaymentAmount;
+        var request = new AccountPaymentRequest(customer.Id, method.Id, amount, _pendingPayment?.OperationId ?? Guid.NewGuid());
+        if (_pendingPayment is not null && _pendingPayment != request)
+            request = request with { OperationId = Guid.NewGuid() };
+        _pendingPayment = request;
+
+        string number;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var customer = await db.Customers
-                .SingleAsync(c => c.Id == SelectedCustomerRow.Id);
-
-            var paymentMethod = await db.PaymentMethods
-                .SingleAsync(pm => pm.Id == SelectedPaymentMethodOption.Id);
-
-            // Generate receipt number
-            var paymentNumber = await _codeGen.NextCustomerPaymentNumberAsync();
-            var now = DateTime.UtcNow;
-
-            // 1. Create CustomerPayment record
-            var payment = new CustomerPayment(
-                paymentNumber,
-                customer.Id,
-                paymentMethod,
-                PaymentAmount,
-                now);
-
-            db.CustomerPayments.Add(payment);
-
-            // 2. Allocate to open invoices (oldest-first FIFO)
-            var remaining = PaymentAmount;
-            var openInvoices = await db.SalesInvoices
-                .Where(si => si.CustomerId == customer.Id && si.GrandTotal > si.PaidTotal)
-                .OrderBy(si => si.InvoiceDateUtc)
-                .ToListAsync();
-
-            foreach (var inv in openInvoices)
-            {
-                if (remaining <= 0) break;
-                var invRemaining = inv.GrandTotal - inv.PaidTotal;
-                var toAllocate   = Math.Min(remaining, invRemaining);
-                payment.Allocate(inv.Id, toAllocate);
-                inv.AddPayment(toAllocate);
-                remaining -= toAllocate;
-            }
-
-            // 3. Compute running balance for CustomerTransaction
-            var currentBalance = await db.CustomerTransactions
-                .AsNoTracking()
-                .Where(t => t.CustomerId == customer.Id)
-                .SumAsync(t => (decimal?)(t.Debit - t.Credit)) ?? 0m;
-
-            var newBalance = currentBalance - PaymentAmount + customer.OpeningBalance;
-
-            // 4. Write CustomerTransaction (Credit side = money coming IN reduces balance)
-            var txn = new CustomerTransaction(
-                customer.Id,
-                CustomerTransactionType.Payment,
-                referenceType: 3,     // 3 = CustomerPayment
-                referenceId: 0,       // will update after save
-                debit: 0,
-                credit: PaymentAmount,
-                runningBalance: currentBalance - PaymentAmount,
-                transactionDateUtc: now);
-
-            db.CustomerTransactions.Add(txn);
-
-            await db.SaveChangesAsync();
-
-            var customerName = Loc.Instance.IsArabic
-                ? (customer.NameAr ?? customer.Name)
-                : customer.Name;
-
-            PaymentStatusMessage = Loc.Instance.IsArabic
-                ? $"✔ تم تسجيل دفعة {PaymentAmount:N2} ج.م من {customerName} | رقم الإيصال: {paymentNumber}"
-                : $"✔ Payment {PaymentAmount:N2} EGP received from {customerName} | Receipt: {paymentNumber}";
-
-            // Reload
-            await LoadAsync();
-            await LoadOpenInvoicesAsync(SelectedCustomerRow.Id);
+            number = await _financialPosting.CollectCustomerPaymentAsync(request);
         }
         catch (Exception ex)
         {
             PaymentStatusMessage = ex.Message;
+            return;
+        }
+
+        _pendingPayment = null;
+        ClosePaymentPanel();
+        StatusMessage = Loc.Instance.IsArabic
+            ? $"تم تسجيل دفعة {amount:N2} من {customer.Name} | رقم الإيصال: {number}"
+            : $"Received {amount:N2} from {customer.Name} | Receipt: {number}";
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage += $" ({ex.Message})";
         }
     }
 }

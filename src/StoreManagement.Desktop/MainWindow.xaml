@@ -17,6 +17,9 @@
         <DataTemplate DataType="{x:Type vm:PosViewModel}">
             <views:PosView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SalesHistoryViewModel}">
+            <views:SalesHistoryView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProductsViewModel}">
             <views:ProductsView/>
         </DataTemplate>
@@ -115,6 +118,12 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <TextBlock Text="{Binding [NavPos], Source={x:Static loc:Loc.Instance}}"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource D365NavItem}" Command="{Binding ShowSalesHistoryCommand}" GroupName="SiteMap">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding [SalesHistory], Source={x:Static loc:Loc.Instance}}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton Style="{StaticResource D365NavItem}" Command="{Binding ShowCashCommand}" GroupName="SiteMap">

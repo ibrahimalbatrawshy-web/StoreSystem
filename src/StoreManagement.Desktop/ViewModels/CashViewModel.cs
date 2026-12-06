@@ -2,16 +2,19 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Microsoft.EntityFrameworkCore;
 using StoreManagement.Desktop.Localization;
-using StoreManagement.Desktop.Services;
 using StoreManagement.Domain.Cash;
 using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Persistence.Application.Services;
 
 namespace StoreManagement.Desktop.ViewModels;
 
 public sealed class CashViewModel : ViewModelBase
 {
     private readonly IDbContextFactory<StoreDbContext> _dbFactory;
-    private readonly CodeGeneratorService _codeGen;
+    private readonly FinancialPostingService _financialPosting;
+    private ExpensePostingRequest? _pendingExpense;
+    private long? _openSessionId;
+    private CashShiftSummary? _shiftSummary;
     private decimal _openingBalance;
     private decimal _closingBalance;
     private bool _hasOpenSession;
@@ -23,14 +26,14 @@ public sealed class CashViewModel : ViewModelBase
     private decimal _expenseAmount;
     private string _expenseDescription = string.Empty;
 
-    public CashViewModel(IDbContextFactory<StoreDbContext> dbFactory, CodeGeneratorService codeGen)
+    public CashViewModel(IDbContextFactory<StoreDbContext> dbFactory, FinancialPostingService financialPosting)
     {
         _dbFactory = dbFactory;
-        _codeGen = codeGen;
+        _financialPosting = financialPosting;
         RefreshCommand = new AsyncRelayCommand(LoadAsync);
         OpenSessionCommand = new AsyncRelayCommand(OpenSessionAsync, () => !HasOpenSession);
         CloseSessionCommand = new AsyncRelayCommand(CloseSessionAsync, () => HasOpenSession);
-        OpenExpenseFormCommand = new RelayCommand(() => { IsExpenseFormOpen = true; ExpenseAmount = 0m; ExpenseDescription = string.Empty; });
+        OpenExpenseFormCommand = new RelayCommand(() => { _pendingExpense = null; IsExpenseFormOpen = true; ExpenseAmount = 0m; ExpenseDescription = string.Empty; });
         CancelExpenseFormCommand = new RelayCommand(() => IsExpenseFormOpen = false);
         SaveExpenseCommand = new AsyncRelayCommand(SaveExpenseAsync);
     }
@@ -48,6 +51,11 @@ public sealed class CashViewModel : ViewModelBase
     }
     public string ActiveSessionSummary { get => _activeSessionSummary; set => SetProperty(ref _activeSessionSummary, value); }
     public string StatusMessage { get => _statusMessage; set => SetProperty(ref _statusMessage, value); }
+    public CashShiftSummary? ShiftSummary
+    {
+        get => _shiftSummary;
+        private set => SetProperty(ref _shiftSummary, value);
+    }
 
     public bool IsExpenseFormOpen { get => _isExpenseFormOpen; set => SetProperty(ref _isExpenseFormOpen, value); }
     public LookupOption? SelectedExpenseCategory { get => _selectedExpenseCategory; set => SetProperty(ref _selectedExpenseCategory, value); }
@@ -81,12 +89,25 @@ public sealed class CashViewModel : ViewModelBase
         foreach (var c in categories) ExpenseCategories.Add(c);
         SelectedExpenseCategory ??= ExpenseCategories.FirstOrDefault();
 
-        var openSession = await db.CashSessions
+        var openSession = await CashDrawer.OpenSessions(db)
             .AsNoTracking()
             .Include(x => x.CashRegister)
-            .FirstOrDefaultAsync(x => x.Status == CashSessionStatus.Open);
+            .SingleOrDefaultAsync();
 
+        _openSessionId = openSession?.Id;
         HasOpenSession = openSession is not null;
+        ShiftSummary = null;
+        if (openSession is not null)
+        {
+            var totals = await CashDrawer.ShiftMovements(db, openSession.Id)
+                .GroupBy(t => t.Direction)
+                .Select(g => new { Direction = g.Key, Amount = g.Sum(t => t.Amount) })
+                .ToListAsync();
+            var incoming = totals.SingleOrDefault(t => t.Direction == CashDirection.In)?.Amount ?? 0m;
+            var outgoing = totals.SingleOrDefault(t => t.Direction == CashDirection.Out)?.Amount ?? 0m;
+            ShiftSummary = new CashShiftSummary(openSession.OpeningBalance, incoming, outgoing,
+                openSession.OpeningBalance + incoming - outgoing);
+        }
         ActiveSessionSummary = openSession is null
             ? (isAr ? "مفيش شيفت مفتوح حالياً. افتح شيفت عشان تتابع حركة الدرج." : "No active cash session. Open a shift to track drawer cash.")
             : $"{(isAr ? openSession.CashRegister.NameAr ?? openSession.CashRegister.Name : openSession.CashRegister.Name)} • {(isAr ? "مفتوح من" : "Opened")} {openSession.OpenedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm} • {(isAr ? "بداية" : "Opening")}: {openSession.OpeningBalance:N2}";
@@ -103,12 +124,13 @@ public sealed class CashViewModel : ViewModelBase
         {
             Sessions.Add(new CashSessionRow(
                 s.Id,
-                s.CashRegister.Name,
+                isAr ? s.CashRegister.NameAr ?? s.CashRegister.Name : s.CashRegister.Name,
                 s.OpenedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
                 s.OpeningBalance,
+                s.ExpectedClosingBalance,
                 s.ClosingBalance,
                 s.ClosingVariance,
-                s.Status.ToString()));
+                Loc.Instance[$"Shift{s.Status}"]));
         }
 
         var txs = await db.CashTransactions
@@ -121,126 +143,92 @@ public sealed class CashViewModel : ViewModelBase
         foreach (var t in txs)
         {
             Transactions.Add(new CashTransactionRow(
+                t.CashSessionId,
                 t.TransactionDateUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
-                t.TransactionType.ToString(),
-                t.Direction.ToString(),
+                Loc.Instance[t.ReferenceType == SalesHistoryService.CashReturnReferenceType ? "MovementSalesReturn" : $"Movement{t.TransactionType}"],
+                Loc.Instance[$"Cash{t.Direction}"],
                 t.Amount,
                 t.Description ?? string.Empty));
         }
     }
 
+
     private async Task OpenSessionAsync()
     {
+        var amount = OpeningBalance;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var register = await db.CashRegisters.FirstAsync(x => x.IsDefault && x.IsActive);
-            var session = new CashSession(register.Id, OpeningBalance, openedByUserId: 1);
-            db.CashSessions.Add(session);
-            await db.SaveChangesAsync();
-
-            StatusMessage = $"Cash session #{session.Id} opened with {OpeningBalance:N2}.";
-            await LoadAsync();
+            var id = await _financialPosting.OpenSessionAsync(amount);
+            StatusMessage = $"Cash session #{id} opened with {amount:N2}.";
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
         }
+
+        await RefreshAfterPostingAsync();
     }
+
 
     private async Task CloseSessionAsync()
     {
+        if (_openSessionId is not long sessionId) return;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var session = await db.CashSessions.FirstOrDefaultAsync(x => x.Status == CashSessionStatus.Open);
-            if (session is null) return;
-
-            var txs = await db.CashTransactions
-                .AsNoTracking()
-                .Where(x => x.CashSessionId == session.Id)
-                .ToListAsync();
-
-            var netMovements = txs.Sum(x => x.Direction == CashDirection.In ? x.Amount : -x.Amount);
-            var expected = session.OpeningBalance + netMovements;
-
-            session.Close(ClosingBalance, expected, closedByUserId: 1);
-            await db.SaveChangesAsync();
-
-            StatusMessage = $"Session #{session.Id} closed. Variance: {session.ClosingVariance:N2}.";
-            await LoadAsync();
+            var variance = await _financialPosting.CloseSessionAsync(sessionId, ClosingBalance);
+            StatusMessage = $"Session #{sessionId} closed. Variance: {variance:N2}.";
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
         }
+
+        await RefreshAfterPostingAsync();
     }
+
 
     private async Task SaveExpenseAsync()
     {
-        var isAr = Loc.Instance.IsArabic;
-        if (SelectedExpenseCategory is null)
-        {
-            StatusMessage = isAr ? "اختر بند المصروف" : "Select an expense category.";
-            return;
-        }
-        if (ExpenseAmount <= 0)
-        {
-            StatusMessage = isAr ? "يرجى إدخال قيمة صحيحة" : "Enter a valid expense amount.";
-            return;
-        }
-        if (string.IsNullOrWhiteSpace(ExpenseDescription))
-        {
-            StatusMessage = isAr ? "يرجى إدخال وصف المصروف" : "Description is required.";
-            return;
-        }
+        if (!IsExpenseFormOpen || SelectedExpenseCategory is not { } category) return;
 
+        var amount = ExpenseAmount;
+        var request = new ExpensePostingRequest(category.Id, amount, ExpenseDescription.Trim(), _pendingExpense?.OperationId ?? Guid.NewGuid());
+        if (_pendingExpense is not null && _pendingExpense != request)
+            request = request with { OperationId = Guid.NewGuid() };
+        _pendingExpense = request;
+
+        string number;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var openSession = await db.CashSessions.FirstOrDefaultAsync(x => x.Status == CashSessionStatus.Open);
-            var cashMethod = await db.PaymentMethods.AsNoTracking().FirstOrDefaultAsync(x => x.IsActive);
-            var expNumber = await _codeGen.NextExpenseNumberAsync();
-            var now = DateTime.UtcNow;
-
-            var expense = new Expense(
-                expNumber,
-                SelectedExpenseCategory.Id,
-                ExpenseAmount,
-                ExpenseDescription.Trim(),
-                now,
-                openSession?.Id,
-                cashMethod?.Id);
-            expense.Post(userId: 1, postedAtUtc: now);
-            db.Expenses.Add(expense);
-            await db.SaveChangesAsync();
-
-            if (openSession is not null)
-            {
-                db.CashTransactions.Add(new CashTransaction(
-                    openSession.Id,
-                    CashTransactionType.Expense,
-                    CashDirection.Out,
-                    ExpenseAmount,
-                    now,
-                    referenceType: 5,
-                    referenceId: expense.Id,
-                    description: $"{expNumber}: {ExpenseDescription.Trim()}"));
-                await db.SaveChangesAsync();
-            }
-
-            IsExpenseFormOpen = false;
-            StatusMessage = isAr
-                ? $"✔ تم ترحيل مصروف {ExpenseAmount:N2} ج.م ({expNumber})"
-                : $"✔ Expense {expNumber} ({ExpenseAmount:N2}) posted.";
-            await LoadAsync();
+            number = await _financialPosting.PostExpenseAsync(request);
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
+            return;
+        }
+
+        _pendingExpense = null;
+        IsExpenseFormOpen = false;
+        StatusMessage = Loc.Instance.IsArabic
+            ? $"تم ترحيل مصروف {amount:N2} ج.م ({number})"
+            : $"Expense {number} ({amount:N2}) posted.";
+        await RefreshAfterPostingAsync();
+    }
+
+    private async Task RefreshAfterPostingAsync()
+    {
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage += $" ({ex.Message})";
         }
     }
 }
 
-public sealed record CashSessionRow(long Id, string Register, string OpenedAt, decimal Opening, decimal? Closing, decimal? Variance, string Status);
-public sealed record CashTransactionRow(string DateDisplay, string Type, string Direction, decimal Amount, string Description);
+public sealed record CashShiftSummary(decimal Opening, decimal Incoming, decimal Outgoing, decimal Expected);
+public sealed record CashSessionRow(long Id, string Register, string OpenedAt, decimal Opening, decimal? Expected, decimal? Closing, decimal? Variance, string Status);
+public sealed record CashTransactionRow(long SessionId, string DateDisplay, string Type, string Direction, decimal Amount, string Description);

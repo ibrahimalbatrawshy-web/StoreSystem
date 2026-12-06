@@ -1,17 +1,17 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
-using Microsoft.EntityFrameworkCore;
 using StoreManagement.Desktop.Localization;
 using StoreManagement.Desktop.Services;
-using StoreManagement.Domain.Catalog;
-using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Persistence.Application.DTOs;
+using StoreManagement.Persistence.Application.Interfaces;
 
 namespace StoreManagement.Desktop.ViewModels;
 
 public sealed class ProductsViewModel : ViewModelBase
 {
-    private readonly IDbContextFactory<StoreDbContext> _dbFactory;
+    private readonly IProductService _productService;
     private readonly CodeGeneratorService _codeGen;
+    private readonly IAuthorizationService _auth;
     private string _searchQuery = string.Empty;
     private bool _isNewFormOpen;
     private string _newSku = string.Empty;
@@ -23,10 +23,14 @@ public sealed class ProductsViewModel : ViewModelBase
     private LookupOption? _selectedUnit;
     private string _statusMessage = string.Empty;
 
-    public ProductsViewModel(IDbContextFactory<StoreDbContext> dbFactory, CodeGeneratorService codeGen)
+    public ProductsViewModel(
+        IProductService productService,
+        CodeGeneratorService codeGen,
+        IAuthorizationService auth)
     {
-        _dbFactory = dbFactory;
-        _codeGen   = codeGen;
+        _productService = productService;
+        _codeGen = codeGen;
+        _auth = auth;
         RefreshCommand = new AsyncRelayCommand(LoadAsync);
         OpenNewFormCommand = new AsyncRelayCommand(OpenNewFormAsync);
         CancelNewFormCommand = new RelayCommand(() => IsNewFormOpen = false);
@@ -66,13 +70,13 @@ public sealed class ProductsViewModel : ViewModelBase
 
     private async Task OpenNewFormAsync()
     {
-        NewName         = string.Empty;
-        NewBarcode      = string.Empty;
-        NewRetailPrice  = 0;
+        NewName = string.Empty;
+        NewBarcode = string.Empty;
+        NewRetailPrice = 0;
         NewPurchasePrice = 0;
-        StatusMessage   = string.Empty;
+        StatusMessage = string.Empty;
         SelectedCategory ??= Categories.FirstOrDefault();
-        SelectedUnit     ??= Units.FirstOrDefault();
+        SelectedUnit ??= Units.FirstOrDefault();
 
         NewSku = await _codeGen.NextProductSkuAsync();
         IsNewFormOpen = true;
@@ -85,60 +89,44 @@ public sealed class ProductsViewModel : ViewModelBase
 
     public async Task LoadAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
         var isAr = Loc.Instance.IsArabic;
-        Categories.Clear();
-        var cats = await db.Categories.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name)
-            .Select(x => new LookupOption(x.Id, isAr ? (x.NameAr ?? x.Name) : x.Name)).ToListAsync();
-        foreach (var c in cats) Categories.Add(c);
-        SelectedCategory ??= Categories.FirstOrDefault();
 
-        Units.Clear();
-        var units = await db.Units.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name)
-            .Select(x => new LookupOption(x.Id, isAr ? (x.NameAr ?? x.Name) : x.Name)).ToListAsync();
-        foreach (var u in units) Units.Add(u);
-        SelectedUnit ??= Units.FirstOrDefault();
-
-        var query = db.Products
-            .AsNoTracking()
-            .Include(x => x.Category)
-            .Include(x => x.BaseUnit)
-            .Include(x => x.ProductUnits)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(SearchQuery))
+        var catsRes = await _productService.GetCategoriesCachedAsync(isAr);
+        if (catsRes.IsSuccess)
         {
-            var term = SearchQuery.Trim();
-            query = query.Where(x => x.SKU.Contains(term) || x.Name.Contains(term));
+            Categories.Clear();
+            foreach (var c in catsRes.Value) Categories.Add(new LookupOption(c.Id, c.Name));
+            SelectedCategory ??= Categories.FirstOrDefault();
         }
 
-        var rows = await query
-            .OrderBy(x => x.Name)
-            .Take(100)
-            .ToListAsync();
+        var unitsRes = await _productService.GetUnitsCachedAsync(isAr);
+        if (unitsRes.IsSuccess)
+        {
+            Units.Clear();
+            foreach (var u in unitsRes.Value) Units.Add(new LookupOption(u.Id, u.Name));
+            SelectedUnit ??= Units.FirstOrDefault();
+        }
 
-        var stockByProduct = await db.StockBalances
-            .AsNoTracking()
-            .GroupBy(x => x.ProductId)
-            .Select(g => new { ProductId = g.Key, Total = g.Sum(x => x.QuantityBase) })
-            .ToDictionaryAsync(x => x.ProductId, x => x.Total);
+        var prodRes = await _productService.GetProductsAsync(SearchQuery, 100, isAr);
+        if (!prodRes.IsSuccess)
+        {
+            StatusMessage = prodRes.Error ?? "Failed to load products.";
+            return;
+        }
 
         Products.Clear();
-        foreach (var p in rows)
+        foreach (var p in prodRes.Value)
         {
-            var basePu = p.ProductUnits.FirstOrDefault(x => x.IsBaseUnit) ?? p.ProductUnits.FirstOrDefault();
-            stockByProduct.TryGetValue(p.Id, out var onHand);
             Products.Add(new ProductListRow(
                 p.Id,
                 p.SKU,
-                p.Name,
-                p.Category.Name,
-                p.BaseUnit.Name,
-                basePu?.DefaultPurchasePrice ?? 0m,
-                basePu?.DefaultRetailPrice ?? 0m,
-                onHand,
-                p.IsActive ? "Active" : "Inactive"));
+                isAr ? (p.NameAr ?? p.Name) : p.Name,
+                p.CategoryName,
+                p.BaseUnitName,
+                p.DefaultPurchasePrice,
+                p.DefaultRetailPrice,
+                p.StockOnHand,
+                p.IsActive ? (isAr ? "نشط" : "Active") : (isAr ? "موقوف" : "Inactive")));
         }
     }
 
@@ -147,29 +135,33 @@ public sealed class ProductsViewModel : ViewModelBase
         if (SelectedCategory is null || SelectedUnit is null) return;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var category = await db.Categories.SingleAsync(x => x.Id == SelectedCategory.Id);
-            var unit = await db.Units.SingleAsync(x => x.Id == SelectedUnit.Id);
+            _auth.EnsureRole(AppRole.Supervisor, "CreateProduct");
 
-            var product = new Product(NewSku, NewName, category, unit);
-            var baseUnit = product.ProductUnits.Single();
-            baseUnit.SetDefaultPrices(NewPurchasePrice > 0 ? NewPurchasePrice : null, NewRetailPrice > 0 ? NewRetailPrice : null);
+            var res = await _productService.CreateProductAsync(new CreateProductRequest(
+                NewSku,
+                NewName,
+                SelectedCategory.Id,
+                SelectedUnit.Id,
+                NewBarcode,
+                NewPurchasePrice,
+                NewRetailPrice));
 
-            if (!string.IsNullOrWhiteSpace(NewBarcode))
+            if (res.IsFailure)
             {
-                product.AddBarcode(baseUnit, NewBarcode.Trim(), BarcodeType.Ean13, isPrimary: true);
+                StatusMessage = res.Error ?? "Failed to create product.";
+                return;
             }
 
-            db.Products.Add(product);
-            await db.SaveChangesAsync();
-
+            var savedName = NewName;
             NewSku = string.Empty;
             NewName = string.Empty;
             NewBarcode = string.Empty;
             NewRetailPrice = 0m;
             NewPurchasePrice = 0m;
             IsNewFormOpen = false;
-            StatusMessage = $"Product '{product.Name}' saved.";
+            StatusMessage = Loc.Instance.IsArabic
+                ? $"✔ تم حفظ الصنف '{savedName}'"
+                : $"✔ Product '{savedName}' saved.";
             await LoadAsync();
         }
         catch (Exception ex)
@@ -179,15 +171,5 @@ public sealed class ProductsViewModel : ViewModelBase
     }
 }
 
-public sealed record ProductListRow(
-    long Id,
-    string SKU,
-    string Name,
-    string Category,
-    string BaseUnit,
-    decimal PurchasePrice,
-    decimal RetailPrice,
-    decimal StockOnHand,
-    string Status);
-
+public sealed record ProductListRow(long Id, string SKU, string Name, string Category, string BaseUnit, decimal PurchasePrice, decimal RetailPrice, decimal StockOnHand, string Status);
 public sealed record LookupOption(long Id, string Name);

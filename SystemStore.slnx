@@ -1,6 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/StoreManagement.Domain/StoreManagement.Domain.csproj" />
     <Project Path="src/StoreManagement.Desktop/StoreManagement.Desktop.csproj" />
     <Project Path="src/StoreManagement.Persistence/StoreManagement.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StoreManagement.Persistence.Tests/StoreManagement.Persistence.Tests.csproj" />
   </Folder>
 </Solution>

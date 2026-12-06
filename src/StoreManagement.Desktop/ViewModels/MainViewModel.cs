@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using StoreManagement.Desktop.Localization;
 using StoreManagement.Desktop.Services;
 using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Persistence.Application.Interfaces;
+using StoreManagement.Persistence.Application.Services;
 
 namespace StoreManagement.Desktop.ViewModels;
 
@@ -14,15 +16,28 @@ public sealed class MainViewModel : ViewModelBase
     private bool _isNavExpanded = true;
     private string _footerStatus = Loc.Instance["FooterReady"];
 
-    public MainViewModel(IDbContextFactory<StoreDbContext> dbFactory, CodeGeneratorService codeGen)
+    public MainViewModel(
+        IDbContextFactory<StoreDbContext> dbFactory,
+        CodeGeneratorService codeGen,
+        ReceiptPrintService printer,
+        IProductService productService,
+        ICartService cartService,
+        ISalesService salesService,
+        ICustomerService customerService,
+        IInventoryService inventoryService,
+        IReportService reportService,
+        IAuthorizationService authService,
+        FinancialPostingService financialPosting,
+        SalesHistoryService salesHistory)
     {
-        Dashboard = new DashboardViewModel(dbFactory);
-        Pos = new PosViewModel(dbFactory, codeGen);
-        Products = new ProductsViewModel(dbFactory, codeGen);
-        Inventory = new InventoryViewModel(dbFactory);
-        Purchasing = new PurchasingViewModel(dbFactory, codeGen);
-        Customers = new CustomersViewModel(dbFactory, codeGen);
-        Cash = new CashViewModel(dbFactory, codeGen);
+        Dashboard = new DashboardViewModel(dbFactory, inventoryService, reportService);
+        Pos = new PosViewModel(dbFactory, cartService, salesService, productService, customerService, printer);
+        SalesHistory = new SalesHistoryViewModel(salesHistory, salesService, printer);
+        Products = new ProductsViewModel(productService, codeGen, authService);
+        Inventory = new InventoryViewModel(inventoryService);
+        Purchasing = new PurchasingViewModel(dbFactory, codeGen, financialPosting);
+        Customers = new CustomersViewModel(dbFactory, codeGen, financialPosting);
+        Cash = new CashViewModel(dbFactory, financialPosting);
 
         _currentViewModel = Dashboard;
 
@@ -30,6 +45,7 @@ public sealed class MainViewModel : ViewModelBase
         ToggleNavCommand = new RelayCommand(() => IsNavExpanded = !IsNavExpanded);
         ShowDashboardCommand = new AsyncRelayCommand(() => NavigateToAsync(Dashboard, "Dashboard", Dashboard.LoadAsync));
         ShowPosCommand = new AsyncRelayCommand(() => NavigateToAsync(Pos, "POS Register", Pos.LoadAsync));
+        ShowSalesHistoryCommand = new AsyncRelayCommand(() => NavigateToAsync(SalesHistory, Loc.Instance["SalesHistory"], SalesHistory.LoadAsync));
         ShowProductsCommand = new AsyncRelayCommand(() => NavigateToAsync(Products, "Products & Catalog", Products.LoadAsync));
         ShowInventoryCommand = new AsyncRelayCommand(() => NavigateToAsync(Inventory, "Inventory & Stock", Inventory.LoadAsync));
         ShowPurchasingCommand = new AsyncRelayCommand(() => NavigateToAsync(Purchasing, "Purchasing & Suppliers", Purchasing.LoadAsync));
@@ -51,6 +67,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             DashboardViewModel d => d.LoadAsync(),
             PosViewModel p => p.LoadAsync(),
+            SalesHistoryViewModel h => h.LoadAsync(),
             ProductsViewModel pr => pr.LoadAsync(),
             InventoryViewModel i => i.LoadAsync(),
             PurchasingViewModel pu => pu.LoadAsync(),
@@ -62,6 +79,7 @@ public sealed class MainViewModel : ViewModelBase
 
     public DashboardViewModel Dashboard { get; }
     public PosViewModel Pos { get; }
+    public SalesHistoryViewModel SalesHistory { get; }
     public ProductsViewModel Products { get; }
     public InventoryViewModel Inventory { get; }
     public PurchasingViewModel Purchasing { get; }
@@ -78,6 +96,7 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand ToggleNavCommand { get; }
     public ICommand ShowDashboardCommand { get; }
     public ICommand ShowPosCommand { get; }
+    public ICommand ShowSalesHistoryCommand { get; }
     public ICommand ShowProductsCommand { get; }
     public ICommand ShowInventoryCommand { get; }
     public ICommand ShowPurchasingCommand { get; }

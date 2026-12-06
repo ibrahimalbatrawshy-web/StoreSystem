@@ -1,0 +1,40 @@
+name: Windows build and tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      STOREMANAGEMENT_TEST_SQLSERVER: 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Start SQL Server LocalDB
+        shell: pwsh
+        run: |
+          $localDb = Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue
+          if (-not $localDb) {
+            $localDb = Get-ChildItem "$env:ProgramFiles\Microsoft SQL Server\*\Tools\Binn\SqlLocalDB.exe" |
+              Sort-Object FullName -Descending | Select-Object -First 1
+          }
+          if (-not $localDb) { throw 'SQL Server LocalDB is missing from the runner.' }
+          $exe = if ($localDb.Source) { $localDb.Source } else { $localDb.FullName }
+          & $exe start MSSQLLocalDB
+          if ($LASTEXITCODE -ne 0) { throw 'Could not start SQL Server LocalDB.' }
+      - name: Restore
+        run: dotnet restore SystemStore.slnx
+      - name: Build
+        run: dotnet build SystemStore.slnx -c Release --no-restore
+      - name: Test
+        run: dotnet test SystemStore.slnx -c Release --no-build --no-restore --logger "console;verbosity=normal"

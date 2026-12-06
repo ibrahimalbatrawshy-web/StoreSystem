@@ -34,16 +34,16 @@
             </Grid.ColumnDefinitions>
 
             <Border Style="{StaticResource D365Card}" Grid.Column="0">
-                <DataGrid Style="{StaticResource D365DataGrid}" ItemsSource="{Binding Products}">
+                <DataGrid Style="{StaticResource StoreDetailGrid}" ItemsSource="{Binding Products}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{Binding [ColSku], Source={x:Static loc:Loc.Instance}}" Binding="{Binding SKU}" Width="110"/>
-                        <DataGridTextColumn Header="{Binding [Name], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="{Binding [ColCategory], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Category}" Width="130"/>
-                        <DataGridTextColumn Header="{Binding [ColUnit], Source={x:Static loc:Loc.Instance}}" Binding="{Binding BaseUnit}" Width="80"/>
-                        <DataGridTextColumn Header="{Binding [ColCost], Source={x:Static loc:Loc.Instance}}" Binding="{Binding PurchasePrice, StringFormat={}{0:N2}}" Width="85"/>
-                        <DataGridTextColumn Header="{Binding [ColRetail], Source={x:Static loc:Loc.Instance}}" Binding="{Binding RetailPrice, StringFormat={}{0:N2}}" Width="85"/>
-                        <DataGridTextColumn Header="{Binding [ColStock], Source={x:Static loc:Loc.Instance}}" Binding="{Binding StockOnHand, StringFormat={}{0:N2}}" Width="85"/>
-                        <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="80"/>
+                        <DataGridTextColumn Header="{Binding [ColSku], Source={x:Static loc:Loc.Instance}}" Binding="{Binding SKU}" Width="110" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Name], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Name}" Width="*" MinWidth="120" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColCategory], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Category}" Width="130" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColUnit], Source={x:Static loc:Loc.Instance}}" Binding="{Binding BaseUnit}" Width="80" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColCost], Source={x:Static loc:Loc.Instance}}" Binding="{Binding PurchasePrice, StringFormat={}{0:N2}}" Width="85" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColRetail], Source={x:Static loc:Loc.Instance}}" Binding="{Binding RetailPrice, StringFormat={}{0:N2}}" Width="85" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColStock], Source={x:Static loc:Loc.Instance}}" Binding="{Binding StockOnHand, StringFormat={}{0:N2}}" Width="85" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="80" ElementStyle="{StaticResource StoreGridText}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>

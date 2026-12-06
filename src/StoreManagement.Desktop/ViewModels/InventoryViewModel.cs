@@ -1,17 +1,16 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
-using Microsoft.EntityFrameworkCore;
-using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Persistence.Application.Interfaces;
 
 namespace StoreManagement.Desktop.ViewModels;
 
 public sealed class InventoryViewModel : ViewModelBase
 {
-    private readonly IDbContextFactory<StoreDbContext> _dbFactory;
+    private readonly IInventoryService _inventoryService;
 
-    public InventoryViewModel(IDbContextFactory<StoreDbContext> dbFactory)
+    public InventoryViewModel(IInventoryService inventoryService)
     {
-        _dbFactory = dbFactory;
+        _inventoryService = inventoryService;
         RefreshCommand = new AsyncRelayCommand(LoadAsync);
     }
 
@@ -21,54 +20,33 @@ public sealed class InventoryViewModel : ViewModelBase
 
     public async Task LoadAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var balances = await (
-            from sb in db.StockBalances.AsNoTracking()
-            join p in db.Products.AsNoTracking() on sb.ProductId equals p.Id
-            join w in db.Warehouses.AsNoTracking() on sb.WarehouseId equals w.Id
-            orderby p.Name
-            select new StockBalanceRow(
-                p.SKU,
-                p.Name,
-                w.Name,
-                sb.QuantityBase,
-                sb.ReservedBase,
-                sb.AverageCostBase,
-                sb.QuantityBase * sb.AverageCostBase)).ToListAsync();
-
-        Balances.Clear();
-        foreach (var b in balances) Balances.Add(b);
-
-        var movements = await (
-            from m in db.StockMovements.AsNoTracking()
-            join p in db.Products.AsNoTracking() on m.ProductId equals p.Id
-            orderby m.Id descending
-            select new
-            {
-                p.Name,
-                MovementType = m.MovementType.ToString(),
-                m.QuantityBase,
-                m.QuantityBeforeBase,
-                m.QuantityAfterBase,
-                m.UnitCostBase,
-                m.MovementAtUtc
-            }).Take(50).ToListAsync();
-
-        Movements.Clear();
-        foreach (var m in movements)
+        var balRes = await _inventoryService.GetBalancesAsync();
+        if (balRes.IsSuccess)
         {
-            Movements.Add(new StockMovementRow(
-                m.Name,
-                m.MovementType,
-                m.QuantityBase,
-                m.QuantityBeforeBase,
-                m.QuantityAfterBase,
-                m.UnitCostBase ?? 0m,
-                m.MovementAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")));
+            Balances.Clear();
+            foreach (var b in balRes.Value)
+                Balances.Add(new StockBalanceRow(b.SKU, b.ProductName, b.WarehouseName, b.OnHand, b.Reserved, b.AverageCost, b.TotalValue));
+        }
+
+        var movRes = await _inventoryService.GetRecentMovementsAsync(50);
+        if (movRes.IsSuccess)
+        {
+            Movements.Clear();
+            foreach (var m in movRes.Value)
+                Movements.Add(new StockMovementRow(
+                    m.ProductName,
+                    m.MovementType,
+                    m.Quantity,
+                    m.Before,
+                    m.After,
+                    m.UnitCost,
+                    m.MovementAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")));
         }
     }
 }
 
-public sealed record StockBalanceRow(string SKU, string ProductName, string Warehouse, decimal OnHand, decimal Reserved, decimal AvgCost, decimal TotalValue);
+public sealed record StockBalanceRow(string SKU, string ProductName, string Warehouse, decimal OnHand, decimal Reserved, decimal AvgCost, decimal TotalValue)
+{
+    public decimal Available => OnHand - Reserved;
+}
 public sealed record StockMovementRow(string ProductName, string Type, decimal Qty, decimal Before, decimal After, decimal UnitCost, string DateDisplay);

@@ -51,58 +51,6 @@ public sealed class CodeGeneratorService
         return BuildNext(prefix, codes, 4);
     }
 
-    public async Task<string> NextSalesInvoiceNumberAsync()
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var prefix = $"SINV-{DateTime.Now.Year}";
-        var codes = await db.SalesInvoices
-            .AsNoTracking()
-            .Where(s => s.InvoiceNumber.StartsWith(prefix))
-            .Select(s => s.InvoiceNumber)
-            .ToListAsync();
-
-        return BuildNext(prefix, codes, 4);
-    }
-
-    public async Task<string> NextCustomerPaymentNumberAsync()
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var prefix = $"RCP-{DateTime.Now.Year}";
-        var codes = await db.CustomerPayments
-            .AsNoTracking()
-            .Where(p => p.PaymentNumber != null && p.PaymentNumber.StartsWith(prefix))
-            .Select(p => p.PaymentNumber!)
-            .ToListAsync();
-
-        return BuildNext(prefix, codes, 4);
-    }
-
-    public async Task<string> NextSupplierPaymentNumberAsync()
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var prefix = $"PAY-{DateTime.Now.Year}";
-        var codes = await db.SupplierPayments
-            .AsNoTracking()
-            .Where(p => p.PaymentNumber != null && p.PaymentNumber.StartsWith(prefix))
-            .Select(p => p.PaymentNumber!)
-            .ToListAsync();
-
-        return BuildNext(prefix, codes, 4);
-    }
-
-    public async Task<string> NextExpenseNumberAsync()
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var prefix = $"EXP-{DateTime.Now.Year}";
-        var codes = await db.Expenses
-            .AsNoTracking()
-            .Where(e => e.ExpenseNumber != null && e.ExpenseNumber.StartsWith(prefix))
-            .Select(e => e.ExpenseNumber!)
-            .ToListAsync();
-
-        return BuildNext(prefix, codes, 4);
-    }
-
     public async Task<string> NextProductSkuAsync()
     {
         await using var db = await _dbFactory.CreateDbContextAsync();

@@ -5,6 +5,8 @@ using StoreManagement.Desktop.Localization;
 using StoreManagement.Desktop.Services;
 using StoreManagement.Domain.Purchasing;
 using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Persistence.Application.Services;
+using StoreManagement.Domain.Sales;
 
 namespace StoreManagement.Desktop.ViewModels;
 
@@ -12,6 +14,8 @@ public sealed class PurchasingViewModel : ViewModelBase
 {
     private readonly IDbContextFactory<StoreDbContext> _dbFactory;
     private readonly CodeGeneratorService _codeGen;
+    private readonly FinancialPostingService _financialPosting;
+    private AccountPaymentRequest? _pendingPayment;
     private bool _isReceiveFormOpen;
     private bool _isNewSupplierFormOpen;
     private bool _isPaySupplierFormOpen;
@@ -29,9 +33,11 @@ public sealed class PurchasingViewModel : ViewModelBase
 
     public PurchasingViewModel(
         IDbContextFactory<StoreDbContext> dbFactory,
-        CodeGeneratorService codeGen)
+        CodeGeneratorService codeGen,
+        FinancialPostingService financialPosting)
     {
         _dbFactory = dbFactory;
+        _financialPosting = financialPosting;
         _codeGen = codeGen;
         RefreshCommand = new AsyncRelayCommand(LoadAsync);
         OpenReceiveFormCommand = new RelayCommand(() => { IsReceiveFormOpen = true; IsNewSupplierFormOpen = false; IsPaySupplierFormOpen = false; });
@@ -93,7 +99,7 @@ public sealed class PurchasingViewModel : ViewModelBase
         foreach (var s in suppliers) Suppliers.Add(s);
         SelectedSupplier ??= Suppliers.FirstOrDefault();
 
-        var methods = await db.PaymentMethods.AsNoTracking().Where(x => x.IsActive)
+        var methods = await db.PaymentMethods.AsNoTracking().Where(x => x.IsActive && x.MethodType != PaymentMethodType.CustomerCredit)
             .Select(x => new LookupOption(x.Id, isAr ? (x.NameAr ?? x.Name) : x.Name)).ToListAsync();
         PaymentMethods.Clear();
         foreach (var m in methods) PaymentMethods.Add(m);
@@ -120,7 +126,7 @@ public sealed class PurchasingViewModel : ViewModelBase
                 x.InvoiceDateUtc,
                 x.GrandTotal,
                 x.PaidTotal,
-                Status = x.Status.ToString()
+                x.Status
             }).ToListAsync();
 
         Invoices.Clear();
@@ -133,7 +139,7 @@ public sealed class PurchasingViewModel : ViewModelBase
                 inv.GrandTotal,
                 inv.PaidTotal,
                 inv.GrandTotal - inv.PaidTotal,
-                inv.Status));
+                Loc.Instance[$"Document{inv.Status}"]));
         }
     }
 
@@ -150,6 +156,7 @@ public sealed class PurchasingViewModel : ViewModelBase
 
     private async Task OpenPaySupplierFormAsync()
     {
+        _pendingPayment = null;
         IsReceiveFormOpen = false;
         IsNewSupplierFormOpen = false;
         StatusMessage = string.Empty;
@@ -171,7 +178,7 @@ public sealed class PurchasingViewModel : ViewModelBase
         await using var db = await _dbFactory.CreateDbContextAsync();
         var openDue = await db.PurchaseInvoices
             .AsNoTracking()
-            .Where(pi => pi.SupplierId == SelectedSupplier.Id && pi.GrandTotal > pi.PaidTotal)
+            .Where(pi => pi.SupplierId == SelectedSupplier.Id && pi.Status == PurchaseDocumentStatus.Posted && pi.GrandTotal > pi.PaidTotal)
             .SumAsync(pi => (decimal?)(pi.GrandTotal - pi.PaidTotal)) ?? 0m;
 
         SelectedSupplierBalance = openDue;
@@ -256,75 +263,41 @@ public sealed class PurchasingViewModel : ViewModelBase
         }
     }
 
+
     private async Task PaySupplierAsync()
     {
-        var isAr = Loc.Instance.IsArabic;
-        if (SelectedSupplier is null || SelectedPaymentMethodOption is null) return;
-        if (SupplierPaymentAmount <= 0)
-        {
-            StatusMessage = isAr ? "يرجى إدخال مبلغ صحيح" : "Enter a valid payment amount.";
+        if (!IsPaySupplierFormOpen || SelectedSupplier is not { } supplier || SelectedPaymentMethodOption is not { } method)
             return;
-        }
 
+        var amount = SupplierPaymentAmount;
+        var request = new AccountPaymentRequest(supplier.Id, method.Id, amount, _pendingPayment?.OperationId ?? Guid.NewGuid());
+        if (_pendingPayment is not null && _pendingPayment != request)
+            request = request with { OperationId = Guid.NewGuid() };
+        _pendingPayment = request;
+
+        string number;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var method = await db.PaymentMethods.SingleAsync(pm => pm.Id == SelectedPaymentMethodOption.Id);
-            var paymentNumber = await _codeGen.NextSupplierPaymentNumberAsync();
-            var now = DateTime.UtcNow;
-
-            var payment = new SupplierPayment(
-                paymentNumber,
-                SelectedSupplier.Id,
-                method,
-                SupplierPaymentAmount,
-                now);
-            db.SupplierPayments.Add(payment);
-
-            var remaining = SupplierPaymentAmount;
-            var openInvoices = await db.PurchaseInvoices
-                .Where(pi => pi.SupplierId == SelectedSupplier.Id && pi.GrandTotal > pi.PaidTotal)
-                .OrderBy(pi => pi.InvoiceDateUtc)
-                .ToListAsync();
-
-            foreach (var inv in openInvoices)
-            {
-                if (remaining <= 0) break;
-                var invDue = inv.GrandTotal - inv.PaidTotal;
-                var toAllocate = Math.Min(remaining, invDue);
-                payment.Allocate(inv.Id, toAllocate);
-                inv.RegisterPayment(toAllocate);
-                remaining -= toAllocate;
-            }
-
-            await db.SaveChangesAsync();
-
-            var currentBal = await db.SupplierTransactions
-                .AsNoTracking()
-                .Where(t => t.SupplierId == SelectedSupplier.Id)
-                .SumAsync(t => (decimal?)(t.Credit - t.Debit)) ?? 0m;
-
-            db.SupplierTransactions.Add(new SupplierTransaction(
-                SelectedSupplier.Id,
-                SupplierTransactionType.Payment,
-                documentType: 2,
-                documentId: payment.Id,
-                debit: SupplierPaymentAmount,
-                credit: 0m,
-                runningBalance: currentBal - SupplierPaymentAmount,
-                transactionDateUtc: now));
-
-            await db.SaveChangesAsync();
-
-            IsPaySupplierFormOpen = false;
-            StatusMessage = isAr
-                ? $"✔ تم سداد {SupplierPaymentAmount:N2} ج.م للمورد {SelectedSupplier.Name} | إيصال: {paymentNumber}"
-                : $"✔ Paid {SupplierPaymentAmount:N2} EGP to {SelectedSupplier.Name} | Receipt: {paymentNumber}";
-            await LoadAsync();
+            number = await _financialPosting.PaySupplierAsync(request);
         }
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
+            return;
+        }
+
+        _pendingPayment = null;
+        IsPaySupplierFormOpen = false;
+        StatusMessage = Loc.Instance.IsArabic
+            ? $"تم سداد {amount:N2} للمورد {supplier.Name} | إيصال: {number}"
+            : $"Paid {amount:N2} to {supplier.Name} | Receipt: {number}";
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage += $" ({ex.Message})";
         }
     }
 }

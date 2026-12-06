@@ -1,0 +1,16 @@
+/.vs/
+**/bin/
+**/obj/
+**/TestResults/
+**/logs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.trx
+*.binlog
+*.mdf
+*.ldf
+*.bak
+.env
+.env.*

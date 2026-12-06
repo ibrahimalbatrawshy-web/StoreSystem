@@ -50,6 +50,7 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(x => x.OpeningBalance).HasPrecision(18, 2);
         builder.HasIndex(x => x.CustomerCode).IsUnique();
         builder.HasIndex(x => x.Name);
+        builder.HasIndex(x => x.Phone);
         builder.HasOne(x => x.CustomerType).WithMany().HasForeignKey(x => x.CustomerTypeId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.CreditTerms).WithMany().HasForeignKey(x => x.CreditTermsId).OnDelete(DeleteBehavior.Restrict);
     }

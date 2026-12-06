@@ -44,17 +44,17 @@
 
             <!-- Customer List -->
             <Border Style="{StaticResource D365Card}" Grid.Column="0">
-                <DataGrid Style="{StaticResource D365DataGrid}"
+                <DataGrid Style="{StaticResource StoreDetailGrid}"
                           ItemsSource="{Binding Customers}"
                           SelectedItem="{Binding SelectedCustomerRow, Mode=TwoWay}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{Binding [Code], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Code}" Width="110"/>
-                        <DataGridTextColumn Header="{Binding [Name], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="{Binding [ColType], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Type}" Width="130"/>
-                        <DataGridTextColumn Header="{Binding [ColTerms], Source={x:Static loc:Loc.Instance}}" Binding="{Binding CreditTerms}" Width="110"/>
-                        <DataGridTextColumn Header="{Binding [ColCreditLimit], Source={x:Static loc:Loc.Instance}}" Binding="{Binding CreditLimit, StringFormat={}{0:N2}}" Width="110"/>
-                        <DataGridTextColumn Header="{Binding [Balance], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Balance, StringFormat={}{0:N2}}" Width="100"/>
-                        <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="80"/>
+                        <DataGridTextColumn Header="{Binding [Code], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Code}" Width="110" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Name], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Name}" Width="*" MinWidth="120" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColType], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Type}" Width="130" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColTerms], Source={x:Static loc:Loc.Instance}}" Binding="{Binding CreditTerms}" Width="110" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColCreditLimit], Source={x:Static loc:Loc.Instance}}" Binding="{Binding CreditLimit, StringFormat={}{0:N2}}" Width="110" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Balance], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Balance, StringFormat={}{0:N2}}" Width="100" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="80" ElementStyle="{StaticResource StoreGridText}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>

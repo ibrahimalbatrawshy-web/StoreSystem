@@ -2,35 +2,55 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Microsoft.EntityFrameworkCore;
 using StoreManagement.Desktop.Localization;
-using StoreManagement.Domain.Cash;
 using StoreManagement.Infrastructure.Persistence;
+using StoreManagement.Persistence.Application.Interfaces;
+using StoreManagement.Persistence.Application.Services;
 
 namespace StoreManagement.Desktop.ViewModels;
 
 public sealed class DashboardViewModel : ViewModelBase
 {
     private readonly IDbContextFactory<StoreDbContext> _dbFactory;
+    private readonly IInventoryService _inventoryService;
+    private readonly IReportService _reportService;
     private decimal _todaySalesTotal;
+    private decimal _todayReturns;
+    private decimal _todayNetSales;
     private int _todayInvoicesCount;
     private int _activeProductsCount;
     private int _lowStockCount;
     private decimal _totalInventoryValue;
+    private decimal _todayExpenses;
+    private decimal _totalReceivables;
+    private decimal _totalPayables;
     private string _cashSessionStatus = "No Open Session";
     private bool _isLoading;
+    private string _loadError = string.Empty;
 
-    public DashboardViewModel(IDbContextFactory<StoreDbContext> dbFactory)
+    public DashboardViewModel(
+        IDbContextFactory<StoreDbContext> dbFactory,
+        IInventoryService inventoryService,
+        IReportService reportService)
     {
         _dbFactory = dbFactory;
+        _inventoryService = inventoryService;
+        _reportService = reportService;
         RefreshCommand = new AsyncRelayCommand(LoadAsync);
     }
 
     public decimal TodaySalesTotal { get => _todaySalesTotal; set => SetProperty(ref _todaySalesTotal, value); }
+    public decimal TodayReturns { get => _todayReturns; private set => SetProperty(ref _todayReturns, value); }
+    public decimal TodayNetSales { get => _todayNetSales; private set => SetProperty(ref _todayNetSales, value); }
     public int TodayInvoicesCount { get => _todayInvoicesCount; set => SetProperty(ref _todayInvoicesCount, value); }
     public int ActiveProductsCount { get => _activeProductsCount; set => SetProperty(ref _activeProductsCount, value); }
     public int LowStockCount { get => _lowStockCount; set => SetProperty(ref _lowStockCount, value); }
     public decimal TotalInventoryValue { get => _totalInventoryValue; set => SetProperty(ref _totalInventoryValue, value); }
+    public decimal TodayExpenses { get => _todayExpenses; set => SetProperty(ref _todayExpenses, value); }
+    public decimal TotalReceivables { get => _totalReceivables; set => SetProperty(ref _totalReceivables, value); }
+    public decimal TotalPayables { get => _totalPayables; set => SetProperty(ref _totalPayables, value); }
     public string CashSessionStatus { get => _cashSessionStatus; set => SetProperty(ref _cashSessionStatus, value); }
     public bool IsLoading { get => _isLoading; set => SetProperty(ref _isLoading, value); }
+    public string LoadError { get => _loadError; private set => SetProperty(ref _loadError, value); }
 
     public ObservableCollection<RecentSaleRow> RecentSales { get; } = [];
     public ObservableCollection<LowStockRow> LowStockItems { get; } = [];
@@ -40,55 +60,42 @@ public sealed class DashboardViewModel : ViewModelBase
     public async Task LoadAsync()
     {
         IsLoading = true;
+        LoadError = string.Empty;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var todayUtc = DateTime.UtcNow.Date;
-
-            var todaySales = await db.SalesInvoices
-                .AsNoTracking()
-                .Where(x => x.InvoiceDateUtc >= todayUtc)
-                .Select(x => x.GrandTotal)
-                .ToListAsync();
-
-            TodaySalesTotal = todaySales.Sum();
-            TodayInvoicesCount = todaySales.Count;
-
-            ActiveProductsCount = await db.Products.CountAsync(x => x.IsActive);
-
-            var balances = await (
-                from sb in db.StockBalances.AsNoTracking()
-                join p in db.Products.AsNoTracking() on sb.ProductId equals p.Id
-                join w in db.Warehouses.AsNoTracking() on sb.WarehouseId equals w.Id
-                select new
-                {
-                    p.SKU,
-                    p.Name,
-                    WarehouseName = w.Name,
-                    sb.QuantityBase,
-                    sb.AverageCostBase,
-                    p.ReorderLevelBaseQuantity
-                }).ToListAsync();
-
-            TotalInventoryValue = balances.Sum(x => x.QuantityBase * x.AverageCostBase);
-
-            var lowStock = balances
-                .Where(x => x.QuantityBase <= x.ReorderLevelBaseQuantity)
-                .OrderBy(x => x.QuantityBase)
-                .Take(10)
-                .ToList();
-            LowStockCount = lowStock.Count;
-
-            LowStockItems.Clear();
-            foreach (var item in lowStock)
+            var reportRes = await _reportService.GetDailyReportAsync(DateTime.Now);
+            if (reportRes.IsSuccess)
             {
-                LowStockItems.Add(new LowStockRow(item.SKU, item.Name, item.WarehouseName, item.QuantityBase, item.ReorderLevelBaseQuantity));
+                var r = reportRes.Value;
+                TodaySalesTotal = r.TotalSales;
+                TodayReturns = r.TotalReturns;
+                TodayNetSales = r.TotalSales - r.TotalReturns;
+                TodayInvoicesCount = r.SalesCount;
+                TodayExpenses = r.TotalExpenses;
+                TotalReceivables = r.TotalCustomerReceivables;
+                TotalPayables = r.TotalSupplierPayables;
             }
 
-            var openSession = await db.CashSessions
+            var invValRes = await _inventoryService.GetTotalInventoryValueAsync();
+            if (invValRes.IsSuccess)
+                TotalInventoryValue = invValRes.Value;
+
+            var lowRes = await _inventoryService.GetLowStockItemsAsync(10);
+            if (lowRes.IsSuccess)
+            {
+                LowStockCount = lowRes.Value.Count;
+                LowStockItems.Clear();
+                foreach (var item in lowRes.Value)
+                    LowStockItems.Add(new LowStockRow(item.SKU, item.ProductName, item.WarehouseName, item.OnHand, item.ReorderLevel));
+            }
+
+            await using var db = await _dbFactory.CreateDbContextAsync();
+            ActiveProductsCount = await db.Products.CountAsync(p => p.IsActive);
+
+            var openSession = await CashDrawer.OpenSessions(db)
                 .AsNoTracking()
                 .Include(x => x.CashRegister)
-                .FirstOrDefaultAsync(x => x.Status == StoreManagement.Domain.Cash.CashSessionStatus.Open);
+                .SingleOrDefaultAsync();
 
             var isAr = Loc.Instance.IsArabic;
             CashSessionStatus = openSession is null
@@ -105,15 +112,21 @@ public sealed class DashboardViewModel : ViewModelBase
                     x.InvoiceDateUtc,
                     x.GrandTotal,
                     x.PaidTotal,
-                    Status = x.Status.ToString()
+                    x.Status
                 })
                 .ToListAsync();
 
             RecentSales.Clear();
             foreach (var s in recent)
-            {
-                RecentSales.Add(new RecentSaleRow(s.InvoiceNumber, s.InvoiceDateUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"), s.GrandTotal, s.PaidTotal, s.Status));
-            }
+                RecentSales.Add(new RecentSaleRow(s.InvoiceNumber, s.InvoiceDateUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                    s.GrandTotal, s.PaidTotal, Loc.Instance[$"Document{s.Status}"]));
+
+            if (reportRes.IsFailure || invValRes.IsFailure || lowRes.IsFailure)
+                LoadError = Loc.Instance["DashboardIncomplete"];
+        }
+        catch (Exception)
+        {
+            LoadError = Loc.Instance["DashboardIncomplete"];
         }
         finally
         {
@@ -123,4 +136,4 @@ public sealed class DashboardViewModel : ViewModelBase
 }
 
 public sealed record RecentSaleRow(string InvoiceNumber, string DateDisplay, decimal GrandTotal, decimal PaidTotal, string Status);
-public sealed record LowStockRow(string SKU, string ProductName, string WarehouseName, decimal OnHand, decimal ReorderLevel);
+public sealed record LowStockRow(string SKU, string ProductName, string WarehouseName, decimal Quantity, decimal ReorderLevel);

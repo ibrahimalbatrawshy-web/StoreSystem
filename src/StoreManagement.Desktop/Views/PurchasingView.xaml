@@ -46,15 +46,15 @@
             </Grid.ColumnDefinitions>
 
             <Border Style="{StaticResource D365Card}" Grid.Column="0">
-                <DataGrid Style="{StaticResource D365DataGrid}" ItemsSource="{Binding Invoices}">
+                <DataGrid Style="{StaticResource StoreDetailGrid}" ItemsSource="{Binding Invoices}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{Binding [ColInvoiceNo], Source={x:Static loc:Loc.Instance}}" Binding="{Binding InvoiceNumber}" Width="180"/>
-                        <DataGridTextColumn Header="{Binding [ColSupplier], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Supplier}" Width="*"/>
-                        <DataGridTextColumn Header="{Binding [Date], Source={x:Static loc:Loc.Instance}}" Binding="{Binding DateDisplay}" Width="140"/>
-                        <DataGridTextColumn Header="{Binding [Total], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Total, StringFormat={}{0:N2}}" Width="95"/>
-                        <DataGridTextColumn Header="{Binding [Paid], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Paid, StringFormat={}{0:N2}}" Width="95"/>
-                        <DataGridTextColumn Header="{Binding [Balance], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Balance, StringFormat={}{0:N2}}" Width="95"/>
-                        <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="85"/>
+                        <DataGridTextColumn Header="{Binding [ColInvoiceNo], Source={x:Static loc:Loc.Instance}}" Binding="{Binding InvoiceNumber}" Width="180" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [ColSupplier], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Supplier}" Width="*" MinWidth="120" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Date], Source={x:Static loc:Loc.Instance}}" Binding="{Binding DateDisplay}" Width="140" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Total], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Total, StringFormat={}{0:N2}}" Width="95" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Paid], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Paid, StringFormat={}{0:N2}}" Width="95" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Balance], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Balance, StringFormat={}{0:N2}}" Width="95" ElementStyle="{StaticResource StoreGridText}"/>
+                        <DataGridTextColumn Header="{Binding [Status], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Status}" Width="85" ElementStyle="{StaticResource StoreGridText}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>

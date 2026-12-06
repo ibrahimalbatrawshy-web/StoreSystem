@@ -138,13 +138,13 @@ public sealed class StoreDbContextTests
             .Select(type => type.Name)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.Contains(nameof(CatalogInitial), migrations);
-        Assert.Contains(nameof(InventoryPurchasingInitial), migrations);
-        Assert.Contains(nameof(SalesPosInitial), migrations);
-        Assert.Contains(nameof(CustomersCreditInitial), migrations);
-        Assert.Contains(nameof(OrganizeTablesBySchema), migrations);
-        Assert.Contains(nameof(CashExpensesInitial), migrations);
-        Assert.Contains(nameof(SecurityAuditInitial), migrations);
-        Assert.Contains(nameof(CompleteDatabaseSchema), migrations);
+        Assert.Contains("CatalogInitial", migrations);
+        Assert.Contains("InventoryPurchasingInitial", migrations);
+        Assert.Contains("SalesPosInitial", migrations);
+        Assert.Contains("CustomersCreditInitial", migrations);
+        Assert.Contains("OrganizeTablesBySchema", migrations);
+        Assert.Contains("CashExpensesInitial", migrations);
+        Assert.Contains("SecurityAuditInitial", migrations);
+        Assert.Contains("PhaseOneCurrentModelBaseline", migrations);
     }
 }
