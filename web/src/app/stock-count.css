@@ -1,0 +1,129 @@
+.count-sheet {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.count-sheet small {
+  display: block;
+  color: #52695e;
+  margin-top: 3px;
+}
+.count-sheet input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: white;
+}
+.count-sheet input:focus {
+  outline: 2px solid var(--forest);
+}
+.count-lookup {
+  position: relative;
+}
+.count-lookup svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.count-lookup input {
+  padding-inline-start: 44px;
+}
+.count-results {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+}
+.count-results button {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: start;
+}
+.count-results button:hover {
+  background: #f0f8e9;
+  border-color: var(--forest);
+}
+.count-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  border-radius: 16px;
+  background: var(--forest);
+  padding: 14px 18px;
+  color: white;
+}
+.count-summary strong {
+  color: #bcf777;
+}
+.count-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 154px 110px auto;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.count-sheet label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.count-sheet .short {
+  color: #a43616;
+}
+.count-sheet .extra {
+  color: #12604a;
+}
+.count-post {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.count-post label {
+  flex: 1 1 280px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.count-post button {
+  flex: 0 1 auto;
+  padding-inline: 24px;
+}
+.count-sheet details {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+.count-sheet summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+@media (max-width: 640px) {
+  .count-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .count-row > button {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .count-row label input {
+    max-width: 112px;
+  }
+  .count-post label {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .count-post button {
+    width: 100%;
+  }
+  .count-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 14px;
+  }
+}

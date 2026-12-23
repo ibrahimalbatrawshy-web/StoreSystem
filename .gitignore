@@ -12,5 +12,7 @@
 *.mdf
 *.ldf
 *.bak
+/output/SystemStore-*/
+/output/SystemStore-*.zip
 .env
 .env.*

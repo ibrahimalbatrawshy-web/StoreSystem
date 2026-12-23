@@ -1,10 +1,14 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/StoreManagement.Domain/StoreManagement.Domain.csproj" />
-    <Project Path="src/StoreManagement.Desktop/StoreManagement.Desktop.csproj" />
-    <Project Path="src/StoreManagement.Persistence/StoreManagement.Persistence.csproj" />
+  <Folder Name="/backend/">
+    <Project Path="backend/src/StoreManagement.API/StoreManagement.API.csproj" />
+    <Project Path="backend/src/StoreManagement.Application/StoreManagement.Application.csproj" />
+    <Project Path="backend/src/StoreManagement.Domain/StoreManagement.Domain.csproj" />
+    <Project Path="backend/src/StoreManagement.Persistence/StoreManagement.Persistence.csproj" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/StoreManagement.Persistence.Tests/StoreManagement.Persistence.Tests.csproj" />
+  <Folder Name="/desktop/">
+    <Project Path="desktop/StoreManagement.Desktop/StoreManagement.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/StoreManagement.Persistence.Tests/StoreManagement.Persistence.Tests.csproj" />
   </Folder>
 </Solution>

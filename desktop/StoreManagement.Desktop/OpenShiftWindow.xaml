@@ -1,0 +1,24 @@
+<Window x:Class="StoreManagement.Desktop.OpenShiftWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:StoreManagement.Desktop.Localization"
+        WindowStartupLocation="CenterOwner" Width="410" SizeToContent="Height" ResizeMode="NoResize"
+        Background="#F7F8F3" Foreground="#133D2B" ShowInTaskbar="False"
+        Title="{Binding [OpenShift], Source={x:Static loc:Loc.Instance}}">
+    <StackPanel Margin="24">
+        <TextBlock Text="{Binding [OpenShift], Source={x:Static loc:Loc.Instance}}" FontSize="22" FontWeight="Bold"/>
+        <TextBlock x:Name="Hint" TextWrapping="Wrap" Margin="0,8,0,18"/>
+        <Label Target="{Binding ElementName=Balance}" Content="{Binding [OpeningLabel], Source={x:Static loc:Loc.Instance}}" Padding="0"/>
+        <TextBox x:Name="Balance" Style="{StaticResource D365TextBox}" Margin="0,6,0,12" FlowDirection="LeftToRight" MaxLength="18"/>
+        <StackPanel x:Name="Approval">
+            <Label x:Name="PasswordLabel" Target="{Binding ElementName=Password}" Padding="0"/>
+            <PasswordBox x:Name="Password" Padding="10,8" Margin="0,6,0,12" MaxLength="128" FlowDirection="LeftToRight"/>
+        </StackPanel>
+        <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="#A03216" Margin="0,0,0,10"/>
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Button Style="{StaticResource D365PrimaryButton}" Content="{Binding [OpenShift], Source={x:Static loc:Loc.Instance}}" Click="Open_Click" IsDefault="True"/>
+            <Button Grid.Column="2" Style="{StaticResource D365SecondaryButton}" Content="{Binding [Cancel], Source={x:Static loc:Loc.Instance}}" IsCancel="True"/>
+        </Grid>
+    </StackPanel>
+</Window>

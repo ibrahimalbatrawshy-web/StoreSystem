@@ -1,0 +1,5402 @@
+[
+  {
+    "Sku": "QA-0001",
+    "Name": "سكر 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000018",
+    "Price": 11.11,
+    "Stock": 158
+  },
+  {
+    "Sku": "QA-0002",
+    "Name": "سكر 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000025",
+    "Price": 18.37,
+    "Stock": 172
+  },
+  {
+    "Sku": "QA-0003",
+    "Name": "سكر 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000032",
+    "Price": 25.91,
+    "Stock": 189
+  },
+  {
+    "Sku": "QA-0004",
+    "Name": "سكر 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000049",
+    "Price": 33.72,
+    "Stock": 217
+  },
+  {
+    "Sku": "QA-0005",
+    "Name": "سكر 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000056",
+    "Price": 37.9,
+    "Stock": 228
+  },
+  {
+    "Sku": "QA-0006",
+    "Name": "ملح 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000063",
+    "Price": 13.28,
+    "Stock": 158
+  },
+  {
+    "Sku": "QA-0007",
+    "Name": "ملح 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000070",
+    "Price": 21.95,
+    "Stock": 177
+  },
+  {
+    "Sku": "QA-0008",
+    "Name": "ملح 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000087",
+    "Price": 30.94,
+    "Stock": 192
+  },
+  {
+    "Sku": "QA-0009",
+    "Name": "ملح 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000094",
+    "Price": 40.27,
+    "Stock": 218
+  },
+  {
+    "Sku": "QA-0010",
+    "Name": "ملح 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000100",
+    "Price": 45.27,
+    "Stock": 240
+  },
+  {
+    "Sku": "QA-0011",
+    "Name": "دقيق 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000117",
+    "Price": 15.44,
+    "Stock": 155
+  },
+  {
+    "Sku": "QA-0012",
+    "Name": "دقيق 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000124",
+    "Price": 25.52,
+    "Stock": 177
+  },
+  {
+    "Sku": "QA-0013",
+    "Name": "دقيق 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000131",
+    "Price": 35.98,
+    "Stock": 196
+  },
+  {
+    "Sku": "QA-0014",
+    "Name": "دقيق 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000148",
+    "Price": 46.83,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0015",
+    "Name": "دقيق 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000155",
+    "Price": 52.64,
+    "Stock": 236
+  },
+  {
+    "Sku": "QA-0016",
+    "Name": "سميد 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000162",
+    "Price": 17.6,
+    "Stock": 155
+  },
+  {
+    "Sku": "QA-0017",
+    "Name": "سميد 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000179",
+    "Price": 29.09,
+    "Stock": 174
+  },
+  {
+    "Sku": "QA-0018",
+    "Name": "سميد 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000186",
+    "Price": 41.02,
+    "Stock": 196
+  },
+  {
+    "Sku": "QA-0019",
+    "Name": "سميد 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000193",
+    "Price": 53.38,
+    "Stock": 212
+  },
+  {
+    "Sku": "QA-0020",
+    "Name": "سميد 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000209",
+    "Price": 60,
+    "Stock": 240
+  },
+  {
+    "Sku": "QA-0021",
+    "Name": "خميرة 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000216",
+    "Price": 19.76,
+    "Stock": 156
+  },
+  {
+    "Sku": "QA-0022",
+    "Name": "خميرة 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000223",
+    "Price": 32.66,
+    "Stock": 176
+  },
+  {
+    "Sku": "QA-0023",
+    "Name": "خميرة 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000230",
+    "Price": 46.05,
+    "Stock": 197
+  },
+  {
+    "Sku": "QA-0024",
+    "Name": "خميرة 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000247",
+    "Price": 59.95,
+    "Stock": 215
+  },
+  {
+    "Sku": "QA-0025",
+    "Name": "خميرة 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000254",
+    "Price": 67.37,
+    "Stock": 237
+  },
+  {
+    "Sku": "QA-0026",
+    "Name": "نشا 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000261",
+    "Price": 21.92,
+    "Stock": 156
+  },
+  {
+    "Sku": "QA-0027",
+    "Name": "نشا 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000278",
+    "Price": 36.24,
+    "Stock": 170
+  },
+  {
+    "Sku": "QA-0028",
+    "Name": "نشا 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000285",
+    "Price": 51.09,
+    "Stock": 197
+  },
+  {
+    "Sku": "QA-0029",
+    "Name": "نشا 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000292",
+    "Price": 66.51,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0030",
+    "Name": "نشا 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000308",
+    "Price": 74.74,
+    "Stock": 238
+  },
+  {
+    "Sku": "QA-0031",
+    "Name": "خل 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000315",
+    "Price": 24.08,
+    "Stock": 157
+  },
+  {
+    "Sku": "QA-0032",
+    "Name": "خل 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000322",
+    "Price": 39.8,
+    "Stock": 175
+  },
+  {
+    "Sku": "QA-0033",
+    "Name": "خل 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000339",
+    "Price": 56.13,
+    "Stock": 196
+  },
+  {
+    "Sku": "QA-0034",
+    "Name": "خل 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000346",
+    "Price": 73.06,
+    "Stock": 220
+  },
+  {
+    "Sku": "QA-0035",
+    "Name": "خل 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000353",
+    "Price": 82.11,
+    "Stock": 233
+  },
+  {
+    "Sku": "QA-0036",
+    "Name": "بقسماط 500 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000360",
+    "Price": 26.24,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0037",
+    "Name": "بقسماط 750 جم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000377",
+    "Price": 43.38,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0038",
+    "Name": "بقسماط 1 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000384",
+    "Price": 61.17,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0039",
+    "Name": "بقسماط 1.5 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000391",
+    "Price": 79.62,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0040",
+    "Name": "بقسماط 2 كجم",
+    "Category": "بقالة",
+    "Unit": "PCS",
+    "Barcode": "2900000000407",
+    "Price": 89.48,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0041",
+    "Name": "أرز مصري 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000414",
+    "Price": 14.82,
+    "Stock": 160
+  },
+  {
+    "Sku": "QA-0042",
+    "Name": "أرز مصري 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000421",
+    "Price": 24.49,
+    "Stock": 179
+  },
+  {
+    "Sku": "QA-0043",
+    "Name": "أرز مصري 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000438",
+    "Price": 34.54,
+    "Stock": 193
+  },
+  {
+    "Sku": "QA-0044",
+    "Name": "أرز مصري 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000445",
+    "Price": 44.96,
+    "Stock": 220
+  },
+  {
+    "Sku": "QA-0045",
+    "Name": "أرز مصري سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000452",
+    "Price": 50.53,
+    "Stock": 293
+  },
+  {
+    "Sku": "QA-0046",
+    "Name": "أرز بسمتي 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000469",
+    "Price": 16.98,
+    "Stock": 161
+  },
+  {
+    "Sku": "QA-0047",
+    "Name": "أرز بسمتي 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000476",
+    "Price": 28.07,
+    "Stock": 180
+  },
+  {
+    "Sku": "QA-0048",
+    "Name": "أرز بسمتي 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000483",
+    "Price": 39.58,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0049",
+    "Name": "أرز بسمتي 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000490",
+    "Price": 51.51,
+    "Stock": 214
+  },
+  {
+    "Sku": "QA-0050",
+    "Name": "أرز بسمتي سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000506",
+    "Price": 57.9,
+    "Stock": 293
+  },
+  {
+    "Sku": "QA-0051",
+    "Name": "عدس أصفر 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000513",
+    "Price": 19.14,
+    "Stock": 158
+  },
+  {
+    "Sku": "QA-0052",
+    "Name": "عدس أصفر 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000520",
+    "Price": 31.64,
+    "Stock": 175
+  },
+  {
+    "Sku": "QA-0053",
+    "Name": "عدس أصفر 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000537",
+    "Price": 44.62,
+    "Stock": 199
+  },
+  {
+    "Sku": "QA-0054",
+    "Name": "عدس أصفر 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000544",
+    "Price": 58.07,
+    "Stock": 217
+  },
+  {
+    "Sku": "QA-0055",
+    "Name": "عدس أصفر سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000551",
+    "Price": 65.27,
+    "Stock": 293
+  },
+  {
+    "Sku": "QA-0056",
+    "Name": "فول 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000568",
+    "Price": 21.3,
+    "Stock": 158
+  },
+  {
+    "Sku": "QA-0057",
+    "Name": "فول 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000575",
+    "Price": 35.22,
+    "Stock": 177
+  },
+  {
+    "Sku": "QA-0058",
+    "Name": "فول 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000582",
+    "Price": 49.65,
+    "Stock": 199
+  },
+  {
+    "Sku": "QA-0059",
+    "Name": "فول 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000599",
+    "Price": 64.64,
+    "Stock": 215
+  },
+  {
+    "Sku": "QA-0060",
+    "Name": "فول سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000605",
+    "Price": 72.64,
+    "Stock": 293
+  },
+  {
+    "Sku": "QA-0061",
+    "Name": "حمص 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000612",
+    "Price": 23.46,
+    "Stock": 159
+  },
+  {
+    "Sku": "QA-0062",
+    "Name": "حمص 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000629",
+    "Price": 38.78,
+    "Stock": 179
+  },
+  {
+    "Sku": "QA-0063",
+    "Name": "حمص 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000636",
+    "Price": 54.69,
+    "Stock": 200
+  },
+  {
+    "Sku": "QA-0064",
+    "Name": "حمص 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000643",
+    "Price": 71.19,
+    "Stock": 218
+  },
+  {
+    "Sku": "QA-0065",
+    "Name": "حمص سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000650",
+    "Price": 80.01,
+    "Stock": 292.25
+  },
+  {
+    "Sku": "QA-0066",
+    "Name": "فاصوليا بيضاء 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000667",
+    "Price": 25.63,
+    "Stock": 159
+  },
+  {
+    "Sku": "QA-0067",
+    "Name": "فاصوليا بيضاء 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000674",
+    "Price": 42.36,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0068",
+    "Name": "فاصوليا بيضاء 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000681",
+    "Price": 59.73,
+    "Stock": 197
+  },
+  {
+    "Sku": "QA-0069",
+    "Name": "فاصوليا بيضاء 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000698",
+    "Price": 77.75,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0070",
+    "Name": "فاصوليا بيضاء سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000704",
+    "Price": 87.37,
+    "Stock": 292
+  },
+  {
+    "Sku": "QA-0071",
+    "Name": "لوبيا 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000711",
+    "Price": 27.79,
+    "Stock": 160
+  },
+  {
+    "Sku": "QA-0072",
+    "Name": "لوبيا 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000728",
+    "Price": 45.93,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0073",
+    "Name": "لوبيا 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000735",
+    "Price": 64.76,
+    "Stock": 199
+  },
+  {
+    "Sku": "QA-0074",
+    "Name": "لوبيا 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000742",
+    "Price": 84.3,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0075",
+    "Name": "لوبيا سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000759",
+    "Price": 94.74,
+    "Stock": 291.75
+  },
+  {
+    "Sku": "QA-0076",
+    "Name": "برغل 500 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000766",
+    "Price": 29.95,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0077",
+    "Name": "برغل 750 جم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000773",
+    "Price": 49.51,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0078",
+    "Name": "برغل 1 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000780",
+    "Price": 69.8,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0079",
+    "Name": "برغل 1.5 كجم",
+    "Category": "حبوب وبقوليات",
+    "Unit": "PCS",
+    "Barcode": "2900000000797",
+    "Price": 90.86,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0080",
+    "Name": "برغل سايب بالكيلو",
+    "Category": "حبوب وبقوليات",
+    "Unit": "KG",
+    "Barcode": "2900000000803",
+    "Price": 102.11,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0081",
+    "Name": "مكرونة قلم 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000810",
+    "Price": 18.52,
+    "Stock": 163
+  },
+  {
+    "Sku": "QA-0082",
+    "Name": "مكرونة قلم 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000827",
+    "Price": 30.62,
+    "Stock": 182
+  },
+  {
+    "Sku": "QA-0083",
+    "Name": "مكرونة قلم 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000834",
+    "Price": 43.18,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0084",
+    "Name": "مكرونة قلم 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000841",
+    "Price": 56.2,
+    "Stock": 220
+  },
+  {
+    "Sku": "QA-0085",
+    "Name": "مكرونة قلم 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000858",
+    "Price": 63.16,
+    "Stock": 246
+  },
+  {
+    "Sku": "QA-0086",
+    "Name": "سباجيتي 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000865",
+    "Price": 20.69,
+    "Stock": 164
+  },
+  {
+    "Sku": "QA-0087",
+    "Name": "سباجيتي 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000872",
+    "Price": 34.2,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0088",
+    "Name": "سباجيتي 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000889",
+    "Price": 48.21,
+    "Stock": 196
+  },
+  {
+    "Sku": "QA-0089",
+    "Name": "سباجيتي 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000896",
+    "Price": 62.76,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0090",
+    "Name": "سباجيتي 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000902",
+    "Price": 70.53,
+    "Stock": 242
+  },
+  {
+    "Sku": "QA-0091",
+    "Name": "مكرونة خواتم 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000919",
+    "Price": 22.85,
+    "Stock": 166
+  },
+  {
+    "Sku": "QA-0092",
+    "Name": "مكرونة خواتم 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000926",
+    "Price": 37.76,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0093",
+    "Name": "مكرونة خواتم 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000933",
+    "Price": 53.25,
+    "Stock": 202
+  },
+  {
+    "Sku": "QA-0094",
+    "Name": "مكرونة خواتم 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000940",
+    "Price": 69.31,
+    "Stock": 220
+  },
+  {
+    "Sku": "QA-0095",
+    "Name": "مكرونة خواتم 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000957",
+    "Price": 77.9,
+    "Stock": 243
+  },
+  {
+    "Sku": "QA-0096",
+    "Name": "شعرية 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000964",
+    "Price": 25.01,
+    "Stock": 161
+  },
+  {
+    "Sku": "QA-0097",
+    "Name": "شعرية 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000971",
+    "Price": 41.34,
+    "Stock": 180
+  },
+  {
+    "Sku": "QA-0098",
+    "Name": "شعرية 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000988",
+    "Price": 58.29,
+    "Stock": 202
+  },
+  {
+    "Sku": "QA-0099",
+    "Name": "شعرية 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000000995",
+    "Price": 75.88,
+    "Stock": 221
+  },
+  {
+    "Sku": "QA-0100",
+    "Name": "شعرية 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001008",
+    "Price": 85.27,
+    "Stock": 241
+  },
+  {
+    "Sku": "QA-0101",
+    "Name": "لسان عصفور 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001015",
+    "Price": 27.17,
+    "Stock": 166
+  },
+  {
+    "Sku": "QA-0102",
+    "Name": "لسان عصفور 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001022",
+    "Price": 44.91,
+    "Stock": 184
+  },
+  {
+    "Sku": "QA-0103",
+    "Name": "لسان عصفور 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001039",
+    "Price": 63.32,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0104",
+    "Name": "لسان عصفور 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001046",
+    "Price": 82.43,
+    "Stock": 221
+  },
+  {
+    "Sku": "QA-0105",
+    "Name": "لسان عصفور 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001053",
+    "Price": 92.64,
+    "Stock": 240
+  },
+  {
+    "Sku": "QA-0106",
+    "Name": "لازانيا 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001060",
+    "Price": 29.33,
+    "Stock": 162
+  },
+  {
+    "Sku": "QA-0107",
+    "Name": "لازانيا 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001077",
+    "Price": 48.48,
+    "Stock": 181
+  },
+  {
+    "Sku": "QA-0108",
+    "Name": "لازانيا 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001084",
+    "Price": 68.36,
+    "Stock": 200
+  },
+  {
+    "Sku": "QA-0109",
+    "Name": "لازانيا 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001091",
+    "Price": 88.99,
+    "Stock": 222
+  },
+  {
+    "Sku": "QA-0110",
+    "Name": "لازانيا 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001107",
+    "Price": 100.01,
+    "Stock": 244
+  },
+  {
+    "Sku": "QA-0111",
+    "Name": "نودلز 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001114",
+    "Price": 31.49,
+    "Stock": 166
+  },
+  {
+    "Sku": "QA-0112",
+    "Name": "نودلز 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001121",
+    "Price": 52.05,
+    "Stock": 181
+  },
+  {
+    "Sku": "QA-0113",
+    "Name": "نودلز 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001138",
+    "Price": 73.4,
+    "Stock": 202
+  },
+  {
+    "Sku": "QA-0114",
+    "Name": "نودلز 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001145",
+    "Price": 95.54,
+    "Stock": 222
+  },
+  {
+    "Sku": "QA-0115",
+    "Name": "نودلز 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001152",
+    "Price": 107.38,
+    "Stock": 241
+  },
+  {
+    "Sku": "QA-0116",
+    "Name": "مكرونة حلزونية 200 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001169",
+    "Price": 33.65,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0117",
+    "Name": "مكرونة حلزونية 250 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001176",
+    "Price": 55.63,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0118",
+    "Name": "مكرونة حلزونية 400 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001183",
+    "Price": 78.44,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0119",
+    "Name": "مكرونة حلزونية 500 جم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001190",
+    "Price": 102.1,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0120",
+    "Name": "مكرونة حلزونية 1 كجم",
+    "Category": "مكرونة",
+    "Unit": "PCS",
+    "Barcode": "2900000001206",
+    "Price": 114.74,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0121",
+    "Name": "لبن كامل الدسم 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001213",
+    "Price": 22.23,
+    "Stock": 164
+  },
+  {
+    "Sku": "QA-0122",
+    "Name": "لبن كامل الدسم 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001220",
+    "Price": 36.74,
+    "Stock": 185
+  },
+  {
+    "Sku": "QA-0123",
+    "Name": "لبن كامل الدسم 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001237",
+    "Price": 51.81,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0124",
+    "Name": "لبن كامل الدسم 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001244",
+    "Price": 67.44,
+    "Stock": 223
+  },
+  {
+    "Sku": "QA-0125",
+    "Name": "لبن كامل الدسم 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001251",
+    "Price": 75.79,
+    "Stock": 249
+  },
+  {
+    "Sku": "QA-0126",
+    "Name": "لبن خالي الدسم 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001268",
+    "Price": 24.39,
+    "Stock": 167
+  },
+  {
+    "Sku": "QA-0127",
+    "Name": "لبن خالي الدسم 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001275",
+    "Price": 40.32,
+    "Stock": 185
+  },
+  {
+    "Sku": "QA-0128",
+    "Name": "لبن خالي الدسم 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001282",
+    "Price": 56.85,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0129",
+    "Name": "لبن خالي الدسم 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001299",
+    "Price": 74,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0130",
+    "Name": "لبن خالي الدسم 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001305",
+    "Price": 83.16,
+    "Stock": 245
+  },
+  {
+    "Sku": "QA-0131",
+    "Name": "زبادي 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001312",
+    "Price": 26.55,
+    "Stock": 169
+  },
+  {
+    "Sku": "QA-0132",
+    "Name": "زبادي 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001329",
+    "Price": 43.89,
+    "Stock": 186
+  },
+  {
+    "Sku": "QA-0133",
+    "Name": "زبادي 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001336",
+    "Price": 61.89,
+    "Stock": 205
+  },
+  {
+    "Sku": "QA-0134",
+    "Name": "زبادي 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001343",
+    "Price": 80.55,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0135",
+    "Name": "زبادي 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001350",
+    "Price": 90.53,
+    "Stock": 241
+  },
+  {
+    "Sku": "QA-0136",
+    "Name": "زبادي فراولة 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001367",
+    "Price": 28.71,
+    "Stock": 164
+  },
+  {
+    "Sku": "QA-0137",
+    "Name": "زبادي فراولة 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001374",
+    "Price": 47.46,
+    "Stock": 187
+  },
+  {
+    "Sku": "QA-0138",
+    "Name": "زبادي فراولة 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001381",
+    "Price": 66.92,
+    "Stock": 203
+  },
+  {
+    "Sku": "QA-0139",
+    "Name": "زبادي فراولة 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001398",
+    "Price": 87.1,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0140",
+    "Name": "زبادي فراولة 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001404",
+    "Price": 97.9,
+    "Stock": 244
+  },
+  {
+    "Sku": "QA-0141",
+    "Name": "جبنة بيضاء 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001411",
+    "Price": 30.87,
+    "Stock": 169
+  },
+  {
+    "Sku": "QA-0142",
+    "Name": "جبنة بيضاء 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001428",
+    "Price": 51.03,
+    "Stock": 187
+  },
+  {
+    "Sku": "QA-0143",
+    "Name": "جبنة بيضاء 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001435",
+    "Price": 71.96,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0144",
+    "Name": "جبنة بيضاء 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001442",
+    "Price": 93.67,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0145",
+    "Name": "جبنة بيضاء 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001459",
+    "Price": 105.27,
+    "Stock": 243
+  },
+  {
+    "Sku": "QA-0146",
+    "Name": "جبنة قريش 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001466",
+    "Price": 33.04,
+    "Stock": 160
+  },
+  {
+    "Sku": "QA-0147",
+    "Name": "جبنة قريش 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001473",
+    "Price": 54.61,
+    "Stock": 184
+  },
+  {
+    "Sku": "QA-0148",
+    "Name": "جبنة قريش 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001480",
+    "Price": 77,
+    "Stock": 203
+  },
+  {
+    "Sku": "QA-0149",
+    "Name": "جبنة قريش 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001497",
+    "Price": 100.23,
+    "Stock": 225
+  },
+  {
+    "Sku": "QA-0150",
+    "Name": "جبنة قريش 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001503",
+    "Price": 112.64,
+    "Stock": 249
+  },
+  {
+    "Sku": "QA-0151",
+    "Name": "جبنة رومي 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001510",
+    "Price": 35.2,
+    "Stock": 166
+  },
+  {
+    "Sku": "QA-0152",
+    "Name": "جبنة رومي 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001527",
+    "Price": 58.17,
+    "Stock": 184
+  },
+  {
+    "Sku": "QA-0153",
+    "Name": "جبنة رومي 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001534",
+    "Price": 82.03,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0154",
+    "Name": "جبنة رومي 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001541",
+    "Price": 106.78,
+    "Stock": 221
+  },
+  {
+    "Sku": "QA-0155",
+    "Name": "جبنة رومي 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001558",
+    "Price": 120.01,
+    "Stock": 244
+  },
+  {
+    "Sku": "QA-0156",
+    "Name": "قشطة 100 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001565",
+    "Price": 37.36,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0157",
+    "Name": "قشطة 200 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001572",
+    "Price": 61.75,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0158",
+    "Name": "قشطة 250 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001589",
+    "Price": 87.07,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0159",
+    "Name": "قشطة 500 جم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001596",
+    "Price": 113.34,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0160",
+    "Name": "قشطة 1 كجم",
+    "Category": "ألبان وأجبان",
+    "Unit": "PCS",
+    "Barcode": "2900000001602",
+    "Price": 127.38,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0161",
+    "Name": "زيت عباد الشمس 250 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001619",
+    "Price": 25.94,
+    "Stock": 172
+  },
+  {
+    "Sku": "QA-0162",
+    "Name": "زيت عباد الشمس 500 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001626",
+    "Price": 42.87,
+    "Stock": 188
+  },
+  {
+    "Sku": "QA-0163",
+    "Name": "زيت عباد الشمس 750 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001633",
+    "Price": 60.45,
+    "Stock": 210
+  },
+  {
+    "Sku": "QA-0164",
+    "Name": "زيت عباد الشمس 1 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001640",
+    "Price": 78.68,
+    "Stock": 226
+  },
+  {
+    "Sku": "QA-0165",
+    "Name": "زيت عباد الشمس 2 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001657",
+    "Price": 88.43,
+    "Stock": 247
+  },
+  {
+    "Sku": "QA-0166",
+    "Name": "زيت ذرة 250 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001664",
+    "Price": 28.1,
+    "Stock": 172
+  },
+  {
+    "Sku": "QA-0167",
+    "Name": "زيت ذرة 500 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001671",
+    "Price": 46.44,
+    "Stock": 188
+  },
+  {
+    "Sku": "QA-0168",
+    "Name": "زيت ذرة 750 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001688",
+    "Price": 65.48,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0169",
+    "Name": "زيت ذرة 1 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001695",
+    "Price": 85.24,
+    "Stock": 229
+  },
+  {
+    "Sku": "QA-0170",
+    "Name": "زيت ذرة 2 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001701",
+    "Price": 95.8,
+    "Stock": 244
+  },
+  {
+    "Sku": "QA-0171",
+    "Name": "زيت خليط 250 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001718",
+    "Price": 30.26,
+    "Stock": 172
+  },
+  {
+    "Sku": "QA-0172",
+    "Name": "زيت خليط 500 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001725",
+    "Price": 50.01,
+    "Stock": 189
+  },
+  {
+    "Sku": "QA-0173",
+    "Name": "زيت خليط 750 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001732",
+    "Price": 70.52,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0174",
+    "Name": "زيت خليط 1 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001749",
+    "Price": 91.79,
+    "Stock": 228
+  },
+  {
+    "Sku": "QA-0175",
+    "Name": "زيت خليط 2 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001756",
+    "Price": 103.16,
+    "Stock": 243
+  },
+  {
+    "Sku": "QA-0176",
+    "Name": "زيت زيتون 250 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001763",
+    "Price": 32.42,
+    "Stock": 172
+  },
+  {
+    "Sku": "QA-0177",
+    "Name": "زيت زيتون 500 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001770",
+    "Price": 53.59,
+    "Stock": 190
+  },
+  {
+    "Sku": "QA-0178",
+    "Name": "زيت زيتون 750 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001787",
+    "Price": 75.56,
+    "Stock": 206
+  },
+  {
+    "Sku": "QA-0179",
+    "Name": "زيت زيتون 1 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001794",
+    "Price": 98.35,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0180",
+    "Name": "زيت زيتون 2 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001800",
+    "Price": 110.53,
+    "Stock": 244
+  },
+  {
+    "Sku": "QA-0181",
+    "Name": "سمن نباتي 250 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001817",
+    "Price": 34.58,
+    "Stock": 170
+  },
+  {
+    "Sku": "QA-0182",
+    "Name": "سمن نباتي 500 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001824",
+    "Price": 57.15,
+    "Stock": 190
+  },
+  {
+    "Sku": "QA-0183",
+    "Name": "سمن نباتي 750 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001831",
+    "Price": 80.6,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0184",
+    "Name": "سمن نباتي 1 كجم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001848",
+    "Price": 104.9,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0185",
+    "Name": "سمن نباتي 2 كجم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001855",
+    "Price": 117.9,
+    "Stock": 250
+  },
+  {
+    "Sku": "QA-0186",
+    "Name": "سمن بلدي 250 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001862",
+    "Price": 36.74,
+    "Stock": 167
+  },
+  {
+    "Sku": "QA-0187",
+    "Name": "سمن بلدي 500 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001879",
+    "Price": 60.73,
+    "Stock": 187
+  },
+  {
+    "Sku": "QA-0188",
+    "Name": "سمن بلدي 750 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001886",
+    "Price": 85.63,
+    "Stock": 209
+  },
+  {
+    "Sku": "QA-0189",
+    "Name": "سمن بلدي 1 كجم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001893",
+    "Price": 111.47,
+    "Stock": 226
+  },
+  {
+    "Sku": "QA-0190",
+    "Name": "سمن بلدي 2 كجم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001909",
+    "Price": 125.27,
+    "Stock": 250
+  },
+  {
+    "Sku": "QA-0191",
+    "Name": "زيت سمسم 250 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001916",
+    "Price": 38.9,
+    "Stock": 169
+  },
+  {
+    "Sku": "QA-0192",
+    "Name": "زيت سمسم 500 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001923",
+    "Price": 64.3,
+    "Stock": 187
+  },
+  {
+    "Sku": "QA-0193",
+    "Name": "زيت سمسم 750 مل",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001930",
+    "Price": 90.67,
+    "Stock": 210
+  },
+  {
+    "Sku": "QA-0194",
+    "Name": "زيت سمسم 1 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001947",
+    "Price": 118.02,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0195",
+    "Name": "زيت سمسم 2 لتر",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001954",
+    "Price": 132.64,
+    "Stock": 247
+  },
+  {
+    "Sku": "QA-0196",
+    "Name": "زبدة 250 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001961",
+    "Price": 41.06,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0197",
+    "Name": "زبدة 500 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001978",
+    "Price": 67.88,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0198",
+    "Name": "زبدة 750 جم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001985",
+    "Price": 95.71,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0199",
+    "Name": "زبدة 1 كجم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000001992",
+    "Price": 124.58,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0200",
+    "Name": "زبدة 2 كجم",
+    "Category": "زيوت وسمن",
+    "Unit": "PCS",
+    "Barcode": "2900000002005",
+    "Price": 140.01,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0201",
+    "Name": "عصير مانجو 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002012",
+    "Price": 29.64,
+    "Stock": 173
+  },
+  {
+    "Sku": "QA-0202",
+    "Name": "عصير مانجو 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002029",
+    "Price": 48.99,
+    "Stock": 195
+  },
+  {
+    "Sku": "QA-0203",
+    "Name": "عصير مانجو 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002036",
+    "Price": 69.08,
+    "Stock": 213
+  },
+  {
+    "Sku": "QA-0204",
+    "Name": "عصير مانجو 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002043",
+    "Price": 89.92,
+    "Stock": 232
+  },
+  {
+    "Sku": "QA-0205",
+    "Name": "عصير مانجو 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002050",
+    "Price": 101.06,
+    "Stock": 245
+  },
+  {
+    "Sku": "QA-0206",
+    "Name": "عصير برتقال 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002067",
+    "Price": 31.8,
+    "Stock": 175
+  },
+  {
+    "Sku": "QA-0207",
+    "Name": "عصير برتقال 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002074",
+    "Price": 52.57,
+    "Stock": 191
+  },
+  {
+    "Sku": "QA-0208",
+    "Name": "عصير برتقال 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002081",
+    "Price": 74.12,
+    "Stock": 205
+  },
+  {
+    "Sku": "QA-0209",
+    "Name": "عصير برتقال 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002098",
+    "Price": 96.48,
+    "Stock": 232
+  },
+  {
+    "Sku": "QA-0210",
+    "Name": "عصير برتقال 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002104",
+    "Price": 108.43,
+    "Stock": 247
+  },
+  {
+    "Sku": "QA-0211",
+    "Name": "عصير تفاح 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002111",
+    "Price": 33.96,
+    "Stock": 170
+  },
+  {
+    "Sku": "QA-0212",
+    "Name": "عصير تفاح 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002128",
+    "Price": 56.13,
+    "Stock": 192
+  },
+  {
+    "Sku": "QA-0213",
+    "Name": "عصير تفاح 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002135",
+    "Price": 79.16,
+    "Stock": 203
+  },
+  {
+    "Sku": "QA-0214",
+    "Name": "عصير تفاح 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002142",
+    "Price": 103.03,
+    "Stock": 233
+  },
+  {
+    "Sku": "QA-0215",
+    "Name": "عصير تفاح 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002159",
+    "Price": 115.8,
+    "Stock": 246
+  },
+  {
+    "Sku": "QA-0216",
+    "Name": "عصير جوافة 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002166",
+    "Price": 36.12,
+    "Stock": 164
+  },
+  {
+    "Sku": "QA-0217",
+    "Name": "عصير جوافة 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002173",
+    "Price": 59.71,
+    "Stock": 195
+  },
+  {
+    "Sku": "QA-0218",
+    "Name": "عصير جوافة 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002180",
+    "Price": 84.19,
+    "Stock": 209
+  },
+  {
+    "Sku": "QA-0219",
+    "Name": "عصير جوافة 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002197",
+    "Price": 109.59,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0220",
+    "Name": "عصير جوافة 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002203",
+    "Price": 123.17,
+    "Stock": 252
+  },
+  {
+    "Sku": "QA-0221",
+    "Name": "عصير أناناس 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002210",
+    "Price": 38.28,
+    "Stock": 173
+  },
+  {
+    "Sku": "QA-0222",
+    "Name": "عصير أناناس 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002227",
+    "Price": 63.28,
+    "Stock": 193
+  },
+  {
+    "Sku": "QA-0223",
+    "Name": "عصير أناناس 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002234",
+    "Price": 89.23,
+    "Stock": 212
+  },
+  {
+    "Sku": "QA-0224",
+    "Name": "عصير أناناس 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002241",
+    "Price": 116.14,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0225",
+    "Name": "عصير أناناس 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002258",
+    "Price": 130.53,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0226",
+    "Name": "مياه معدنية 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002265",
+    "Price": 40.45,
+    "Stock": 167
+  },
+  {
+    "Sku": "QA-0227",
+    "Name": "مياه معدنية 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002272",
+    "Price": 66.86,
+    "Stock": 195
+  },
+  {
+    "Sku": "QA-0228",
+    "Name": "مياه معدنية 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002289",
+    "Price": 94.27,
+    "Stock": 212
+  },
+  {
+    "Sku": "QA-0229",
+    "Name": "مياه معدنية 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002296",
+    "Price": 122.71,
+    "Stock": 229
+  },
+  {
+    "Sku": "QA-0230",
+    "Name": "مياه معدنية 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002302",
+    "Price": 137.9,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0231",
+    "Name": "مياه غازية 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002319",
+    "Price": 42.61,
+    "Stock": 175
+  },
+  {
+    "Sku": "QA-0232",
+    "Name": "مياه غازية 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002326",
+    "Price": 70.42,
+    "Stock": 190
+  },
+  {
+    "Sku": "QA-0233",
+    "Name": "مياه غازية 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002333",
+    "Price": 99.3,
+    "Stock": 213
+  },
+  {
+    "Sku": "QA-0234",
+    "Name": "مياه غازية 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002340",
+    "Price": 129.26,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0235",
+    "Name": "مياه غازية 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002357",
+    "Price": 145.27,
+    "Stock": 250
+  },
+  {
+    "Sku": "QA-0236",
+    "Name": "عصير كوكتيل 200 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002364",
+    "Price": 44.77,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0237",
+    "Name": "عصير كوكتيل 250 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002371",
+    "Price": 74,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0238",
+    "Name": "عصير كوكتيل 330 مل",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002388",
+    "Price": 104.34,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0239",
+    "Name": "عصير كوكتيل 1 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002395",
+    "Price": 135.82,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0240",
+    "Name": "عصير كوكتيل 1.5 لتر",
+    "Category": "مشروبات",
+    "Unit": "PCS",
+    "Barcode": "2900000002401",
+    "Price": 152.64,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0241",
+    "Name": "شاي أسود 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002418",
+    "Price": 33.35,
+    "Stock": 176
+  },
+  {
+    "Sku": "QA-0242",
+    "Name": "شاي أسود 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002425",
+    "Price": 55.11,
+    "Stock": 194
+  },
+  {
+    "Sku": "QA-0243",
+    "Name": "شاي أسود 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002432",
+    "Price": 77.72,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0244",
+    "Name": "شاي أسود 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002449",
+    "Price": 101.16,
+    "Stock": 235
+  },
+  {
+    "Sku": "QA-0245",
+    "Name": "شاي أسود 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002456",
+    "Price": 113.69,
+    "Stock": 248
+  },
+  {
+    "Sku": "QA-0246",
+    "Name": "شاي أخضر 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002463",
+    "Price": 35.51,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0247",
+    "Name": "شاي أخضر 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002470",
+    "Price": 58.69,
+    "Stock": 194
+  },
+  {
+    "Sku": "QA-0248",
+    "Name": "شاي أخضر 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002487",
+    "Price": 82.75,
+    "Stock": 213
+  },
+  {
+    "Sku": "QA-0249",
+    "Name": "شاي أخضر 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002494",
+    "Price": 107.72,
+    "Stock": 235
+  },
+  {
+    "Sku": "QA-0250",
+    "Name": "شاي أخضر 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002500",
+    "Price": 121.06,
+    "Stock": 250
+  },
+  {
+    "Sku": "QA-0251",
+    "Name": "يانسون 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002517",
+    "Price": 37.67,
+    "Stock": 168
+  },
+  {
+    "Sku": "QA-0252",
+    "Name": "يانسون 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002524",
+    "Price": 62.26,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0253",
+    "Name": "يانسون 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002531",
+    "Price": 87.79,
+    "Stock": 213
+  },
+  {
+    "Sku": "QA-0254",
+    "Name": "يانسون 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002548",
+    "Price": 114.27,
+    "Stock": 236
+  },
+  {
+    "Sku": "QA-0255",
+    "Name": "يانسون 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002555",
+    "Price": 128.43,
+    "Stock": 254
+  },
+  {
+    "Sku": "QA-0256",
+    "Name": "نعناع 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002562",
+    "Price": 39.83,
+    "Stock": 171
+  },
+  {
+    "Sku": "QA-0257",
+    "Name": "نعناع 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002579",
+    "Price": 65.83,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0258",
+    "Name": "نعناع 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002586",
+    "Price": 92.83,
+    "Stock": 214
+  },
+  {
+    "Sku": "QA-0259",
+    "Name": "نعناع 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002593",
+    "Price": 120.83,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0260",
+    "Name": "نعناع 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002609",
+    "Price": 135.8,
+    "Stock": 252
+  },
+  {
+    "Sku": "QA-0261",
+    "Name": "قهوة سادة 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002616",
+    "Price": 41.99,
+    "Stock": 176
+  },
+  {
+    "Sku": "QA-0262",
+    "Name": "قهوة سادة 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002623",
+    "Price": 69.4,
+    "Stock": 196
+  },
+  {
+    "Sku": "QA-0263",
+    "Name": "قهوة سادة 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002630",
+    "Price": 97.87,
+    "Stock": 215
+  },
+  {
+    "Sku": "QA-0264",
+    "Name": "قهوة سادة 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002647",
+    "Price": 127.38,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0265",
+    "Name": "قهوة سادة 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002654",
+    "Price": 143.17,
+    "Stock": 256
+  },
+  {
+    "Sku": "QA-0266",
+    "Name": "قهوة محوجة 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002661",
+    "Price": 44.15,
+    "Stock": 175
+  },
+  {
+    "Sku": "QA-0267",
+    "Name": "قهوة محوجة 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002678",
+    "Price": 72.98,
+    "Stock": 195
+  },
+  {
+    "Sku": "QA-0268",
+    "Name": "قهوة محوجة 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002685",
+    "Price": 102.9,
+    "Stock": 215
+  },
+  {
+    "Sku": "QA-0269",
+    "Name": "قهوة محوجة 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002692",
+    "Price": 133.93,
+    "Stock": 232
+  },
+  {
+    "Sku": "QA-0270",
+    "Name": "قهوة محوجة 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002708",
+    "Price": 150.54,
+    "Stock": 256
+  },
+  {
+    "Sku": "QA-0271",
+    "Name": "كاكاو 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002715",
+    "Price": 46.31,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0272",
+    "Name": "كاكاو 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002722",
+    "Price": 76.55,
+    "Stock": 191
+  },
+  {
+    "Sku": "QA-0273",
+    "Name": "كاكاو 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002739",
+    "Price": 107.94,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0274",
+    "Name": "كاكاو 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002746",
+    "Price": 140.5,
+    "Stock": 234
+  },
+  {
+    "Sku": "QA-0275",
+    "Name": "كاكاو 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002753",
+    "Price": 157.91,
+    "Stock": 250
+  },
+  {
+    "Sku": "QA-0276",
+    "Name": "قهوة سريعة الذوبان 50 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002760",
+    "Price": 48.47,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0277",
+    "Name": "قهوة سريعة الذوبان 100 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002777",
+    "Price": 80.12,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0278",
+    "Name": "قهوة سريعة الذوبان 150 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002784",
+    "Price": 112.98,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0279",
+    "Name": "قهوة سريعة الذوبان 200 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002791",
+    "Price": 147.06,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0280",
+    "Name": "قهوة سريعة الذوبان 250 جم",
+    "Category": "شاي وقهوة",
+    "Unit": "PCS",
+    "Barcode": "2900000002807",
+    "Price": 165.27,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0281",
+    "Name": "رقائق بطاطس 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002814",
+    "Price": 37.05,
+    "Stock": 179
+  },
+  {
+    "Sku": "QA-0282",
+    "Name": "رقائق بطاطس 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002821",
+    "Price": 61.24,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0283",
+    "Name": "رقائق بطاطس 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002838",
+    "Price": 86.35,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0284",
+    "Name": "رقائق بطاطس 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002845",
+    "Price": 112.4,
+    "Stock": 238
+  },
+  {
+    "Sku": "QA-0285",
+    "Name": "رقائق بطاطس 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002852",
+    "Price": 126.32,
+    "Stock": 251
+  },
+  {
+    "Sku": "QA-0286",
+    "Name": "فشار 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002869",
+    "Price": 39.21,
+    "Stock": 177
+  },
+  {
+    "Sku": "QA-0287",
+    "Name": "فشار 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002876",
+    "Price": 64.81,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0288",
+    "Name": "فشار 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002883",
+    "Price": 91.39,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0289",
+    "Name": "فشار 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002890",
+    "Price": 118.96,
+    "Stock": 238
+  },
+  {
+    "Sku": "QA-0290",
+    "Name": "فشار 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002906",
+    "Price": 133.69,
+    "Stock": 257
+  },
+  {
+    "Sku": "QA-0291",
+    "Name": "بسكويت سادة 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002913",
+    "Price": 41.37,
+    "Stock": 171
+  },
+  {
+    "Sku": "QA-0292",
+    "Name": "بسكويت سادة 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002920",
+    "Price": 68.38,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0293",
+    "Name": "بسكويت سادة 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002937",
+    "Price": 96.43,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0294",
+    "Name": "بسكويت سادة 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002944",
+    "Price": 125.51,
+    "Stock": 237
+  },
+  {
+    "Sku": "QA-0295",
+    "Name": "بسكويت سادة 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002951",
+    "Price": 141.06,
+    "Stock": 257
+  },
+  {
+    "Sku": "QA-0296",
+    "Name": "بسكويت شوكولاتة 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002968",
+    "Price": 43.53,
+    "Stock": 169
+  },
+  {
+    "Sku": "QA-0297",
+    "Name": "بسكويت شوكولاتة 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002975",
+    "Price": 71.96,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0298",
+    "Name": "بسكويت شوكولاتة 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002982",
+    "Price": 101.46,
+    "Stock": 213
+  },
+  {
+    "Sku": "QA-0299",
+    "Name": "بسكويت شوكولاتة 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000002999",
+    "Price": 132.07,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0300",
+    "Name": "بسكويت شوكولاتة 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003002",
+    "Price": 148.43,
+    "Stock": 258
+  },
+  {
+    "Sku": "QA-0301",
+    "Name": "ويفر 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003019",
+    "Price": 45.69,
+    "Stock": 177
+  },
+  {
+    "Sku": "QA-0302",
+    "Name": "ويفر 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003026",
+    "Price": 75.52,
+    "Stock": 192
+  },
+  {
+    "Sku": "QA-0303",
+    "Name": "ويفر 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003033",
+    "Price": 106.5,
+    "Stock": 218
+  },
+  {
+    "Sku": "QA-0304",
+    "Name": "ويفر 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003040",
+    "Price": 138.62,
+    "Stock": 233
+  },
+  {
+    "Sku": "QA-0305",
+    "Name": "ويفر 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003057",
+    "Price": 155.8,
+    "Stock": 259
+  },
+  {
+    "Sku": "QA-0306",
+    "Name": "شوكولاتة 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003064",
+    "Price": 47.86,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0307",
+    "Name": "شوكولاتة 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003071",
+    "Price": 79.1,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0308",
+    "Name": "شوكولاتة 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003088",
+    "Price": 111.54,
+    "Stock": 218
+  },
+  {
+    "Sku": "QA-0309",
+    "Name": "شوكولاتة 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003095",
+    "Price": 145.17,
+    "Stock": 237
+  },
+  {
+    "Sku": "QA-0310",
+    "Name": "شوكولاتة 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003101",
+    "Price": 163.17,
+    "Stock": 255
+  },
+  {
+    "Sku": "QA-0311",
+    "Name": "كيك 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003118",
+    "Price": 50.02,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0312",
+    "Name": "كيك 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003125",
+    "Price": 82.67,
+    "Stock": 199
+  },
+  {
+    "Sku": "QA-0313",
+    "Name": "كيك 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003132",
+    "Price": 116.58,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0314",
+    "Name": "كيك 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003149",
+    "Price": 151.74,
+    "Stock": 237
+  },
+  {
+    "Sku": "QA-0315",
+    "Name": "كيك 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003156",
+    "Price": 170.54,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0316",
+    "Name": "مقرمشات جبنة 25 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003163",
+    "Price": 52.18,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0317",
+    "Name": "مقرمشات جبنة 50 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003170",
+    "Price": 86.25,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0318",
+    "Name": "مقرمشات جبنة 75 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003187",
+    "Price": 121.61,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0319",
+    "Name": "مقرمشات جبنة 100 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003194",
+    "Price": 158.3,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0320",
+    "Name": "مقرمشات جبنة 150 جم",
+    "Category": "سناكس وحلويات",
+    "Unit": "PCS",
+    "Barcode": "2900000003200",
+    "Price": 177.91,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0321",
+    "Name": "تونة 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003217",
+    "Price": 40.75,
+    "Stock": 178
+  },
+  {
+    "Sku": "QA-0322",
+    "Name": "تونة 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003224",
+    "Price": 67.36,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0323",
+    "Name": "تونة 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003231",
+    "Price": 94.99,
+    "Stock": 222
+  },
+  {
+    "Sku": "QA-0324",
+    "Name": "تونة 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003248",
+    "Price": 123.64,
+    "Stock": 241
+  },
+  {
+    "Sku": "QA-0325",
+    "Name": "تونة 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003255",
+    "Price": 138.96,
+    "Stock": 259
+  },
+  {
+    "Sku": "QA-0326",
+    "Name": "فول معلب 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003262",
+    "Price": 42.92,
+    "Stock": 180
+  },
+  {
+    "Sku": "QA-0327",
+    "Name": "فول معلب 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003279",
+    "Price": 70.94,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0328",
+    "Name": "فول معلب 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003286",
+    "Price": 100.02,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0329",
+    "Name": "فول معلب 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003293",
+    "Price": 130.2,
+    "Stock": 238
+  },
+  {
+    "Sku": "QA-0330",
+    "Name": "فول معلب 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003309",
+    "Price": 146.33,
+    "Stock": 260
+  },
+  {
+    "Sku": "QA-0331",
+    "Name": "ذرة حلوة 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003316",
+    "Price": 45.08,
+    "Stock": 174
+  },
+  {
+    "Sku": "QA-0332",
+    "Name": "ذرة حلوة 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003323",
+    "Price": 74.5,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0333",
+    "Name": "ذرة حلوة 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003330",
+    "Price": 105.06,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0334",
+    "Name": "ذرة حلوة 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003347",
+    "Price": 136.75,
+    "Stock": 240
+  },
+  {
+    "Sku": "QA-0335",
+    "Name": "ذرة حلوة 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003354",
+    "Price": 153.69,
+    "Stock": 260
+  },
+  {
+    "Sku": "QA-0336",
+    "Name": "فاصوليا حمراء 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003361",
+    "Price": 47.24,
+    "Stock": 179
+  },
+  {
+    "Sku": "QA-0337",
+    "Name": "فاصوليا حمراء 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003378",
+    "Price": 78.08,
+    "Stock": 200
+  },
+  {
+    "Sku": "QA-0338",
+    "Name": "فاصوليا حمراء 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003385",
+    "Price": 110.1,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0339",
+    "Name": "فاصوليا حمراء 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003392",
+    "Price": 143.31,
+    "Stock": 234
+  },
+  {
+    "Sku": "QA-0340",
+    "Name": "فاصوليا حمراء 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003408",
+    "Price": 161.06,
+    "Stock": 261
+  },
+  {
+    "Sku": "QA-0341",
+    "Name": "صلصة طماطم 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003415",
+    "Price": 49.4,
+    "Stock": 176
+  },
+  {
+    "Sku": "QA-0342",
+    "Name": "صلصة طماطم 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003422",
+    "Price": 81.65,
+    "Stock": 195
+  },
+  {
+    "Sku": "QA-0343",
+    "Name": "صلصة طماطم 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003439",
+    "Price": 115.14,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0344",
+    "Name": "صلصة طماطم 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003446",
+    "Price": 149.86,
+    "Stock": 239
+  },
+  {
+    "Sku": "QA-0345",
+    "Name": "صلصة طماطم 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003453",
+    "Price": 168.43,
+    "Stock": 255
+  },
+  {
+    "Sku": "QA-0346",
+    "Name": "كاتشب 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003460",
+    "Price": 51.56,
+    "Stock": 181
+  },
+  {
+    "Sku": "QA-0347",
+    "Name": "كاتشب 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003477",
+    "Price": 85.23,
+    "Stock": 201
+  },
+  {
+    "Sku": "QA-0348",
+    "Name": "كاتشب 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003484",
+    "Price": 120.17,
+    "Stock": 221
+  },
+  {
+    "Sku": "QA-0349",
+    "Name": "كاتشب 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003491",
+    "Price": 156.43,
+    "Stock": 240
+  },
+  {
+    "Sku": "QA-0350",
+    "Name": "كاتشب 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003507",
+    "Price": 175.8,
+    "Stock": 258
+  },
+  {
+    "Sku": "QA-0351",
+    "Name": "مايونيز 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003514",
+    "Price": 53.72,
+    "Stock": 181
+  },
+  {
+    "Sku": "QA-0352",
+    "Name": "مايونيز 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003521",
+    "Price": 88.79,
+    "Stock": 200
+  },
+  {
+    "Sku": "QA-0353",
+    "Name": "مايونيز 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003538",
+    "Price": 125.21,
+    "Stock": 224
+  },
+  {
+    "Sku": "QA-0354",
+    "Name": "مايونيز 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003545",
+    "Price": 162.98,
+    "Stock": 240
+  },
+  {
+    "Sku": "QA-0355",
+    "Name": "مايونيز 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003552",
+    "Price": 183.17,
+    "Stock": 256
+  },
+  {
+    "Sku": "QA-0356",
+    "Name": "مربى فراولة 125 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003569",
+    "Price": 55.88,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0357",
+    "Name": "مربى فراولة 200 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003576",
+    "Price": 92.37,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0358",
+    "Name": "مربى فراولة 250 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003583",
+    "Price": 130.25,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0359",
+    "Name": "مربى فراولة 400 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003590",
+    "Price": 169.54,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0360",
+    "Name": "مربى فراولة 500 جم",
+    "Category": "معلبات وصلصات",
+    "Unit": "PCS",
+    "Barcode": "2900000003606",
+    "Price": 190.54,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0361",
+    "Name": "كمون 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003613",
+    "Price": 44.46,
+    "Stock": 181
+  },
+  {
+    "Sku": "QA-0362",
+    "Name": "كمون 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003620",
+    "Price": 73.48,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0363",
+    "Name": "كمون 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003637",
+    "Price": 103.62,
+    "Stock": 222
+  },
+  {
+    "Sku": "QA-0364",
+    "Name": "كمون 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003644",
+    "Price": 134.88,
+    "Stock": 244
+  },
+  {
+    "Sku": "QA-0365",
+    "Name": "كمون سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000003651",
+    "Price": 151.59,
+    "Stock": 316
+  },
+  {
+    "Sku": "QA-0366",
+    "Name": "فلفل أسود 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003668",
+    "Price": 46.62,
+    "Stock": 183
+  },
+  {
+    "Sku": "QA-0367",
+    "Name": "فلفل أسود 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003675",
+    "Price": 77.06,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0368",
+    "Name": "فلفل أسود 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003682",
+    "Price": 108.66,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0369",
+    "Name": "فلفل أسود 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003699",
+    "Price": 141.43,
+    "Stock": 244
+  },
+  {
+    "Sku": "QA-0370",
+    "Name": "فلفل أسود سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000003705",
+    "Price": 158.96,
+    "Stock": 315.75
+  },
+  {
+    "Sku": "QA-0371",
+    "Name": "كزبرة 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003712",
+    "Price": 48.78,
+    "Stock": 182
+  },
+  {
+    "Sku": "QA-0372",
+    "Name": "كزبرة 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003729",
+    "Price": 80.63,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0373",
+    "Name": "كزبرة 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003736",
+    "Price": 113.7,
+    "Stock": 222
+  },
+  {
+    "Sku": "QA-0374",
+    "Name": "كزبرة 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003743",
+    "Price": 147.99,
+    "Stock": 245
+  },
+  {
+    "Sku": "QA-0375",
+    "Name": "كزبرة سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000003750",
+    "Price": 166.33,
+    "Stock": 315.75
+  },
+  {
+    "Sku": "QA-0376",
+    "Name": "بابريكا 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003767",
+    "Price": 50.94,
+    "Stock": 182
+  },
+  {
+    "Sku": "QA-0377",
+    "Name": "بابريكا 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003774",
+    "Price": 84.21,
+    "Stock": 203
+  },
+  {
+    "Sku": "QA-0378",
+    "Name": "بابريكا 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003781",
+    "Price": 118.73,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0379",
+    "Name": "بابريكا 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003798",
+    "Price": 154.55,
+    "Stock": 245
+  },
+  {
+    "Sku": "QA-0380",
+    "Name": "بابريكا سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000003804",
+    "Price": 173.7,
+    "Stock": 315.5
+  },
+  {
+    "Sku": "QA-0381",
+    "Name": "كاري 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003811",
+    "Price": 53.11,
+    "Stock": 183
+  },
+  {
+    "Sku": "QA-0382",
+    "Name": "كاري 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003828",
+    "Price": 87.77,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0383",
+    "Name": "كاري 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003835",
+    "Price": 123.77,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0384",
+    "Name": "كاري 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003842",
+    "Price": 161.1,
+    "Stock": 237
+  },
+  {
+    "Sku": "QA-0385",
+    "Name": "كاري سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000003859",
+    "Price": 181.06,
+    "Stock": 314.25
+  },
+  {
+    "Sku": "QA-0386",
+    "Name": "قرفة 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003866",
+    "Price": 55.27,
+    "Stock": 184
+  },
+  {
+    "Sku": "QA-0387",
+    "Name": "قرفة 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003873",
+    "Price": 91.35,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0388",
+    "Name": "قرفة 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003880",
+    "Price": 128.81,
+    "Stock": 217
+  },
+  {
+    "Sku": "QA-0389",
+    "Name": "قرفة 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003897",
+    "Price": 167.67,
+    "Stock": 243
+  },
+  {
+    "Sku": "QA-0390",
+    "Name": "قرفة سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000003903",
+    "Price": 188.43,
+    "Stock": 315
+  },
+  {
+    "Sku": "QA-0391",
+    "Name": "كركم 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003910",
+    "Price": 57.43,
+    "Stock": 179
+  },
+  {
+    "Sku": "QA-0392",
+    "Name": "كركم 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003927",
+    "Price": 94.92,
+    "Stock": 203
+  },
+  {
+    "Sku": "QA-0393",
+    "Name": "كركم 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003934",
+    "Price": 133.85,
+    "Stock": 223
+  },
+  {
+    "Sku": "QA-0394",
+    "Name": "كركم 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003941",
+    "Price": 174.22,
+    "Stock": 243
+  },
+  {
+    "Sku": "QA-0395",
+    "Name": "كركم سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000003958",
+    "Price": 195.8,
+    "Stock": 316
+  },
+  {
+    "Sku": "QA-0396",
+    "Name": "بهارات مشكلة 20 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003965",
+    "Price": 59.59,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0397",
+    "Name": "بهارات مشكلة 40 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003972",
+    "Price": 98.49,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0398",
+    "Name": "بهارات مشكلة 75 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003989",
+    "Price": 138.88,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0399",
+    "Name": "بهارات مشكلة 100 جم",
+    "Category": "توابل",
+    "Unit": "PCS",
+    "Barcode": "2900000003996",
+    "Price": 180.78,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0400",
+    "Name": "بهارات مشكلة سايب بالكيلو",
+    "Category": "توابل",
+    "Unit": "KG",
+    "Barcode": "2900000004009",
+    "Price": 203.17,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0401",
+    "Name": "توست أبيض 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004016",
+    "Price": 48.16,
+    "Stock": 184
+  },
+  {
+    "Sku": "QA-0402",
+    "Name": "توست أبيض 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004023",
+    "Price": 79.61,
+    "Stock": 206
+  },
+  {
+    "Sku": "QA-0403",
+    "Name": "توست أبيض 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004030",
+    "Price": 112.26,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0404",
+    "Name": "توست أبيض 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004047",
+    "Price": 146.12,
+    "Stock": 247
+  },
+  {
+    "Sku": "QA-0405",
+    "Name": "توست أبيض 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004054",
+    "Price": 164.22,
+    "Stock": 265
+  },
+  {
+    "Sku": "QA-0406",
+    "Name": "توست أسمر 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004061",
+    "Price": 50.33,
+    "Stock": 188
+  },
+  {
+    "Sku": "QA-0407",
+    "Name": "توست أسمر 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004078",
+    "Price": 83.19,
+    "Stock": 202
+  },
+  {
+    "Sku": "QA-0408",
+    "Name": "توست أسمر 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004085",
+    "Price": 117.29,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0409",
+    "Name": "توست أسمر 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004092",
+    "Price": 152.68,
+    "Stock": 247
+  },
+  {
+    "Sku": "QA-0410",
+    "Name": "توست أسمر 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004108",
+    "Price": 171.59,
+    "Stock": 266
+  },
+  {
+    "Sku": "QA-0411",
+    "Name": "خبز شوفان 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004115",
+    "Price": 52.49,
+    "Stock": 185
+  },
+  {
+    "Sku": "QA-0412",
+    "Name": "خبز شوفان 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004122",
+    "Price": 86.75,
+    "Stock": 204
+  },
+  {
+    "Sku": "QA-0413",
+    "Name": "خبز شوفان 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004139",
+    "Price": 122.33,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0414",
+    "Name": "خبز شوفان 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004146",
+    "Price": 159.23,
+    "Stock": 248
+  },
+  {
+    "Sku": "QA-0415",
+    "Name": "خبز شوفان 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004153",
+    "Price": 178.96,
+    "Stock": 262
+  },
+  {
+    "Sku": "QA-0416",
+    "Name": "خبز برجر 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004160",
+    "Price": 54.65,
+    "Stock": 185
+  },
+  {
+    "Sku": "QA-0417",
+    "Name": "خبز برجر 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004177",
+    "Price": 90.33,
+    "Stock": 206
+  },
+  {
+    "Sku": "QA-0418",
+    "Name": "خبز برجر 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004184",
+    "Price": 127.37,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0419",
+    "Name": "خبز برجر 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004191",
+    "Price": 165.79,
+    "Stock": 248
+  },
+  {
+    "Sku": "QA-0420",
+    "Name": "خبز برجر 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004207",
+    "Price": 186.33,
+    "Stock": 264
+  },
+  {
+    "Sku": "QA-0421",
+    "Name": "خبز فينو 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004214",
+    "Price": 56.81,
+    "Stock": 186
+  },
+  {
+    "Sku": "QA-0422",
+    "Name": "خبز فينو 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004221",
+    "Price": 93.9,
+    "Stock": 208
+  },
+  {
+    "Sku": "QA-0423",
+    "Name": "خبز فينو 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004238",
+    "Price": 132.41,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0424",
+    "Name": "خبز فينو 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004245",
+    "Price": 172.34,
+    "Stock": 245
+  },
+  {
+    "Sku": "QA-0425",
+    "Name": "خبز فينو 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004252",
+    "Price": 193.7,
+    "Stock": 260
+  },
+  {
+    "Sku": "QA-0426",
+    "Name": "خبز لبناني 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004269",
+    "Price": 58.97,
+    "Stock": 182
+  },
+  {
+    "Sku": "QA-0427",
+    "Name": "خبز لبناني 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004276",
+    "Price": 97.47,
+    "Stock": 200
+  },
+  {
+    "Sku": "QA-0428",
+    "Name": "خبز لبناني 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004283",
+    "Price": 137.44,
+    "Stock": 223
+  },
+  {
+    "Sku": "QA-0429",
+    "Name": "خبز لبناني 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004290",
+    "Price": 178.91,
+    "Stock": 246
+  },
+  {
+    "Sku": "QA-0430",
+    "Name": "خبز لبناني 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004306",
+    "Price": 201.07,
+    "Stock": 268
+  },
+  {
+    "Sku": "QA-0431",
+    "Name": "كعك سمسم 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004313",
+    "Price": 61.13,
+    "Stock": 182
+  },
+  {
+    "Sku": "QA-0432",
+    "Name": "كعك سمسم 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004320",
+    "Price": 101.04,
+    "Stock": 206
+  },
+  {
+    "Sku": "QA-0433",
+    "Name": "كعك سمسم 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004337",
+    "Price": 142.48,
+    "Stock": 226
+  },
+  {
+    "Sku": "QA-0434",
+    "Name": "كعك سمسم 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004344",
+    "Price": 185.46,
+    "Stock": 246
+  },
+  {
+    "Sku": "QA-0435",
+    "Name": "كعك سمسم 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004351",
+    "Price": 208.43,
+    "Stock": 265
+  },
+  {
+    "Sku": "QA-0436",
+    "Name": "بقسماط مخبوز 2 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004368",
+    "Price": 63.29,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0437",
+    "Name": "بقسماط مخبوز 4 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004375",
+    "Price": 104.62,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0438",
+    "Name": "بقسماط مخبوز 6 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004382",
+    "Price": 147.52,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0439",
+    "Name": "بقسماط مخبوز 8 قطع",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004399",
+    "Price": 192.01,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0440",
+    "Name": "بقسماط مخبوز 12 قطعة",
+    "Category": "مخبوزات",
+    "Unit": "PCS",
+    "Barcode": "2900000004405",
+    "Price": 215.8,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0441",
+    "Name": "بسلة 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004412",
+    "Price": 51.87,
+    "Stock": 191
+  },
+  {
+    "Sku": "QA-0442",
+    "Name": "بسلة 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004429",
+    "Price": 85.73,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0443",
+    "Name": "بسلة 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004436",
+    "Price": 120.89,
+    "Stock": 228
+  },
+  {
+    "Sku": "QA-0444",
+    "Name": "بسلة 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004443",
+    "Price": 157.36,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0445",
+    "Name": "بسلة 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004450",
+    "Price": 176.85,
+    "Stock": 268
+  },
+  {
+    "Sku": "QA-0446",
+    "Name": "فاصوليا خضراء 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004467",
+    "Price": 54.03,
+    "Stock": 191
+  },
+  {
+    "Sku": "QA-0447",
+    "Name": "فاصوليا خضراء 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004474",
+    "Price": 89.31,
+    "Stock": 205
+  },
+  {
+    "Sku": "QA-0448",
+    "Name": "فاصوليا خضراء 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004481",
+    "Price": 125.93,
+    "Stock": 233
+  },
+  {
+    "Sku": "QA-0449",
+    "Name": "فاصوليا خضراء 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004498",
+    "Price": 163.92,
+    "Stock": 250
+  },
+  {
+    "Sku": "QA-0450",
+    "Name": "فاصوليا خضراء 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004504",
+    "Price": 184.22,
+    "Stock": 267
+  },
+  {
+    "Sku": "QA-0451",
+    "Name": "ملوخية 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004511",
+    "Price": 56.19,
+    "Stock": 188
+  },
+  {
+    "Sku": "QA-0452",
+    "Name": "ملوخية 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004528",
+    "Price": 92.87,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0453",
+    "Name": "ملوخية 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004535",
+    "Price": 130.97,
+    "Stock": 229
+  },
+  {
+    "Sku": "QA-0454",
+    "Name": "ملوخية 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004542",
+    "Price": 170.47,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0455",
+    "Name": "ملوخية 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004559",
+    "Price": 191.59,
+    "Stock": 265
+  },
+  {
+    "Sku": "QA-0456",
+    "Name": "بامية 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004566",
+    "Price": 58.35,
+    "Stock": 188
+  },
+  {
+    "Sku": "QA-0457",
+    "Name": "بامية 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004573",
+    "Price": 96.45,
+    "Stock": 211
+  },
+  {
+    "Sku": "QA-0458",
+    "Name": "بامية 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004580",
+    "Price": 136,
+    "Stock": 229
+  },
+  {
+    "Sku": "QA-0459",
+    "Name": "بامية 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004597",
+    "Price": 177.03,
+    "Stock": 251
+  },
+  {
+    "Sku": "QA-0460",
+    "Name": "بامية 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004603",
+    "Price": 198.96,
+    "Stock": 267
+  },
+  {
+    "Sku": "QA-0461",
+    "Name": "بطاطس أصابع 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004610",
+    "Price": 60.51,
+    "Stock": 185
+  },
+  {
+    "Sku": "QA-0462",
+    "Name": "بطاطس أصابع 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004627",
+    "Price": 100.02,
+    "Stock": 211
+  },
+  {
+    "Sku": "QA-0463",
+    "Name": "بطاطس أصابع 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004634",
+    "Price": 141.04,
+    "Stock": 227
+  },
+  {
+    "Sku": "QA-0464",
+    "Name": "بطاطس أصابع 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004641",
+    "Price": 183.58,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0465",
+    "Name": "بطاطس أصابع 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004658",
+    "Price": 206.33,
+    "Stock": 270
+  },
+  {
+    "Sku": "QA-0466",
+    "Name": "خضار مشكل 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004665",
+    "Price": 62.68,
+    "Stock": 184
+  },
+  {
+    "Sku": "QA-0467",
+    "Name": "خضار مشكل 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004672",
+    "Price": 103.6,
+    "Stock": 208
+  },
+  {
+    "Sku": "QA-0468",
+    "Name": "خضار مشكل 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004689",
+    "Price": 146.08,
+    "Stock": 226
+  },
+  {
+    "Sku": "QA-0469",
+    "Name": "خضار مشكل 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004696",
+    "Price": 190.13,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0470",
+    "Name": "خضار مشكل 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004702",
+    "Price": 213.7,
+    "Stock": 269
+  },
+  {
+    "Sku": "QA-0471",
+    "Name": "ذرة مجمدة 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004719",
+    "Price": 64.84,
+    "Stock": 185
+  },
+  {
+    "Sku": "QA-0472",
+    "Name": "ذرة مجمدة 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004726",
+    "Price": 107.16,
+    "Stock": 209
+  },
+  {
+    "Sku": "QA-0473",
+    "Name": "ذرة مجمدة 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004733",
+    "Price": 151.12,
+    "Stock": 233
+  },
+  {
+    "Sku": "QA-0474",
+    "Name": "ذرة مجمدة 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004740",
+    "Price": 196.7,
+    "Stock": 249
+  },
+  {
+    "Sku": "QA-0475",
+    "Name": "ذرة مجمدة 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004757",
+    "Price": 221.07,
+    "Stock": 268
+  },
+  {
+    "Sku": "QA-0476",
+    "Name": "سبانخ 250 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004764",
+    "Price": 67,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0477",
+    "Name": "سبانخ 400 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004771",
+    "Price": 110.74,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0478",
+    "Name": "سبانخ 500 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004788",
+    "Price": 156.15,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0479",
+    "Name": "سبانخ 750 جم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004795",
+    "Price": 203.26,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0480",
+    "Name": "سبانخ 1 كجم",
+    "Category": "مجمدات",
+    "Unit": "PCS",
+    "Barcode": "2900000004801",
+    "Price": 228.44,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0481",
+    "Name": "سائل أطباق 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004818",
+    "Price": 55.58,
+    "Stock": 194
+  },
+  {
+    "Sku": "QA-0482",
+    "Name": "سائل أطباق 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004825",
+    "Price": 91.85,
+    "Stock": 210
+  },
+  {
+    "Sku": "QA-0483",
+    "Name": "سائل أطباق 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004832",
+    "Price": 129.53,
+    "Stock": 231
+  },
+  {
+    "Sku": "QA-0484",
+    "Name": "سائل أطباق 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004849",
+    "Price": 168.6,
+    "Stock": 251
+  },
+  {
+    "Sku": "QA-0485",
+    "Name": "سائل أطباق 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004856",
+    "Price": 189.49,
+    "Stock": 271
+  },
+  {
+    "Sku": "QA-0486",
+    "Name": "مطهر أرضيات 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004863",
+    "Price": 57.74,
+    "Stock": 194
+  },
+  {
+    "Sku": "QA-0487",
+    "Name": "مطهر أرضيات 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004870",
+    "Price": 95.43,
+    "Stock": 208
+  },
+  {
+    "Sku": "QA-0488",
+    "Name": "مطهر أرضيات 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004887",
+    "Price": 134.57,
+    "Stock": 236
+  },
+  {
+    "Sku": "QA-0489",
+    "Name": "مطهر أرضيات 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004894",
+    "Price": 175.15,
+    "Stock": 253
+  },
+  {
+    "Sku": "QA-0490",
+    "Name": "مطهر أرضيات 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004900",
+    "Price": 196.85,
+    "Stock": 272
+  },
+  {
+    "Sku": "QA-0491",
+    "Name": "ملمع زجاج 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004917",
+    "Price": 59.9,
+    "Stock": 191
+  },
+  {
+    "Sku": "QA-0492",
+    "Name": "ملمع زجاج 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004924",
+    "Price": 99,
+    "Stock": 213
+  },
+  {
+    "Sku": "QA-0493",
+    "Name": "ملمع زجاج 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004931",
+    "Price": 139.6,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0494",
+    "Name": "ملمع زجاج 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004948",
+    "Price": 181.71,
+    "Stock": 256
+  },
+  {
+    "Sku": "QA-0495",
+    "Name": "ملمع زجاج 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004955",
+    "Price": 204.22,
+    "Stock": 272
+  },
+  {
+    "Sku": "QA-0496",
+    "Name": "معطر أرضيات 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004962",
+    "Price": 62.06,
+    "Stock": 186
+  },
+  {
+    "Sku": "QA-0497",
+    "Name": "معطر أرضيات 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004979",
+    "Price": 102.58,
+    "Stock": 214
+  },
+  {
+    "Sku": "QA-0498",
+    "Name": "معطر أرضيات 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004986",
+    "Price": 144.64,
+    "Stock": 232
+  },
+  {
+    "Sku": "QA-0499",
+    "Name": "معطر أرضيات 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000004993",
+    "Price": 188.27,
+    "Stock": 254
+  },
+  {
+    "Sku": "QA-0500",
+    "Name": "معطر أرضيات 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005006",
+    "Price": 211.59,
+    "Stock": 273
+  },
+  {
+    "Sku": "QA-0501",
+    "Name": "منعم ملابس 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005013",
+    "Price": 64.22,
+    "Stock": 188
+  },
+  {
+    "Sku": "QA-0502",
+    "Name": "منعم ملابس 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005020",
+    "Price": 106.14,
+    "Stock": 214
+  },
+  {
+    "Sku": "QA-0503",
+    "Name": "منعم ملابس 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005037",
+    "Price": 149.68,
+    "Stock": 230
+  },
+  {
+    "Sku": "QA-0504",
+    "Name": "منعم ملابس 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005044",
+    "Price": 194.82,
+    "Stock": 256
+  },
+  {
+    "Sku": "QA-0505",
+    "Name": "منعم ملابس 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005051",
+    "Price": 218.96,
+    "Stock": 273
+  },
+  {
+    "Sku": "QA-0506",
+    "Name": "مزيل بقع 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005068",
+    "Price": 66.38,
+    "Stock": 188
+  },
+  {
+    "Sku": "QA-0507",
+    "Name": "مزيل بقع 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005075",
+    "Price": 109.72,
+    "Stock": 211
+  },
+  {
+    "Sku": "QA-0508",
+    "Name": "مزيل بقع 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005082",
+    "Price": 154.71,
+    "Stock": 236
+  },
+  {
+    "Sku": "QA-0509",
+    "Name": "مزيل بقع 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005099",
+    "Price": 201.39,
+    "Stock": 247
+  },
+  {
+    "Sku": "QA-0510",
+    "Name": "مزيل بقع 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005105",
+    "Price": 226.33,
+    "Stock": 274
+  },
+  {
+    "Sku": "QA-0511",
+    "Name": "كلور 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005112",
+    "Price": 68.54,
+    "Stock": 193
+  },
+  {
+    "Sku": "QA-0512",
+    "Name": "كلور 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005129",
+    "Price": 113.29,
+    "Stock": 205
+  },
+  {
+    "Sku": "QA-0513",
+    "Name": "كلور 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005136",
+    "Price": 159.75,
+    "Stock": 234
+  },
+  {
+    "Sku": "QA-0514",
+    "Name": "كلور 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005143",
+    "Price": 207.94,
+    "Stock": 247
+  },
+  {
+    "Sku": "QA-0515",
+    "Name": "كلور 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005150",
+    "Price": 233.7,
+    "Stock": 271
+  },
+  {
+    "Sku": "QA-0516",
+    "Name": "صابون سائل 250 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005167",
+    "Price": 70.7,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0517",
+    "Name": "صابون سائل 500 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005174",
+    "Price": 116.87,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0518",
+    "Name": "صابون سائل 750 مل",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005181",
+    "Price": 164.79,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0519",
+    "Name": "صابون سائل 1 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005198",
+    "Price": 214.49,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0520",
+    "Name": "صابون سائل 2 لتر",
+    "Category": "منظفات",
+    "Unit": "PCS",
+    "Barcode": "2900000005204",
+    "Price": 241.07,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0521",
+    "Name": "شامبو 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005211",
+    "Price": 59.28,
+    "Stock": 197
+  },
+  {
+    "Sku": "QA-0522",
+    "Name": "شامبو 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005228",
+    "Price": 97.98,
+    "Stock": 213
+  },
+  {
+    "Sku": "QA-0523",
+    "Name": "شامبو 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005235",
+    "Price": 138.16,
+    "Stock": 234
+  },
+  {
+    "Sku": "QA-0524",
+    "Name": "شامبو 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005242",
+    "Price": 179.84,
+    "Stock": 259
+  },
+  {
+    "Sku": "QA-0525",
+    "Name": "شامبو 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005259",
+    "Price": 202.12,
+    "Stock": 274
+  },
+  {
+    "Sku": "QA-0526",
+    "Name": "بلسم 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005266",
+    "Price": 61.44,
+    "Stock": 197
+  },
+  {
+    "Sku": "QA-0527",
+    "Name": "بلسم 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005273",
+    "Price": 101.56,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0528",
+    "Name": "بلسم 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005280",
+    "Price": 143.2,
+    "Stock": 231
+  },
+  {
+    "Sku": "QA-0529",
+    "Name": "بلسم 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005297",
+    "Price": 186.4,
+    "Stock": 259
+  },
+  {
+    "Sku": "QA-0530",
+    "Name": "بلسم 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005303",
+    "Price": 209.49,
+    "Stock": 275
+  },
+  {
+    "Sku": "QA-0531",
+    "Name": "غسول جسم 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005310",
+    "Price": 63.6,
+    "Stock": 191
+  },
+  {
+    "Sku": "QA-0532",
+    "Name": "غسول جسم 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005327",
+    "Price": 105.12,
+    "Stock": 216
+  },
+  {
+    "Sku": "QA-0533",
+    "Name": "غسول جسم 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005334",
+    "Price": 148.24,
+    "Stock": 233
+  },
+  {
+    "Sku": "QA-0534",
+    "Name": "غسول جسم 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005341",
+    "Price": 192.95,
+    "Stock": 259
+  },
+  {
+    "Sku": "QA-0535",
+    "Name": "غسول جسم 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005358",
+    "Price": 216.86,
+    "Stock": 275
+  },
+  {
+    "Sku": "QA-0536",
+    "Name": "غسول يدين 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005365",
+    "Price": 65.76,
+    "Stock": 189
+  },
+  {
+    "Sku": "QA-0537",
+    "Name": "غسول يدين 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005372",
+    "Price": 108.7,
+    "Stock": 217
+  },
+  {
+    "Sku": "QA-0538",
+    "Name": "غسول يدين 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005389",
+    "Price": 153.27,
+    "Stock": 231
+  },
+  {
+    "Sku": "QA-0539",
+    "Name": "غسول يدين 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005396",
+    "Price": 199.5,
+    "Stock": 259
+  },
+  {
+    "Sku": "QA-0540",
+    "Name": "غسول يدين 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005402",
+    "Price": 224.23,
+    "Stock": 276
+  },
+  {
+    "Sku": "QA-0541",
+    "Name": "لوشن 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005419",
+    "Price": 67.93,
+    "Stock": 191
+  },
+  {
+    "Sku": "QA-0542",
+    "Name": "لوشن 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005426",
+    "Price": 112.27,
+    "Stock": 217
+  },
+  {
+    "Sku": "QA-0543",
+    "Name": "لوشن 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005433",
+    "Price": 158.31,
+    "Stock": 236
+  },
+  {
+    "Sku": "QA-0544",
+    "Name": "لوشن 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005440",
+    "Price": 206.06,
+    "Stock": 254
+  },
+  {
+    "Sku": "QA-0545",
+    "Name": "لوشن 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005457",
+    "Price": 231.59,
+    "Stock": 276
+  },
+  {
+    "Sku": "QA-0546",
+    "Name": "غسول وجه 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005464",
+    "Price": 70.09,
+    "Stock": 195
+  },
+  {
+    "Sku": "QA-0547",
+    "Name": "غسول وجه 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005471",
+    "Price": 115.84,
+    "Stock": 209
+  },
+  {
+    "Sku": "QA-0548",
+    "Name": "غسول وجه 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005488",
+    "Price": 163.35,
+    "Stock": 236
+  },
+  {
+    "Sku": "QA-0549",
+    "Name": "غسول وجه 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005495",
+    "Price": 212.63,
+    "Stock": 255
+  },
+  {
+    "Sku": "QA-0550",
+    "Name": "غسول وجه 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005501",
+    "Price": 238.96,
+    "Stock": 277
+  },
+  {
+    "Sku": "QA-0551",
+    "Name": "كريم شعر 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005518",
+    "Price": 72.25,
+    "Stock": 193
+  },
+  {
+    "Sku": "QA-0552",
+    "Name": "كريم شعر 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005525",
+    "Price": 119.41,
+    "Stock": 207
+  },
+  {
+    "Sku": "QA-0553",
+    "Name": "كريم شعر 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005532",
+    "Price": 168.39,
+    "Stock": 237
+  },
+  {
+    "Sku": "QA-0554",
+    "Name": "كريم شعر 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005549",
+    "Price": 219.18,
+    "Stock": 254
+  },
+  {
+    "Sku": "QA-0555",
+    "Name": "كريم شعر 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005556",
+    "Price": 246.33,
+    "Stock": 274
+  },
+  {
+    "Sku": "QA-0556",
+    "Name": "جل شعر 50 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005563",
+    "Price": 74.41,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0557",
+    "Name": "جل شعر 100 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005570",
+    "Price": 122.99,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0558",
+    "Name": "جل شعر 150 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005587",
+    "Price": 173.42,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0559",
+    "Name": "جل شعر 200 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005594",
+    "Price": 225.74,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0560",
+    "Name": "جل شعر 250 مل",
+    "Category": "عناية شخصية",
+    "Unit": "PCS",
+    "Barcode": "2900000005600",
+    "Price": 253.7,
+    "Stock": 40
+  },
+  {
+    "Sku": "QA-0561",
+    "Name": "مناديل وجه 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005617",
+    "Price": 62.98,
+    "Stock": 200
+  },
+  {
+    "Sku": "QA-0562",
+    "Name": "مناديل وجه 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005624",
+    "Price": 104.1,
+    "Stock": 218
+  },
+  {
+    "Sku": "QA-0563",
+    "Name": "مناديل وجه 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005631",
+    "Price": 146.8,
+    "Stock": 228
+  },
+  {
+    "Sku": "QA-0564",
+    "Name": "مناديل وجه 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005648",
+    "Price": 191.08,
+    "Stock": 259
+  },
+  {
+    "Sku": "QA-0565",
+    "Name": "مناديل وجه 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005655",
+    "Price": 214.75,
+    "Stock": 277
+  },
+  {
+    "Sku": "QA-0566",
+    "Name": "مناديل جيب 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005662",
+    "Price": 65.15,
+    "Stock": 196
+  },
+  {
+    "Sku": "QA-0567",
+    "Name": "مناديل جيب 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005679",
+    "Price": 107.68,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0568",
+    "Name": "مناديل جيب 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005686",
+    "Price": 151.84,
+    "Stock": 234
+  },
+  {
+    "Sku": "QA-0569",
+    "Name": "مناديل جيب 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005693",
+    "Price": 197.63,
+    "Stock": 260
+  },
+  {
+    "Sku": "QA-0570",
+    "Name": "مناديل جيب 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005709",
+    "Price": 222.12,
+    "Stock": 282
+  },
+  {
+    "Sku": "QA-0571",
+    "Name": "ورق مطبخ 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005716",
+    "Price": 67.31,
+    "Stock": 194
+  },
+  {
+    "Sku": "QA-0572",
+    "Name": "ورق مطبخ 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005723",
+    "Price": 111.25,
+    "Stock": 219
+  },
+  {
+    "Sku": "QA-0573",
+    "Name": "ورق مطبخ 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005730",
+    "Price": 156.87,
+    "Stock": 236
+  },
+  {
+    "Sku": "QA-0574",
+    "Name": "ورق مطبخ 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005747",
+    "Price": 204.19,
+    "Stock": 262
+  },
+  {
+    "Sku": "QA-0575",
+    "Name": "ورق مطبخ 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005754",
+    "Price": 229.49,
+    "Stock": 278
+  },
+  {
+    "Sku": "QA-0576",
+    "Name": "مناديل سفرة 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005761",
+    "Price": 69.47,
+    "Stock": 192
+  },
+  {
+    "Sku": "QA-0577",
+    "Name": "مناديل سفرة 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005778",
+    "Price": 114.82,
+    "Stock": 220
+  },
+  {
+    "Sku": "QA-0578",
+    "Name": "مناديل سفرة 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005785",
+    "Price": 161.91,
+    "Stock": 238
+  },
+  {
+    "Sku": "QA-0579",
+    "Name": "مناديل سفرة 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005792",
+    "Price": 210.75,
+    "Stock": 254
+  },
+  {
+    "Sku": "QA-0580",
+    "Name": "مناديل سفرة 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005808",
+    "Price": 236.86,
+    "Stock": 282
+  },
+  {
+    "Sku": "QA-0581",
+    "Name": "أكياس قمامة 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005815",
+    "Price": 71.63,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0582",
+    "Name": "أكياس قمامة 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005822",
+    "Price": 118.39,
+    "Stock": 218
+  },
+  {
+    "Sku": "QA-0583",
+    "Name": "أكياس قمامة 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005839",
+    "Price": 166.95,
+    "Stock": 239
+  },
+  {
+    "Sku": "QA-0584",
+    "Name": "أكياس قمامة 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005846",
+    "Price": 217.3,
+    "Stock": 257
+  },
+  {
+    "Sku": "QA-0585",
+    "Name": "أكياس قمامة 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005853",
+    "Price": 244.23,
+    "Stock": 279
+  },
+  {
+    "Sku": "QA-0586",
+    "Name": "أكياس حفظ 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005860",
+    "Price": 73.79,
+    "Stock": 198
+  },
+  {
+    "Sku": "QA-0587",
+    "Name": "أكياس حفظ 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005877",
+    "Price": 121.97,
+    "Stock": 212
+  },
+  {
+    "Sku": "QA-0588",
+    "Name": "أكياس حفظ 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005884",
+    "Price": 171.98,
+    "Stock": 239
+  },
+  {
+    "Sku": "QA-0589",
+    "Name": "أكياس حفظ 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005891",
+    "Price": 223.87,
+    "Stock": 254
+  },
+  {
+    "Sku": "QA-0590",
+    "Name": "أكياس حفظ 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005907",
+    "Price": 251.6,
+    "Stock": 282
+  },
+  {
+    "Sku": "QA-0591",
+    "Name": "أكواب ورقية 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005914",
+    "Price": 75.95,
+    "Stock": 199
+  },
+  {
+    "Sku": "QA-0592",
+    "Name": "أكواب ورقية 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005921",
+    "Price": 125.53,
+    "Stock": 210
+  },
+  {
+    "Sku": "QA-0593",
+    "Name": "أكواب ورقية 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005938",
+    "Price": 177.02,
+    "Stock": 240
+  },
+  {
+    "Sku": "QA-0594",
+    "Name": "أكواب ورقية 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005945",
+    "Price": 230.42,
+    "Stock": 262
+  },
+  {
+    "Sku": "QA-0595",
+    "Name": "أكواب ورقية 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005952",
+    "Price": 258.96,
+    "Stock": 280
+  },
+  {
+    "Sku": "QA-0596",
+    "Name": "أطباق ورقية 10 قطع",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005969",
+    "Price": 78.11,
+    "Stock": 0
+  },
+  {
+    "Sku": "QA-0597",
+    "Name": "أطباق ورقية 20 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005976",
+    "Price": 129.11,
+    "Stock": 2
+  },
+  {
+    "Sku": "QA-0598",
+    "Name": "أطباق ورقية 30 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005983",
+    "Price": 182.06,
+    "Stock": 30
+  },
+  {
+    "Sku": "QA-0599",
+    "Name": "أطباق ورقية 50 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000005990",
+    "Price": 236.98,
+    "Stock": 35
+  },
+  {
+    "Sku": "QA-0600",
+    "Name": "أطباق ورقية 100 قطعة",
+    "Category": "ورقيات ومستلزمات",
+    "Unit": "PCS",
+    "Barcode": "2900000006003",
+    "Price": 266.33,
+    "Stock": 40
+  }
+]

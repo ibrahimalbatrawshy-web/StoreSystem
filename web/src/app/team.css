@@ -1,0 +1,93 @@
+.team {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.team p,
+.team small {
+  display: block;
+  color: #52675d;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.team form,
+.team-actions,
+.team-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.team form {
+  align-items: end;
+  margin-block: 16px 10px;
+}
+.team label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 160px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.team input,
+.team select {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+  padding-inline: 12px;
+  font-weight: 500;
+}
+.team form .primary {
+  min-height: 46px;
+  padding-inline: 20px;
+}
+.team article {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  margin-top: 10px;
+  color: var(--forest);
+  overflow-wrap: anywhere;
+}
+.team article > form,
+.team-actions {
+  grid-column: 1/-1;
+}
+.team-identity small {
+  background: #eff7eb;
+  padding: 3px 10px;
+  border-radius: 14px;
+}
+.team-actions button {
+  font-size: 13px;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.team-actions button:hover {
+  background: #eff7eb;
+}
+.staff-action {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (max-width: 740px) {
+  .shell nav:has(button:nth-child(9)) button {
+    grid-column: span 4;
+  }
+  .team label,
+  .team form button {
+    flex-basis: 100%;
+  }
+  .staff-card .stockToggle {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,120 @@
+using System.Data;
+using System.Text.Json;
+using Microsoft.Data.SqlClient;
+using StoreManagement.Application;
+
+internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
+{
+    private static string Script(string name)
+    {
+        var assembly = typeof(SqlOperations).Assembly;
+        using var stream = assembly.GetManifestResourceStream($"StoreManagement.API.Sql.{name}.sql")
+            ?? throw new InvalidOperationException($"Missing SQL script {name}");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private static readonly string Schema = Script("Schema");
+    private static readonly string Read = Script("Read");
+    private static readonly string Write = Script("Write");
+
+    public async Task Create()
+    {
+        await using var cmd = new SqlCommand(Schema, db, tx);
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    public async Task<Snapshot> Load(Snapshot snapshot)
+    {
+        await using var cmd = new SqlCommand(Read, db, tx);
+        await using var reader = await cmd.ExecuteReaderAsync();
+        async Task<T[]> Rows<T>()
+        {
+            await reader.ReadAsync();
+            var rows = reader.IsDBNull(0) ? [] : JsonSerializer.Deserialize<T[]>(reader.GetString(0))!;
+            await reader.NextResultAsync();
+            return rows;
+        }
+        return snapshot with
+        {
+            Accounts = await Rows<CreditAccount>(),
+            Purchases = await Rows<Purchase>(),
+            StockCounts = await Rows<StockCount>(),
+            Baskets = await Rows<HeldBasket>(),
+            Shifts = await Rows<DemoShift>()
+        };
+    }
+
+    public async Task Save(Snapshot? prior, Snapshot next, DemoSession.Employee[]? employees, IEnumerable<AuditEntry> events)
+    {
+        await using var cmd = new SqlCommand(Write, db, tx);
+        void Parameter(string key, object? value) =>
+            cmd.Parameters.Add(key, SqlDbType.NVarChar, -1).Value = value is null ? DBNull.Value :
+                JsonSerializer.Serialize(value);
+
+        cmd.Parameters.Add("@version", SqlDbType.UniqueIdentifier).Value = next.Version;
+        cmd.Parameters.AddWithValue("@sales", next.Sales);
+        cmd.Parameters.AddWithValue("@opening", next.DemoOpening);
+        Parameter("@employees", employees);
+        Parameter("@events", events);
+        Parameter("@baskets", ReferenceEquals(prior?.Baskets, next.Baskets) ? null : next.Baskets);
+        var offset = prior?.Purchases.Length ?? 0;
+        cmd.Parameters.Add("@offset", SqlDbType.Int).Value = offset;
+        Parameter("@purchases", next.Purchases.Skip(offset));
+        Parameter("@counts", next.StockCounts.Skip(prior?.StockCounts.Length ?? 0));
+
+        Parameter("@accounts", next.Accounts.Where(a => !ReferenceEquals(a, prior?.Accounts.ElementAtOrDefault(a.Id-1)))
+            .Select(a =>
+            {
+                var old = prior?.Accounts.ElementAtOrDefault(a.Id-1);
+                int entries = old?.Entries.Length ?? 0, limits = old?.LimitChanges.Length ?? 0;
+                return new { a.Id, a.Name, a.Kind, a.CreditLimit, EntryOffset = entries, LimitOffset = limits,
+                    Entries = a.Entries.Skip(entries), LimitChanges = a.LimitChanges.Skip(limits) };
+            }));
+        Parameter("@shifts", next.Shifts.Where(s => !ReferenceEquals(s, prior?.Shifts.ElementAtOrDefault(s.Number-1)))
+            .Select(s =>
+            {
+                int offset = prior?.Shifts.ElementAtOrDefault(s.Number-1)?.Movements.Length ?? 0;
+                return new { s.Number, s.Drawer, s.Opening, s.OpenedAt, s.ClosedAt, s.Counted,
+                    MovementOffset = offset, Movements = s.Movements.Skip(offset) };
+            }));
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    public async Task<DemoSession.Employee[]> Employees()
+    {
+        await using var cmd = new SqlCommand("SELECT [Name],[Role],[Hash],Active FROM dbo.WebEmployees ORDER BY Position",db,tx);
+        await using var rows = await cmd.ExecuteReaderAsync();
+        var staff = new List<DemoSession.Employee>();
+        while (await rows.ReadAsync())
+            staff.Add(new(rows.GetString(0),rows.GetString(1),rows.GetString(2),rows.GetBoolean(3)));
+        return staff.ToArray();
+    }
+
+    public async Task<AuditEntry[]> Audit(int limit = 250)
+    {
+        await using var cmd = new SqlCommand("""
+            SELECT e.Id,e.[At],e.Actor,e.Category,e.Title,e.Summary,e.Employee,d.Detail
+            FROM (SELECT TOP (@limit) * FROM dbo.WebEvents ORDER BY Id DESC) e
+            LEFT JOIN dbo.WebEventDetails d ON e.Id=d.EventId ORDER BY e.Id,d.Position
+            """,db,tx);
+        cmd.Parameters.AddWithValue("@limit",limit);
+        await using var rows = await cmd.ExecuteReaderAsync();
+        var entries = new List<AuditEntry>();
+        var details = new List<string>();
+        while (await rows.ReadAsync())
+        {
+            int id = rows.GetInt32(0);
+            if (entries.Count == 0 || entries[^1].Id != id)
+            {
+                if (entries.Count > 0) entries[^1] = entries[^1] with { Details = details.ToArray() };
+                details.Clear();
+                entries.Add(new(id,rows.GetDateTimeOffset(1),rows.GetString(2),rows.GetString(3),
+                    rows.GetString(4),rows.GetString(5),[],rows.IsDBNull(6) ? null : rows.GetString(6)));
+            }
+            if (!rows.IsDBNull(7)) details.Add(rows.GetString(7));
+        }
+        if (entries.Count > 0) entries[^1] = entries[^1] with { Details = details.ToArray() };
+        return entries.ToArray();
+    }
+}
