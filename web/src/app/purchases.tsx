@@ -6,6 +6,8 @@ import type { Item } from "./page";
 import type { Account } from "./accounts";
 import { useConfirmation } from "./confirmation";
 import { useScreenField } from "./resume";
+import { ProductEditor, type ProductActions } from "./products";
+import { PurchasePaste } from "./purchase-paste";
 
 type Line = { sku: string; quantity: number; cost: number };
 export type PurchaseCommand = {
@@ -21,9 +23,10 @@ export type Purchase = Omit<PurchaseCommand, "lines" | "due"> & {
   createdAt: string;
   due: string | null;
 };
-type Row = { sku: string; quantity: string; cost: string };
+export type Row = { sku: string; quantity: string; cost: string };
 type Props = {
   items: Item[];
+  createProduct: ProductActions["submit"];
   suppliers: Account[];
   purchases: Purchase[];
   busy: boolean;
@@ -35,13 +38,16 @@ const cents = (value: number) => Math.round(value * 100);
 const subtotal = (row: Row) => Number(row.quantity) * cents(Number(row.cost));
 
 export function Purchases({
-  items,
+  items: allItems,
+  createProduct,
   suppliers,
   purchases,
   busy,
   create,
   receive,
 }: Props) {
+  const items = allItems.filter((i) => !i.archived);
+  const [tool, setTool] = useState<"product" | "paste" | null>(null);
   const [supplierId, choose] = useScreenField<number>(
     "supplierId",
     0,
@@ -103,6 +109,7 @@ export function Purchases({
   const remaining = total - cents(Number(paid));
   const invalid =
     busy ||
+    tool !== null ||
     !supplier ||
     !reference.trim() ||
     duplicate ||
@@ -117,6 +124,7 @@ export function Purchases({
     setRows(rows.map((r) => (r.sku === sku ? { ...r, ...patch } : r)));
   }
   function add(item: Item) {
+    setTool(null);
     setRows([
       ...rows,
       { sku: item.sku, quantity: "1", cost: item.lastCost?.toFixed(2) ?? "" },
@@ -247,6 +255,55 @@ export function Purchases({
             )}
           </p>
         )}
+        <div className="invoice-tools">
+          <b>
+            {tr("أصناف الفاتورة", "Invoice items")} ({rows.length}/100)
+          </b>
+          <button
+            className="stockToggle"
+            disabled={busy || rows.length >= 100 || !!tool}
+            onClick={() => setTool("paste")}
+          >
+            {tr("لصق من Excel", "Paste from Excel")}
+          </button>
+          <button
+            className="stockToggle"
+            disabled={busy || rows.length >= 100 || !!tool}
+            onClick={() => setTool("product")}
+          >
+            <Plus size={16} />
+            {tr("صنف جديد", "New product")}
+          </button>
+        </div>
+        {tool === "product" && (
+          <ProductEditor
+            item={null}
+            items={allItems}
+            busy={busy}
+            forPurchase
+            cancel={() => setTool(null)}
+            save={(command) => {
+              if (command.operation !== "create") return;
+              createProduct(command, (next) => {
+                const created = next.find((i) => i.barcode === command.barcode);
+                if (created) add(created);
+              });
+            }}
+          />
+        )}
+        {tool === "paste" && (
+          <PurchasePaste
+            items={items}
+            rows={rows}
+            cancel={() => setTool(null)}
+            append={(lines) => {
+              setRows([...rows, ...lines]);
+              setTool(null);
+              search("");
+              tell("");
+            }}
+          />
+        )}
         <label>
           <PackagePlus />
           <input
@@ -256,7 +313,7 @@ export function Purchases({
               "Search by name, SKU or barcode",
             )}
             value={query}
-            disabled={busy}
+            disabled={busy || !!tool}
             onChange={(e) => search(e.target.value)}
             onKeyDown={(e) => {
               if (
@@ -272,8 +329,8 @@ export function Purchases({
         {query.trim() && !matches.length && (
           <p className="mt-3">
             {tr(
-              "مفيش صنف مطابق. تقدر تضيفه من المخزون.",
-              "No match. Add the product in Inventory.",
+              "مفيش صنف مطابق. اختار «صنف جديد» لإضافته للفاتورة.",
+              "No match. Choose New product to add it to the invoice.",
             )}
           </p>
         )}
@@ -283,7 +340,7 @@ export function Purchases({
             <button
               key={i.sku}
               className="purchase-match"
-              disabled={busy || selected || rows.length >= 100}
+              disabled={busy || !!tool || selected || rows.length >= 100}
               onClick={() => add(i)}
             >
               <span>
@@ -307,7 +364,7 @@ export function Purchases({
             confirm();
           }}
         >
-          <fieldset disabled={busy}>
+          <fieldset disabled={busy || !!tool}>
             {rows.map((r) => {
               const item = catalog.get(r.sku);
               if (!item)

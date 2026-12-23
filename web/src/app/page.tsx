@@ -1109,7 +1109,12 @@ function Register() {
               />
             ) : view === 5 ? (
               <Purchases
-                items={items}
+                items={data.items}
+                createProduct={(command, done) =>
+                  action.mutate(command, {
+                    onSuccess: (next) => done(next.items),
+                  })
+                }
                 suppliers={data.accounts.filter((a) => a.kind === "supplier")}
                 purchases={data.purchases}
                 busy={busy}

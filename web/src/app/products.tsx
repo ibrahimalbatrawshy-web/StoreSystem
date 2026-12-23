@@ -1,6 +1,6 @@
 import { tr } from "./language";
 import { useState } from "react";
-import { PackagePlus, PencilLine } from "lucide-react";
+import { Barcode, PackagePlus, PencilLine } from "lucide-react";
 import type { Item } from "./page";
 
 type Fields = Pick<Item, "name" | "category" | "barcode" | "price"> & {
@@ -16,19 +16,38 @@ export type ProductActions = {
   submit: (command: ProductCommand, done: (items: Item[]) => void) => void;
 };
 
+// Local EAN-13 labels. Keep the store's own codes separate from supplier labels.
+function generateBarcode(items: Item[], current: string) {
+  const used = new Set(items.map((item) => item.barcode));
+  used.add(current);
+  let seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  for (;;) {
+    const base = "28" + String(seed++).padStart(10, "0");
+    const sum = [...base].reduce(
+      (total, digit, i) => total + Number(digit) * (i % 2 ? 3 : 1),
+      0,
+    );
+    const code = base + ((10 - (sum % 10)) % 10);
+    if (!used.has(code)) return code;
+  }
+}
+
 export function ProductEditor({
   item,
   items,
   busy,
   save,
   cancel,
+  forPurchase = false,
 }: {
   item: Item | null;
   items: Item[];
   busy: boolean;
   save: (command: ProductCommand) => void;
   cancel: () => void;
+  forPurchase?: boolean;
 }) {
+  const [barcode, setBarcode] = useState(item?.barcode ?? "");
   const [unit, setUnit] = useState(item?.unit ?? "PCS");
   const [error, setError] = useState("");
   const Icon = item ? PencilLine : PackagePlus;
@@ -85,10 +104,15 @@ export function ProductEditor({
               "التعديلات هتظهر في المبيعات الجديدة. الفواتير السابقة هتفضل بنفس بياناتها.",
               "Changes apply to new sales. Previous invoices keep their original details.",
             )
-          : tr(
-              "كود الصنف بيتولّد تلقائيًا. الصنف هيتضاف للمخزون والكاشير.",
-              "The SKU is generated automatically. The product will appear in inventory and checkout.",
-            )}
+          : forPurchase
+            ? tr(
+                "الصنف هيتحفظ برصيد صفر حتى لو لغيت الفاتورة. الكمية والتكلفة هيتسجّلوا عند الاستلام.",
+                "The product is saved with zero stock even if you cancel the invoice. Stock and cost update on receipt.",
+              )
+            : tr(
+                "كود الصنف بيتولّد تلقائيًا. الصنف هيتضاف للمخزون والكاشير.",
+                "The SKU is generated automatically. The product will appear in inventory and checkout.",
+              )}
       </p>
       <div className="product-fields">
         <label>
@@ -121,18 +145,36 @@ export function ProductEditor({
             <option key={c} value={c} />
           ))}
         </datalist>
-        <label>
-          {tr("الباركود", "Barcode")}
+        <div className="barcode-field">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="product-barcode">{tr("الباركود", "Barcode")}</label>
+            {!item && (
+              <button
+                type="button"
+                className="generate-code"
+                disabled={busy}
+                onClick={() => {
+                  setBarcode(generateBarcode(items, barcode));
+                  setError("");
+                }}
+              >
+                <Barcode size={17} />
+                {tr("توليد باركود", "Generate barcode")}
+              </button>
+            )}
+          </div>
           <input
+            id="product-barcode"
             required
             name="barcode"
             inputMode="numeric"
             pattern="[0-9]{6,20}"
             maxLength={20}
-            defaultValue={item?.barcode}
+            value={barcode}
+            onChange={(e) => setBarcode(e.target.value)}
             placeholder={tr("من 6 إلى 20 رقم", "6 to 20 digits")}
           />
-        </label>
+        </div>
         <label>
           {tr("سعر البيع بالجنيه", "Selling price in EGP")}
           <input
@@ -146,22 +188,24 @@ export function ProductEditor({
             placeholder="0.00"
           />
         </label>
-        {item?.lastCost == null && item?.openingCost == null && (
-          <label>
-            {tr(
-              "تكلفة الوحدة الافتتاحية (اختياري)",
-              "Opening unit cost (optional)",
-            )}
-            <input
-              name="openingCost"
-              type="number"
-              min=".01"
-              max="1000000"
-              step=".01"
-              placeholder={tr("للمبيعات الجديدة فقط", "New sales only")}
-            />
-          </label>
-        )}
+        {!forPurchase &&
+          item?.lastCost == null &&
+          item?.openingCost == null && (
+            <label>
+              {tr(
+                "تكلفة الوحدة الافتتاحية (اختياري)",
+                "Opening unit cost (optional)",
+              )}
+              <input
+                name="openingCost"
+                type="number"
+                min=".01"
+                max="1000000"
+                step=".01"
+                placeholder={tr("للمبيعات الجديدة فقط", "New sales only")}
+              />
+            </label>
+          )}
         {!item && (
           <>
             <label>
@@ -171,18 +215,20 @@ export function ProductEditor({
                 <option value="KG">{tr("كجم كامل", "Whole kg")}</option>
               </select>
             </label>
-            <label>
-              {tr("الرصيد الافتتاحي", "Opening stock")}
-              <input
-                required
-                name="stock"
-                type="number"
-                min="0"
-                max="1000000"
-                step="1"
-                defaultValue="0"
-              />
-            </label>
+            {!forPurchase && (
+              <label>
+                {tr("الرصيد الافتتاحي", "Opening stock")}
+                <input
+                  required
+                  name="stock"
+                  type="number"
+                  min="0"
+                  max="1000000"
+                  step="1"
+                  defaultValue="0"
+                />
+              </label>
+            )}
           </>
         )}
       </div>
@@ -195,7 +241,9 @@ export function ProductEditor({
         <button className="primary" disabled={busy}>
           {item
             ? tr("حفظ التعديلات", "Save changes")
-            : tr("حفظ الصنف", "Save product")}
+            : forPurchase
+              ? tr("حفظ وإضافة للفاتورة", "Save and add to invoice")
+              : tr("حفظ الصنف", "Save product")}
         </button>
         <button type="button" disabled={busy} onClick={cancel}>
           {tr("إلغاء", "Cancel")}

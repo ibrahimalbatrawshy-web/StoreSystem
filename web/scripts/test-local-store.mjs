@@ -556,6 +556,37 @@ try {
     await expect(page.getByText("#0001").first()).toBeVisible();
     await button("لوحة التحكم").click();
     await expect(page.getByText("113 فواتير بيع")).toBeVisible();
+    const prior = await snapshot();
+    const invoiceLines = [
+      { sku, quantity: 3, cost: 8.25 },
+      { sku: rice, quantity: 2, cost: 4 },
+    ];
+    await act("purchases", {
+      supplierId: 2,
+      reference: "MULTI-1",
+      lines: invoiceLines,
+      paid: 0,
+    });
+    await stop(api);
+    await start();
+    await act("staff/login", { role: "manager", password: manager });
+    const saved = state.purchases.filter((p) => p.reference === "MULTI-1");
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].total, 32.75);
+    assert.deepEqual(
+      saved[0].lines.map(({ sku, quantity, cost }) => ({ sku, quantity, cost })),
+      invoiceLines,
+    );
+    for (const line of invoiceLines) {
+      const find = (i) => i.sku === line.sku;
+      assert.equal(
+        state.items.find(find).stock,
+        prior.items.find(find).stock + line.quantity,
+      );
+      assert.equal(state.items.find(find).lastCost, line.cost);
+    }
+    const supplier = (s) => s.accounts.find((a) => a.id === 2);
+    assert.equal(supplier(state).balance, supplier(prior).balance + 32.75);
   }
   console.log(
     "Sales migration, rollback, independent sessions and concurrent last-item checkout OK",

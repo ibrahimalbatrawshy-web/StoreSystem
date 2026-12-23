@@ -1,5 +1,62 @@
 import { chooseFeature } from "./feature-picker";
 import { test, expect } from "@playwright/test";
+test("paste a supplier invoice, create a zero-stock product and receive once", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await chooseFeature(page, "استلام المشتريات");
+  await button("استلم فاتورة مورد").click();
+  await page.getByLabel("اسم المورد").fill("مورد تجريبي");
+  await button("إضافة المورد").click();
+  await expect(page.getByLabel("المورد", { exact: true })).toHaveValue("1");
+  await page.getByLabel("رقم فاتورة المورد").fill("B-20");
+  await button("لصق من Excel").click();
+  const paste = page.locator(".invoice-paste textarea");
+  await paste.fill("QA-0001\t2\t8\n2900000000018\t1\t8");
+  await button("إضافة للمراجعة").click();
+  await expect(page.locator(".invoice-paste [role=alert]")).toContainText(
+    "مكرر",
+  );
+  await expect(page.locator(".purchase-row")).toHaveCount(0);
+  await paste.fill("2900000000018\t٢\t٨٫٢٥\nQA-0002\t1\t12");
+  await button("إضافة للمراجعة").click();
+  await button("صنف جديد").click();
+  await page.getByLabel("اسم الصنف").fill("شاي جديد");
+  await page.getByLabel("الفئة").fill("مشروبات");
+  await button("توليد باركود").click();
+  const barcode = await page
+    .getByLabel("الباركود", { exact: true })
+    .inputValue();
+  expect(barcode).toMatch(/^28\d{11}$/);
+  expect(
+    [...barcode].reduce((sum, d, i) => sum + Number(d) * (i % 2 ? 3 : 1), 0) %
+      10,
+  ).toBe(0);
+  await page.getByLabel("سعر البيع بالجنيه").fill("25");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  await button("حفظ وإضافة للفاتورة").click();
+  await expect(page.locator(".purchase-row")).toHaveCount(3);
+  await page.getByLabel("الكمية").last().fill("4");
+  await page.getByLabel("تكلفة الوحدة").last().fill("15");
+  await button("استلام البضاعة").click();
+  await button("تأكيد الاستلام").click();
+  const history = page.locator(".purchase-history");
+  await expect(history).toHaveCount(1);
+  await page.reload();
+  await history.locator("summary").click();
+  await expect(history).toContainText("B-20");
+  await expect(history).toContainText("88.50");
+  await expect(history.locator("p")).toHaveCount(3);
+  await expect(history).toContainText("شاي جديد");
+  await button("المخزون").click();
+  await page.getByLabel("بحث في المخزون").fill(barcode);
+  await expect(page.locator("tbody")).toContainText("4 قطعة");
+});
 test("receive multiple products, refresh draft, pay remaining supplier balance on mobile", async ({
   page,
 }) => {
