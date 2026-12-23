@@ -367,15 +367,25 @@
 }
 .socials {
   margin-top: 24px;
+  flex-wrap: wrap;
 }
 .socials a {
+  justify-content: center;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 32px;
   padding: 9px 20px;
   font-weight: 750;
 }
-.socials a:hover {
+.socials a:hover,
+.socials a:focus-visible {
   background: var(--lime);
+}
+@media (max-width: 540px) {
+  .socials a {
+    flex: 1 1 42%;
+    padding-inline: 8px;
+  }
 }
 #faq {
   border-top: 1px solid var(--line);

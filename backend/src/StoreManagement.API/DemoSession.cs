@@ -65,7 +65,8 @@ internal sealed class DemoSession(Item[] seed, bool persistent = false)
     public DateTimeOffset Expires { get; private set; } = DateTimeOffset.UtcNow.AddMinutes(30);
     public CookieOptions Options(HttpContext ctx) => new()
     {
-        HttpOnly = true, SameSite = SameSiteMode.Strict, Secure = ctx.Request.IsHttps,
+        HttpOnly = true, SameSite = SameSiteMode.Strict,
+        Secure = ctx.Request.IsHttps || ctx.RequestServices.GetRequiredService<IConfiguration>().GetValue("PUBLIC_DEMO", false),
         Expires = Expires, Path = persistent ? "/api/v1/store" : "/api/v1/demo"
     };
 

@@ -12,6 +12,20 @@ for (const width of [375, 1360]) {
         "Software Engineer",
       );
       await page.getByRole("link", { name: "المطوّر" }).click();
+      const contacts = page.locator("#developer .socials");
+      await expect(contacts.locator('a[href*="github.com"]')).toHaveCount(0);
+      await expect(
+        contacts.getByRole("link", { name: "البورتفوليو" }),
+      ).toHaveAttribute(
+        "href",
+        "https://ibrahim-albatrawshy-sigma-one.vercel.app/",
+      );
+      await expect(
+        contacts.getByRole("link", { name: "واتساب" }),
+      ).toHaveAttribute("href", "https://wa.me/201113669782");
+      await expect(
+        contacts.getByRole("link", { name: "الإيميل" }),
+      ).toHaveAttribute("href", "mailto:ibrahimalbatrawshy@gmail.com");
       await expect(page.locator("#developer h2")).toHaveText(
         "Ibrahim Al-Batrawshy",
       );

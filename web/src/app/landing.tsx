@@ -20,6 +20,8 @@ import {
   Maximize2,
   X,
   Globe,
+  Mail,
+  MessageCircle,
   Wallet,
   Truck,
   PackagePlus,
@@ -798,18 +800,28 @@ export function LandingSections({ busy, start }: Props) {
           </p>
           <div className="socials">
             <a
+              href="https://ibrahim-albatrawshy-sigma-one.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Globe size={16} /> {tr("البورتفوليو", "Portfolio")}
+            </a>
+            <a
               href="https://www.linkedin.com/in/ibrahimal-batrawshy/"
               target="_blank"
               rel="noreferrer"
             >
               LinkedIn <ArrowUpLeft size={16} />
             </a>
+            <a href="mailto:ibrahimalbatrawshy@gmail.com">
+              <Mail size={16} /> {tr("الإيميل", "Email")}
+            </a>
             <a
-              href="https://github.com/IbrahimAlBatrawshy"
+              href="https://wa.me/201113669782"
               target="_blank"
               rel="noreferrer"
             >
-              GitHub <ArrowUpLeft size={16} />
+              <MessageCircle size={16} /> {tr("واتساب", "WhatsApp")}
             </a>
           </div>
         </div>

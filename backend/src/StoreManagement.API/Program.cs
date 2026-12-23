@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Caching.Memory;
 using StoreManagement.Application;
 
@@ -7,6 +8,19 @@ var port = builder.Configuration.GetValue("DEMO_API_PORT", 5186);
 builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = 65536);
 var sql = builder.Configuration["STORE_WEB_SQL"];
+var publicDemo = builder.Configuration.GetValue("PUBLIC_DEMO", false);
+if (publicDemo && !string.IsNullOrWhiteSpace(sql))
+    throw new InvalidOperationException("Public demo cannot connect to a store database.");
+if (publicDemo)
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        options.AddFixedWindowLimiter("demo", window =>
+        {
+            window.PermitLimit = 600;
+            window.Window = TimeSpan.FromMinutes(1);
+        });
+    });
 var workspace = string.IsNullOrWhiteSpace(sql) ? null : new SqlWorkspace(sql);
 if (workspace != null) await workspace.Initialize();
 var seed = workspace != null ? Array.Empty<Item>() : DemoStore.ValidateSeed(JsonSerializer.Deserialize<Item[]>(
@@ -15,6 +29,17 @@ using var sessions = new MemoryCache(new MemoryCacheOptions { SizeLimit = 200 })
 var app = builder.Build();
 const string cookie = "store-demo";
 var api = app.MapGroup(workspace == null ? "/api/v1/demo" : "/api/v1/store");
+if (publicDemo)
+{
+    app.UseRouting();
+    app.UseRateLimiter();
+    api.RequireRateLimiting("demo");
+    app.MapGet("/api/health", (HttpContext ctx) =>
+    {
+        ctx.Response.Headers.CacheControl = "no-store";
+        return Results.Ok(new { status = "ready", mode = "demo" });
+    });
+}
 api.AddEndpointFilter(async (ctx, next) =>
 {
     var http = ctx.HttpContext;
