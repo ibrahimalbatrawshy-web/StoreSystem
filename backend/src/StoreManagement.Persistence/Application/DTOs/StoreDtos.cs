@@ -18,7 +18,7 @@ public sealed record ProductDto(
     decimal DefaultPurchasePrice,
     decimal DefaultRetailPrice,
     decimal StockOnHand,
-    bool IsActive, SellingPlan? Plan = null);
+    bool IsActive, SellingPlan? Plan = null,int Scale=0);
 
 public sealed record LookupDto(long Id, string Name, string? Code = null);
 
@@ -47,6 +47,7 @@ public sealed record CartItemDto(
     decimal Quantity,
     decimal UnitPrice)
 {
+    public int Scale {get;init;}
     public SellingPlan? Plan { get; init; }
     public decimal? Retail { get; init; }
     public CartItemDto Reprice(decimal quantity) => this with {

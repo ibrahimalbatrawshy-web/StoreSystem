@@ -116,7 +116,14 @@ internal sealed class DemoAudit
             case AccountCommand command:
                 var account = command.Action == "create" ? after.Accounts[^1] : after.Accounts.Single(a => a.Id == command.AccountId);
                 var label = $"{account.Name} (#{account.Id})";
-                if (command.Action == "create")
+                if(command.Action=="payment" && command.OldestFirst)
+                {
+                    var prior=before.Accounts.Single(a=>a.Id==account.Id);
+                    Record(actor,"accounts",account.Kind=="supplier"?"سداد للمورد":"تحصيل دفعة",
+                        $"{label} • {Money(command.Amount)}",account.Entries.Skip(prior.Entries.Length)
+                        .Select(e=>$"{e.Reference} • {Money(-e.Amount)}").ToArray());
+                }
+                else if (command.Action == "create")
                     Record(actor, "accounts", "إضافة حساب", label);
                 else if (command.Action is "setLimit" or "removeLimit")
                 {

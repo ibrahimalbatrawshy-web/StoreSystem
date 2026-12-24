@@ -27,6 +27,27 @@ var seed = workspace != null ? Array.Empty<Item>() : DemoStore.ValidateSeed(Json
     File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "catalog.json")))!);
 using var sessions = new MemoryCache(new MemoryCacheOptions { SizeLimit = 200 });
 var app = builder.Build();
+app.Use(async (http,next)=>
+{
+    var started=System.Diagnostics.Stopwatch.GetTimestamp();
+    http.Response.Headers["X-Content-Type-Options"]="nosniff";
+    http.Response.Headers["X-Request-Id"]=http.TraceIdentifier;
+    try { await next(http); }
+    catch(OperationCanceledException) when(http.RequestAborted.IsCancellationRequested){http.Response.StatusCode=499;}
+    catch(Exception ex) when(!http.Response.HasStarted)
+    {
+        app.Logger.LogError(ex,"Unhandled store operation {RequestId}",http.TraceIdentifier);
+        http.Response.StatusCode=500;
+        await http.Response.WriteAsJsonAsync(new { code="failed",requestId=http.TraceIdentifier });
+    }
+    finally
+    {
+        var elapsed=System.Diagnostics.Stopwatch.GetElapsedTime(started);
+        if(elapsed.TotalSeconds>2 || http.Response.StatusCode>=500)
+            app.Logger.LogWarning("Store endpoint {Endpoint} request {RequestId} status {Status} took {Elapsed} ms",
+                http.GetEndpoint()?.DisplayName,http.TraceIdentifier,http.Response.StatusCode,elapsed.TotalMilliseconds);
+    }
+});
 const string cookie = "store-demo";
 var api = app.MapGroup(workspace == null ? "/api/v1/demo" : "/api/v1/store");
 if (publicDemo)

@@ -45,11 +45,9 @@ public sealed class FinancialPostingService(IDbContextFactory<StoreDbContext> db
                 r.Status == SalesDocumentStatus.Posted && r.OriginalSalesInvoiceId.HasValue)
             .GroupBy(r => r.OriginalSalesInvoiceId!.Value)
             .Select(g => new { Id = g.Key, Total = g.Sum(r => r.GrandTotal) }).ToDictionaryAsync(r => r.Id, r => r.Total, ct);
-        foreach (var invoice in invoices)
+        foreach (var (invoice, amount) in Domain.Trading.Allocate(request.Amount, invoices,
+            i => i.BalanceDue - returned.GetValueOrDefault(i.Id)))
         {
-            if (payment.UnallocatedAmount == 0m) break;
-            var amount = Math.Min(payment.UnallocatedAmount, invoice.BalanceDue - returned.GetValueOrDefault(invoice.Id));
-            if (amount <= 0m) continue;
             payment.Allocate(invoice.Id, amount);
             invoice.AddPayment(amount);
         }
@@ -95,11 +93,9 @@ public sealed class FinancialPostingService(IDbContextFactory<StoreDbContext> db
             .Where(i => i.SupplierId == supplier.Id && i.Status == PurchaseDocumentStatus.Posted && i.GrandTotal > i.PaidTotal)
             .OrderBy(i => i.InvoiceDateUtc).ThenBy(i => i.Id)
             .ToListAsync(ct);
-        foreach (var invoice in invoices)
+        foreach (var (invoice, amount) in Domain.Trading.Allocate(request.Amount, invoices,
+            i => due.GetValueOrDefault(i.Id)))
         {
-            if (!due.TryGetValue(invoice.Id, out var remaining)) continue;
-            var amount = Math.Min(payment.UnallocatedAmount, remaining);
-            if (amount == 0m) break;
             payment.Allocate(invoice.Id, amount);
             invoice.RegisterPayment(amount);
         }

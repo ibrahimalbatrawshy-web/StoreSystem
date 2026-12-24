@@ -1,8 +1,9 @@
+import { lineCents } from "./amounts";
 import { HistoryPages } from "./history-pages";
 import { tr } from "./language";
 import { useState } from "react";
 import { PackagePlus, Plus, Trash2, Truck } from "lucide-react";
-import type { Item } from "./page";
+import type { Item } from "./store-types";
 import type { Account } from "./accounts";
 import { useConfirmation } from "./confirmation";
 import { useScreenField } from "./resume";
@@ -51,7 +52,8 @@ type Props = ExitProps & {
 };
 const cash = (cents: number) => (cents / 100).toFixed(2) + tr(" ج.م", " EGP");
 const cents = (value: number) => Math.round(value * 100);
-const subtotal = (row: Row) => Number(row.quantity) * cents(Number(row.cost));
+const subtotal = (row: Row) =>
+  lineCents(Number(row.cost) || 0, Number(row.quantity) || 0);
 
 export function Purchases({
   items: allItems,
@@ -427,8 +429,8 @@ export function Purchases({
                       : tr("الكمية", "Quantity")}
                     <input
                       type="number"
-                      step="1"
-                      min="1"
+                      step={item.unit === "KG" ? ".001" : "1"}
+                      min={item.unit === "KG" ? ".001" : "1"}
                       max="1000000"
                       required
                       value={r.quantity}
@@ -636,7 +638,8 @@ export function Purchases({
                       : l.unit === "KG"
                         ? tr("كجم", "kg")
                         : tr("قطعة", "pc")}{" "}
-                    × {cash(cents(l.cost))} = {cash(cents(l.cost) * l.quantity)}
+                    × {cash(cents(l.cost))} ={" "}
+                    {cash(lineCents(l.cost, l.quantity))}
                     <small className="block">
                       {[l.batch, l.expiry].filter(Boolean).join(" • ")}{" "}
                       {l.remaining != null &&

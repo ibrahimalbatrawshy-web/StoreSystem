@@ -103,6 +103,10 @@
                     </StackPanel>
 
                     <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <TextBox Width="85" Style="{StaticResource D365TextBox}" Text="{Binding QuantityInput,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding QuantityLabel}">
+                          <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SetQtyCommand}"/></TextBox.InputBindings>
+                        </TextBox>
+                        <Button Margin="4,0,8,0" Style="{StaticResource D365SecondaryButton}" Content="{Binding QuantityLabel}" Command="{Binding SetQtyCommand}"/>
                         <Button Style="{StaticResource D365SecondaryButton}" Content="{Binding [BtnPlusQty], Source={x:Static loc:Loc.Instance}}" Command="{Binding IncrementQtyCommand}" Margin="0,0,6,0"/>
                         <Button Style="{StaticResource D365SecondaryButton}" Content="{Binding [BtnMinusQty], Source={x:Static loc:Loc.Instance}}" Command="{Binding DecrementQtyCommand}" Margin="0,0,6,0"/>
                         <Button Style="{StaticResource D365SecondaryButton}" Content="{Binding [BtnRemoveLine], Source={x:Static loc:Loc.Instance}}" Command="{Binding RemoveLineCommand}"/>

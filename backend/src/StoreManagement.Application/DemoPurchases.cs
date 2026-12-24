@@ -1,9 +1,9 @@
 namespace StoreManagement.Application;
 
-public record PurchaseInput(string Sku, int Quantity, decimal Cost, int Pack = 1, string? Batch = null, DateOnly? Expiry = null);
+public record PurchaseInput(string Sku, decimal Quantity, decimal Cost, int Pack = 1, string? Batch = null, DateOnly? Expiry = null);
 public record PurchaseCommand(Guid Version, int SupplierId, string Reference, PurchaseInput[] Lines,
     decimal Paid = 0, DateOnly? Due = null);
-public record PurchaseLine(string Sku, string Name, string Unit, int Quantity, decimal Cost,
+public record PurchaseLine(string Sku, string Name, string Unit, decimal Quantity, decimal Cost,
     int Pack = 1, string? Batch = null, DateOnly? Expiry = null, decimal? Remaining = null);
 public record Purchase(int SupplierId, string Reference, DateTimeOffset CreatedAt,
     PurchaseLine[] Lines, decimal Total, decimal Paid, DateOnly? Due);
@@ -31,10 +31,12 @@ public sealed partial class DemoStore
             {
                 if (line is null || string.IsNullOrEmpty(line.Sku) || !seen.Add(line.Sku)
                     || !stock.TryGetValue(line.Sku, out var item) || item.Archived
-                    || line.Quantity is <= 0 or > 1000000 || line.Cost is <= 0 or > 1000000
+                    || !Domain.Trading.Valid(line.Quantity,item.Unit=="KG"?3:0) || line.Cost is <= 0 or > 1000000
                     || decimal.Round(line.Cost, 2) != line.Cost) return null;
 
-                total += line.Quantity * line.Cost;
+                var value=Domain.Trading.Money(line.Quantity*line.Cost);
+                if(value<=0) return null;
+                total += value;
                 var batch = line.Batch?.Trim();
                 if (line.Pack is < 1 or > 10000 || (line.Pack > 1 && item.Unit != "PCS") ||
                     line.Quantity * (long)line.Pack > 1000000 || batch?.Length > 50 ||

@@ -1,3 +1,4 @@
+import { lineCents, normalQty } from "./amounts";
 import { tr } from "./language";
 import { persistent } from "./store-mode";
 import { useState } from "react";
@@ -13,6 +14,8 @@ type Line = {
   unit: string;
   price: number;
   quantity: number;
+  grossValue?: number;
+  refundValue?: number;
   returned: number;
   unitCost: number | null;
   damaged: number;
@@ -312,7 +315,10 @@ function Details({
     .map((l) => ({ sku: l.sku, quantity: qty[l.sku] }));
   const amount =
     invoice.lines.reduce(
-      (n, l) => n + Math.round(l.price * 100) * (qty[l.sku] ?? 0),
+      (n, l) =>
+        n +
+        lineCents(l.price, l.returned + (qty[l.sku] ?? 0)) -
+        lineCents(l.price, l.returned),
       0,
     ) / 100;
   const offset = Math.min(invoice.outstanding, amount);
@@ -408,7 +414,7 @@ function Details({
       )}
       <p className="mt-3 font-bold wrap-anywhere">{owner}</p>
       {invoice.lines.map((l) => {
-        const max = l.quantity - l.returned;
+        const max = normalQty(l.quantity - l.returned);
         const n = qty[l.sku] ?? 0;
         function adjust(value: number) {
           tell("");
@@ -432,7 +438,7 @@ function Details({
                 </small>
               )}
             </div>
-            <strong>{cash(l.quantity * l.price)}</strong>
+            <strong>{cash(lineCents(l.price, l.quantity) / 100)}</strong>
             {!cashier && max > 0 && (
               <div className="adjust">
                 <small>{tr("كمية الإرجاع", "Return quantity")}</small>
@@ -441,17 +447,34 @@ function Details({
                   aria-label={
                     tr("تقليل إرجاع ", "Decrease return quantity ") + l.name
                   }
-                  onClick={() => adjust(n - 1)}
+                  onClick={() => adjust(normalQty(Math.max(0, n - 1)))}
                 >
                   <Minus size={16} />
                 </button>
-                {n}
+                {l.unit === "KG" ? (
+                  <input
+                    type="number"
+                    aria-label={tr("وزن المرتجع ", "Return weight ") + l.name}
+                    style={{ width: 78 }}
+                    step=".001"
+                    min="0"
+                    max={max}
+                    disabled={busy}
+                    value={n}
+                    onChange={(e) => {
+                      if (e.target.validity.valid)
+                        adjust(Number(e.target.value));
+                    }}
+                  />
+                ) : (
+                  n
+                )}
                 <button
                   disabled={busy || n >= max}
                   aria-label={
                     tr("زيادة إرجاع ", "Increase return quantity ") + l.name
                   }
-                  onClick={() => adjust(n + 1)}
+                  onClick={() => adjust(normalQty(Math.min(max, n + 1)))}
                 >
                   <Plus size={16} />
                 </button>

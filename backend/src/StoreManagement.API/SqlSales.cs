@@ -28,8 +28,8 @@ internal sealed class SqlSales(SqlConnection db, SqlTransaction tx)
                 InvoiceNumber int NOT NULL REFERENCES dbo.WebInvoices(Number),
                 Position int NOT NULL, Sku nvarchar(64) NOT NULL REFERENCES dbo.WebProducts(Sku),
                 [Name] nvarchar(100) NOT NULL, Unit nvarchar(20) NOT NULL,
-                Price decimal(19,2) NOT NULL CHECK(Price>0), Quantity int NOT NULL CHECK(Quantity>0),
-                UnitCost decimal(19,2), Returned int NOT NULL, Damaged int NOT NULL, Allocations nvarchar(max),
+                Price decimal(19,2) NOT NULL CHECK(Price>0), Quantity decimal(18,3) NOT NULL CHECK(Quantity>0),
+                UnitCost decimal(19,2), Returned decimal(18,3) NOT NULL, Damaged decimal(18,3) NOT NULL, Allocations nvarchar(max),
                 PRIMARY KEY(InvoiceNumber,Position), UNIQUE(InvoiceNumber,Sku),
                 CHECK(Damaged>=0 AND Returned>=Damaged AND Quantity>=Returned));
             CREATE INDEX IX_WebInvoiceLines_Product ON dbo.WebInvoiceLines(Sku,InvoiceNumber);
@@ -68,6 +68,18 @@ internal sealed class SqlSales(SqlConnection db, SqlTransaction tx)
         return remaining with { Items = items.ToArray(), Invoices = invoices };
     }
 
+    public async Task<Invoice[]> ByNumbers(int[] ids)
+    {
+        await using var cmd=new SqlCommand("""
+            SELECT (SELECT i.Number,i.CreatedAt,i.AccountId,i.AccountName,i.Outstanding,i.Due,i.SoldBy,i.SoldAs,i.Card,i.CardPart,
+                JSON_QUERY(i.Profile) Profile,(SELECT l.Sku,l.[Name],l.Unit,l.Price,l.Quantity,l.UnitCost,l.Returned,l.Damaged,
+                JSON_QUERY(l.Allocations) Allocations FROM dbo.WebInvoiceLines l WHERE l.InvoiceNumber=i.Number ORDER BY l.Position FOR JSON PATH) Lines
+                FROM dbo.WebInvoices i JOIN OPENJSON(@ids) WITH (id int '$') j ON j.id=i.Number ORDER BY i.Number FOR JSON PATH)
+            """,db,tx);
+        cmd.Parameters.Add("@ids",SqlDbType.NVarChar,-1).Value=JsonSerializer.Serialize(ids);
+        return JsonSerializer.Deserialize<Invoice[]>((string)(await cmd.ExecuteScalarAsync())!)!;
+    }
+
     public async Task<Invoice[]> Page(InvoicePage query, string? cashier)
     {
         await using var cmd = new SqlCommand("""
@@ -101,23 +113,25 @@ internal sealed class SqlSales(SqlConnection db, SqlTransaction tx)
     {
         // Keep historical prices/costs and the original Cairo sale period after refunds.
         await using var cmd = new SqlCommand("""
+            WITH amounts AS (SELECT *, CASE WHEN Quantity=1 THEN Price ELSE ROUND(Price*Quantity,2)-CASE WHEN (Price*Quantity*100)%2=0.5 THEN 0.01 ELSE 0 END END AS GrossValue,
+                CASE WHEN Returned=0 THEN 0 ELSE ROUND(Price*Returned,2)-CASE WHEN (Price*Returned*100)%2=0.5 THEN 0.01 ELSE 0 END END AS RefundValue FROM dbo.WebInvoiceLines)
             SELECT
               (SELECT CairoMonth AS period,COUNT(*) AS receipts,
                  SUM(CASE WHEN Card=0 THEN 0 WHEN CardPart>0 AND CardPart<net THEN CardPart ELSE net END) AS cardNet,
                  SUM(ROUND(CONVERT(decimal(24,2),net)*rate/(100+rate),2)) AS tax,
                  SUM(ROUND(CONVERT(decimal(24,2),known)*rate/(100+rate),2)) AS knownTax
-                 FROM dbo.WebInvoices i CROSS APPLY (SELECT SUM(Price*(Quantity-Returned)) net,
-                    SUM(CASE WHEN UnitCost IS NULL THEN 0 ELSE Price*(Quantity-Returned) END) known
-                    FROM dbo.WebInvoiceLines WHERE InvoiceNumber=i.Number) t
+                 FROM dbo.WebInvoices i CROSS APPLY (SELECT SUM(GrossValue-RefundValue) net,
+                    SUM(CASE WHEN UnitCost IS NULL THEN 0 ELSE GrossValue-RefundValue END) known
+                    FROM amounts WHERE InvoiceNumber=i.Number) t
                  CROSS APPLY (SELECT COALESCE(CONVERT(decimal(6,2),JSON_VALUE(i.Profile,'$.Rate')),0) rate) profile GROUP BY CairoMonth FOR JSON PATH) periods,
               (SELECT i.CairoMonth AS period,i.Card AS card,l.Sku AS sku,MAX(l.[Name]) AS name,l.Unit AS unit,
-                l.Price AS price,l.UnitCost AS unitCost,SUM(CONVERT(bigint,l.Quantity)) AS quantity,
-                SUM(CONVERT(bigint,l.Returned)) AS returned,SUM(CONVERT(bigint,l.Damaged)) AS damaged
-               FROM dbo.WebInvoices i JOIN dbo.WebInvoiceLines l ON i.Number=l.InvoiceNumber
+                l.Price AS price,l.UnitCost AS unitCost,SUM(l.Quantity) AS quantity, SUM(l.GrossValue) AS grossValue, SUM(l.RefundValue) AS refundValue,
+                SUM(l.Returned) AS returned,SUM(l.Damaged) AS damaged
+               FROM dbo.WebInvoices i JOIN amounts l ON i.Number=l.InvoiceNumber
                GROUP BY i.CairoMonth,i.Card,l.Sku,l.Unit,l.Price,l.UnitCost ORDER BY i.CairoMonth,l.Sku FOR JSON PATH, INCLUDE_NULL_VALUES) lines,
               (SELECT i.SoldBy COLLATE Latin1_General_100_BIN2 AS seller,COUNT(DISTINCT i.Number) AS [count],
-                SUM(l.Price*(l.Quantity-l.Returned))*100 AS sales
-               FROM dbo.WebInvoices i JOIN dbo.WebInvoiceLines l ON i.Number=l.InvoiceNumber
+                SUM(l.GrossValue-l.RefundValue)*100 AS sales
+               FROM dbo.WebInvoices i JOIN amounts l ON i.Number=l.InvoiceNumber
                WHERE i.SoldBy IS NOT NULL GROUP BY i.SoldBy COLLATE Latin1_General_100_BIN2 FOR JSON PATH) sellers
             FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;
             """,db,tx) { CommandTimeout = 120 };
@@ -185,7 +199,7 @@ internal sealed class SqlSales(SqlConnection db, SqlTransaction tx)
             SELECT i.Number,CONVERT(int,j.[key]) AS Position,l.* INTO #Lines
                 FROM #Invoices i CROSS APPLY OPENJSON(i.Lines) j
                 CROSS APPLY OPENJSON(j.value) WITH (Sku nvarchar(64), [Name] nvarchar(100), Unit nvarchar(20),
-                    Price decimal(19,2), Quantity int, UnitCost decimal(19,2), Returned int, Damaged int, Allocations nvarchar(max) AS JSON) l;
+                    Price decimal(19,2), Quantity decimal(18,3), UnitCost decimal(19,2), Returned decimal(18,3), Damaged decimal(18,3), Allocations nvarchar(max) AS JSON) l;
             UPDATE l SET Returned=s.Returned, Damaged=s.Damaged FROM dbo.WebInvoiceLines l
                 JOIN #Lines s ON s.Number=l.InvoiceNumber AND s.Position=l.Position;
             INSERT dbo.WebInvoiceLines(InvoiceNumber,Position,Sku,[Name],Unit,Price,Quantity,UnitCost,Returned,Damaged,Allocations)

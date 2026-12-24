@@ -16,3 +16,5 @@
 /output/SystemStore-*.zip
 .env
 .env.*
+
+/output/rc-*.log

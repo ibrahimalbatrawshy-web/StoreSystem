@@ -50,7 +50,7 @@ public sealed partial class DemoStore
                 {
                     if (items.Length >= (state.DemoOpening == 0m ? 100000 : 1000) || command.Unit is not ("PCS" or "KG")
                         || command.OpeningStock is not decimal stock || stock is < 0 or > 1000000
-                        || decimal.Truncate(stock) != stock) return null;
+                        || decimal.Round(stock,command.Unit=="KG"?3:0) != stock) return null;
                     next = new($"WEB-{items.Length + 1:D4}", name, category, command.Unit, barcode, price, stock,
                         OpeningCost: command.OpeningCost);
                 }

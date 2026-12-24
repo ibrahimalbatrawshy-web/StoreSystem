@@ -1,3 +1,4 @@
+import { lineCents } from "./amounts";
 import { tr } from "./language";
 import { useState } from "react";
 import {
@@ -7,7 +8,7 @@ import {
   ReceiptText,
   TrendingUp,
 } from "lucide-react";
-import type { Item, Snapshot } from "./page";
+import type { Item, Snapshot } from "./store-types";
 import { openEntries } from "./accounts";
 import { useScreenField } from "./resume";
 
@@ -82,8 +83,16 @@ function summarize(data: Snapshot) {
     unknownDamage = 0;
   for (const l of data.summary?.lines ??
     data.invoices.flatMap((i) => i.lines)) {
-    gross += cents(l.price) * l.quantity;
-    refunds += cents(l.price) * l.returned;
+    const soldValue =
+      l.grossValue == null
+        ? lineCents(l.price, l.quantity)
+        : cents(l.grossValue);
+    const returnedValue =
+      l.refundValue == null
+        ? lineCents(l.price, l.returned)
+        : cents(l.refundValue);
+    gross += soldValue;
+    refunds += returnedValue;
     const row = bySku.get(l.sku) ?? {
       sku: l.sku,
       name: l.name,
@@ -95,7 +104,7 @@ function summarize(data: Snapshot) {
       missing: false,
     };
     const sold = l.quantity - l.returned;
-    const revenue = cents(l.price) * sold;
+    const revenue = soldValue - returnedValue;
     row.revenue += revenue;
     row.quantity += sold;
     row.damaged += l.damaged;
@@ -226,7 +235,11 @@ export function SessionReport({
       ? selected.summary.periods.reduce((n, p) => n + cents(p.cardNet ?? 0), 0)
       : selected.summary.lines.reduce(
           (sum, l) =>
-            l.card ? sum + cents(l.price) * (l.quantity - l.returned) : sum,
+            l.card
+              ? sum +
+                (lineCents(l.price, l.quantity) -
+                  lineCents(l.price, l.returned))
+              : sum,
           0,
         )
     : selected.invoices.reduce(
@@ -254,7 +267,8 @@ export function SessionReport({
             sum +
             (l.unitCost == null
               ? 0
-              : cents(l.price) * (l.quantity - l.returned)),
+              : lineCents(l.price, l.quantity) -
+                lineCents(l.price, l.returned)),
           0,
         );
         const rate = cents(i.profile?.rate ?? 0);

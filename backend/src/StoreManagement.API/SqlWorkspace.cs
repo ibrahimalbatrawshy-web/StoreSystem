@@ -25,6 +25,35 @@ internal sealed class SqlWorkspace(string connectionString)
             DECLARE @lock int;
             EXEC @lock=sys.sp_getapplock @Resource='SystemStoreWebSchema', @LockMode='Exclusive', @LockTimeout=15000;
             IF @lock<0 THROW 50000,'Store schema busy',1;
+            IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dbo.WebInvoiceLines') AND name='Quantity' AND system_type_id=56)
+            BEGIN
+                DECLARE @dropWebInvoiceLines nvarchar(max)=N'';
+                SELECT @dropWebInvoiceLines+=N'ALTER TABLE dbo.WebInvoiceLines DROP CONSTRAINT '+QUOTENAME(name)+N';'
+                FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID('dbo.WebInvoiceLines') AND definition LIKE '%Quantity%';
+                EXEC sys.sp_executesql @dropWebInvoiceLines;
+                ALTER TABLE dbo.WebInvoiceLines ALTER COLUMN Quantity decimal(18,3) NOT NULL;
+                ALTER TABLE dbo.WebInvoiceLines ALTER COLUMN Returned decimal(18,3) NOT NULL;
+                ALTER TABLE dbo.WebInvoiceLines ALTER COLUMN Damaged decimal(18,3) NOT NULL;
+                ALTER TABLE dbo.WebInvoiceLines ADD CONSTRAINT CK_WebInvoiceLines_Quantities CHECK(Quantity>0 AND Damaged>=0 AND Returned>=Damaged AND Quantity>=Returned);
+            END;
+            IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dbo.WebPurchaseLines') AND name='Quantity' AND system_type_id=56)
+            BEGIN
+                DECLARE @dropWebPurchaseLines nvarchar(max)=N'';
+                SELECT @dropWebPurchaseLines+=N'ALTER TABLE dbo.WebPurchaseLines DROP CONSTRAINT '+QUOTENAME(name)+N';'
+                FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID('dbo.WebPurchaseLines') AND definition LIKE '%Quantity%';
+                EXEC sys.sp_executesql @dropWebPurchaseLines;
+                ALTER TABLE dbo.WebPurchaseLines ALTER COLUMN Quantity decimal(18,3) NOT NULL;
+                ALTER TABLE dbo.WebPurchaseLines ADD CONSTRAINT CK_WebPurchaseLines_Quantities CHECK(Quantity>0);
+            END;
+            IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dbo.WebBasketLines') AND name='Quantity' AND system_type_id=56)
+            BEGIN
+                DECLARE @dropWebBasketLines nvarchar(max)=N'';
+                SELECT @dropWebBasketLines+=N'ALTER TABLE dbo.WebBasketLines DROP CONSTRAINT '+QUOTENAME(name)+N';'
+                FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID('dbo.WebBasketLines') AND definition LIKE '%Quantity%';
+                EXEC sys.sp_executesql @dropWebBasketLines;
+                ALTER TABLE dbo.WebBasketLines ALTER COLUMN Quantity decimal(18,3) NOT NULL;
+                ALTER TABLE dbo.WebBasketLines ADD CONSTRAINT CK_WebBasketLines_Quantities CHECK(Quantity>0);
+            END;
             IF OBJECT_ID('dbo.WebInvoiceLines','U') IS NOT NULL AND COL_LENGTH('dbo.WebInvoiceLines','Allocations') IS NULL
                 ALTER TABLE dbo.WebInvoiceLines ADD Allocations nvarchar(max);
             IF OBJECT_ID('dbo.WebProducts','U') IS NOT NULL AND COL_LENGTH('dbo.WebProducts','Pricing') IS NULL
@@ -59,6 +88,7 @@ internal sealed class SqlWorkspace(string connectionString)
             documents = reader.GetString(2);
         }
         var operations = new SqlOperations(db,tx);
+        await operations.EnsureSettings();
         if (format is 1 or 2)
         {
             var legacy = Deserialize<Snapshot>(documents);
@@ -138,7 +168,18 @@ internal sealed class SqlWorkspace(string connectionString)
                 Session.CashierSales.Add(rows.GetString(0),(rows.GetInt32(1),rows.GetDecimal(2)));
         // Load an older invoice only when the requested action needs to change it.
         int? target = ctx.Arguments.OfType<Refund>().FirstOrDefault()?.Number;
-        if (ctx.Arguments.OfType<AccountCommand>().FirstOrDefault() is { Action: "payment" } payment)
+        if (ctx.Arguments.OfType<AccountCommand>().FirstOrDefault() is { Action: "payment", OldestFirst:true } fifo &&
+            saved.Accounts.FirstOrDefault(a=>a.Id==fifo.AccountId) is { } buyer && fifo.Amount>0 && fifo.Amount<=buyer.Balance)
+        {
+            var ids=DemoStore.Distribute(buyer,fifo.Amount).Select(p=>p.Debt.InvoiceNumber).OfType<int>()
+                .Except(saved.Invoices.Select(i=>i.Number)).ToArray();
+            if(ids.Length>0)
+            {
+                var older=await sales.ByNumbers(ids);
+                saved=saved with {Invoices=[..older,..saved.Invoices]};
+            }
+        }
+        else if (ctx.Arguments.OfType<AccountCommand>().FirstOrDefault() is { Action: "payment" } payment)
             target = saved.Accounts.FirstOrDefault(a => a.Id == payment.AccountId)?.Entries
                 .FirstOrDefault(e => e.Reference == payment.Reference?.Trim())?.InvoiceNumber;
         if (target is > 0 && target < saved.Invoices.FirstOrDefault()?.Number)

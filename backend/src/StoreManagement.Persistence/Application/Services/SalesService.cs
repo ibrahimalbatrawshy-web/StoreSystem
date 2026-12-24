@@ -105,6 +105,8 @@ public sealed class SalesService : ISalesService
                         db.StockBalances.Add(balance);
                     }
 
+                    if (!Domain.Trading.Valid(item.Quantity,productUnit.Unit.DecimalPlaces) || Domain.Trading.Money(item.UnitPrice*item.Quantity)<=0)
+                        return Result.Failure<PostedSaleDto>("Invalid unit quantity or line total.", "INVALID_QUANTITY");
                     var neededBase = productUnit.ToBaseQuantity(item.Quantity);
                     checkedUnits[product.Id] = checkedUnits.GetValueOrDefault(product.Id) + neededBase;
                     var expired = await LotService.ExpiredAsync(db,warehouse.Id,product.Id);
@@ -387,8 +389,8 @@ public sealed class SalesService : ISalesService
 
             var ids = resolved.Select(i => i.ProductUnitId).ToArray();
             var plans = await ProductService.PlansAsync(db,ids);
-            var prices = await db.ProductUnits.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id,u => u.DefaultRetailPrice,ct);
-            resolved = resolved.Select(i => (i with { Retail = prices.GetValueOrDefault(i.ProductUnitId),
+            var prices = await db.ProductUnits.Include(u=>u.Unit).Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id,u => new {u.DefaultRetailPrice,u.Unit.DecimalPlaces},ct);
+            resolved = resolved.Select(i => (i with { Retail = prices.GetValueOrDefault(i.ProductUnitId)?.DefaultRetailPrice, Scale=prices.GetValueOrDefault(i.ProductUnitId)?.DecimalPlaces??0,
                 Plan = plans.GetValueOrDefault(i.ProductUnitId) }).Reprice(i.Quantity)).ToList();
             held.Resume();
             await db.SaveChangesAsync(ct);

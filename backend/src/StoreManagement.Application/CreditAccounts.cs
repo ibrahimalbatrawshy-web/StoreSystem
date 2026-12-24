@@ -2,7 +2,7 @@ namespace StoreManagement.Application;
 
 public record AccountCommand(Guid Version, string Action, string? Name = null, string? Kind = null,
     int AccountId = 0, string? Reference = null, decimal Amount = 0, DateOnly? Due = null,
-    decimal? CreditLimit = null);
+    decimal? CreditLimit = null,bool OldestFirst=false);
 
 public sealed class CreditLimitExceededException : Exception;
 public record LimitChange(decimal? Previous, decimal? Current, DateTimeOffset At);
@@ -24,6 +24,12 @@ public sealed partial class DemoStore
     private CreditAccount[] Append(CreditAccount account, CreditEntry entry) =>
         state.Accounts.Select(a => a.Id == account.Id
             ? a with { Entries = [.. a.Entries, entry] } : a).ToArray();
+
+    public static IEnumerable<(CreditEntry Debt,decimal Amount)> Distribute(CreditAccount account,decimal payment)
+    {
+        var balances=account.Entries.GroupBy(e=>e.Reference).ToDictionary(g=>g.Key,g=>g.Sum(e=>e.Amount));
+        return Domain.Trading.Allocate(payment,account.Entries.Where(e=>e.Amount>0),e=>balances[e.Reference]);
+    }
 
     public Snapshot? UpdateAccount(AccountCommand command)
     {
@@ -56,6 +62,27 @@ public sealed partial class DemoStore
             }
             var reference = command.Reference?.Trim();
             var amount = command.Amount;
+            if (command.Action=="payment" && command.OldestFirst && account!=null)
+            {
+                if (amount<=0 || amount>account.Balance || decimal.Round(amount,2)!=amount || amount>999999999.99m) return null;
+                var receipts=state.Invoices.ToDictionary(i=>i.Number);
+                var entries=account.Entries.ToList();
+                foreach(var (debt,part) in Distribute(account,amount))
+                {
+                    if(debt.InvoiceNumber is int id)
+                    {
+                        if(!receipts.TryGetValue(id,out var invoice) || part>invoice.Outstanding) return null;
+                        receipts[id]=invoice with {Outstanding=invoice.Outstanding-part};
+                    }
+                    entries.Add(new("payment",debt.Reference,-part,null,debt.InvoiceNumber));
+                }
+                var updated=account with {Entries=entries.ToArray()};
+                if(updated.Balance!=account.Balance-amount) return null;
+                var paid=state with {Version=Guid.NewGuid(),Invoices=state.Invoices.Select(i=>receipts[i.Number]).ToArray(),
+                    Accounts=state.Accounts.Select(a=>a.Id==updated.Id?updated:a).ToArray()};
+                var vendor=account.Kind=="supplier";
+                return CommitCash(paid,vendor?"supplier":"collection",vendor?-amount:amount,account.Name+" • FIFO");
+            }
             if (account is null || string.IsNullOrEmpty(reference) || reference.Length > 60 ||
                 amount is <= 0 or > 999999999.99m || decimal.Round(amount, 2) != amount) return null;
 

@@ -457,9 +457,39 @@ try {
   await act("staff/login", { role: "manager", password: manager });
   assert.deepEqual(state, beforeRestart);
   assert.equal(state.items[0].stock, 1.275);
+  // Restore the legacy integer schema on the disposable fixture before restarting.
+  await stop(api);
+  for (const table of [
+    "WebInvoiceLines",
+    "WebPurchaseLines",
+    "WebBasketLines",
+  ]) {
+    sql(`USE [${name}];
+      DECLARE @drop nvarchar(max)=N'';
+      SELECT @drop+=N'ALTER TABLE dbo.${table} DROP CONSTRAINT '+QUOTENAME(name)+N';'
+        FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID('dbo.${table}') AND definition LIKE '%Quantity%';
+      EXEC sys.sp_executesql @drop;
+      ALTER TABLE dbo.${table} ALTER COLUMN Quantity int NOT NULL;
+      ${table === "WebInvoiceLines" ? "ALTER TABLE dbo.WebInvoiceLines ALTER COLUMN Returned int NOT NULL; ALTER TABLE dbo.WebInvoiceLines ALTER COLUMN Damaged int NOT NULL;" : ""}
+      ALTER TABLE dbo.${table} ADD CHECK(Quantity>0);`);
+  }
+  await start();
+  await act("staff/login", { role: "manager", password: manager });
+  assert.deepEqual(state, beforeRestart);
   const large = process.env.STORE_VOLUME_TEST === "1",
     products = large ? 100000 : 12,
     receipts = large ? 1000000 : 112;
+  if (large)
+    for (let index = 0; index < 10; index++) {
+      const drawer = "LoadCashier" + index;
+      await act("staff/employees", {
+        action: "create",
+        name: drawer,
+        role: "cashier",
+        password,
+      });
+      await act("cash", { cashAction: "open", amount: 50, drawer });
+    }
   await stop(api);
   sql(`USE [${name}];
     SET NOCOUNT ON;
@@ -552,6 +582,79 @@ try {
       saleMs: performance.now() - saleStart,
     }),
   );
+  if (large) {
+    const sessions = [];
+    for (const clients of [5, 10]) {
+      while (sessions.length < clients) {
+        const ctx = await browser.newContext();
+        const send = (path, data) =>
+          ctx.request.post(url + "/api/v1/store/" + path, {
+            headers: { "X-Store-Demo": "1" },
+            data,
+            timeout: 90000,
+          });
+        const response = await send("staff/login", {
+          role: "employee",
+          name: "LoadCashier" + sessions.length,
+          password,
+        });
+        assert.equal(response.status(), 200);
+        await response.dispose();
+        sessions.push(send);
+      }
+      const startTime = performance.now();
+      const results = await Promise.all(
+        sessions.map((send) =>
+          send("sales", {
+            version: state.version,
+            card: false,
+            changedItemsOnly: true,
+            lines: [{ sku: "LOAD-1", quantity: 1 }],
+          }),
+        ),
+      );
+      const codes = results.map((r) => r.status()).sort();
+      console.log(
+        JSON.stringify({
+          clients,
+          codes,
+          elapsedMs: performance.now() - startTime,
+        }),
+      );
+      assert.deepEqual(codes, [200, ...Array(clients - 1).fill(409)]);
+      state.version = (await results.find((r) => r.ok()).json()).version;
+      let pending = sessions.filter((_, i) => results[i].status() === 409);
+      for (const response of results) await response.dispose();
+      // Retry only explicit revision conflicts. Share the confirmed revision from the winner in this harness.
+      let conflicts = pending.length;
+      while (pending.length) {
+        const next = await Promise.all(
+          pending.map((send) =>
+            send("sales", {
+              version: state.version,
+              changedItemsOnly: true,
+              lines: [{ sku: "LOAD-1", quantity: 1 }],
+            }),
+          ),
+        );
+        assert.equal(next.filter((r) => r.ok()).length, 1);
+        assert(next.every((r) => r.ok() || r.status() === 409));
+        state.version = (await next.find((r) => r.ok()).json()).version;
+        pending = pending.filter((_, i) => next[i].status() === 409);
+        conflicts += pending.length;
+        for (const response of next) await response.dispose();
+      }
+      console.log(
+        JSON.stringify({
+          clients,
+          conflicts,
+          allPostedMs: performance.now() - startTime,
+        }),
+      );
+      sql(`USE [${name}]; IF (SELECT Stock FROM dbo.WebProducts WHERE Sku='LOAD-1')<>${clients === 5 ? 95 : 85}
+        OR (SELECT COUNT(*) FROM dbo.WebInvoices)<>${receipts + 1 + (clients === 5 ? 5 : 15)} THROW 50000,'Incorrect concurrent stock or receipt count',1;`);
+    }
+  }
   if (!large) {
     await page.reload();
     await button("الفواتير").click();
@@ -579,7 +682,11 @@ try {
     assert.equal(saved.length, 1);
     assert.equal(saved[0].total, 32.75);
     assert.deepEqual(
-      saved[0].lines.map(({ sku, quantity, cost }) => ({ sku, quantity, cost })),
+      saved[0].lines.map(({ sku, quantity, cost }) => ({
+        sku,
+        quantity,
+        cost,
+      })),
       invoiceLines,
     );
     for (const line of invoiceLines) {
@@ -595,11 +702,30 @@ try {
     await act("purchases", {
       supplierId: 2,
       reference: "CARTONS",
-      lines: [{ sku, quantity: 2, cost: 120, pack: 12, batch: "A1", expiry: "2099-01-15" }],
+      lines: [
+        {
+          sku,
+          quantity: 2,
+          cost: 120,
+          pack: 12,
+          batch: "A1",
+          expiry: "2099-01-15",
+        },
+      ],
     });
     const purchaseNumber = state.purchases.length;
-    await act("stock-exits", { exitKind: "supplier", sku, quantity: 12, purchaseNumber });
-    await act("stock-exits", { exitKind: "loss", sku, quantity: 2, purchaseNumber });
+    await act("stock-exits", {
+      exitKind: "supplier",
+      sku,
+      quantity: 12,
+      purchaseNumber,
+    });
+    await act("stock-exits", {
+      exitKind: "loss",
+      sku,
+      quantity: 2,
+      purchaseNumber,
+    });
     await stop(api);
     await start();
     await act("staff/login", { role: "manager", password: manager });
@@ -610,37 +736,144 @@ try {
     assert.equal(lot.pack, 12);
     assert.equal(state.exits.at(-1).value, 20);
     assert.equal(supplier(state).balance, supplier(prior).balance + 152.75);
-    const pricing = {wholesale: 15, minimum: 3, discount: 10, until: "2099-01-01"};
-    await act("products", {operation:"create",name:"Promo",category:"Test",price:20,unit:"PCS",
-      barcode:"778889001122",aliases:["778889001123"],openingStock:5,plan:pricing});
+    const pricing = {
+      wholesale: 15,
+      minimum: 3,
+      discount: 10,
+      until: "2099-01-01",
+    };
+    await act("products", {
+      operation: "create",
+      name: "Promo",
+      category: "Test",
+      price: 20,
+      unit: "PCS",
+      barcode: "778889001122",
+      aliases: ["778889001123"],
+      openingStock: 5,
+      plan: pricing,
+    });
     const promo = state.items[0].sku;
-    await act("operations",{control:"profile",name:"Store QA",rate:10});
-    await act("operations",{control:"warehouse",name:"Back"});
-    await act("operations",{control:"transfer",sku:promo,from:0,to:1,quantity:2});
-    await act("sales",{lines:[{sku:promo,quantity:3}],card:true,cardPart:30,expectedTotal:45});
+    await act("operations", { control: "profile", name: "Store QA", rate: 10 });
+    await act("operations", { control: "warehouse", name: "Back" });
+    await act("operations", {
+      control: "transfer",
+      sku: promo,
+      from: 0,
+      to: 1,
+      quantity: 2,
+    });
+    await act("sales", {
+      lines: [{ sku: promo, quantity: 3 }],
+      card: true,
+      cardPart: 30,
+      expectedTotal: 45,
+    });
     await stop(api);
     await start();
     await act("staff/login", { role: "manager", password: manager });
-    assert.deepEqual(state.items[0].plan,pricing);
-    assert.deepEqual(state.items[0].aliases,["778889001123"]);
-    assert.equal(state.operations.stock[0].quantity,2);
-    assert.equal(state.operations.warehouses[1],"Back");
-    assert.equal(state.invoices.at(-1).profile.name,"Store QA");
-    assert.equal(state.invoices.at(-1).tax,4.09);
-    assert.equal(state.invoices.at(-1).cardPart,30);
-    assert.equal(state.invoices.at(-1).total,45);
-    await act("returns",{number:state.invoices.at(-1).number,restock:true,lines:[{sku:promo,quantity:2}]});
-    assert.equal(state.invoices.at(-1).refunded,30);
-    assert.equal(state.operations.taxToDate,1.36);
-    const summaryTax=await (await post("sales/summary",{version:state.version})).json();
-    assert.equal(summaryTax.periods.reduce((n,p)=>n+p.tax,0),1.36);
-    for (const shift of state.shifts.filter(s=>!s.closedAt))
-      await act("cash",{cashAction:"close",drawer:shift.drawer,amount:shift.expected});
-    await act("operations",{control:"close"});
+    assert.deepEqual(state.items[0].plan, pricing);
+    assert.deepEqual(state.items[0].aliases, ["778889001123"]);
+    assert.equal(state.operations.stock[0].quantity, 2);
+    assert.equal(state.operations.warehouses[1], "Back");
+    assert.equal(state.invoices.at(-1).profile.name, "Store QA");
+    assert.equal(state.invoices.at(-1).tax, 4.09);
+    assert.equal(state.invoices.at(-1).cardPart, 30);
+    assert.equal(state.invoices.at(-1).total, 45);
+    await act("returns", {
+      number: state.invoices.at(-1).number,
+      restock: true,
+      lines: [{ sku: promo, quantity: 2 }],
+    });
+    assert.equal(state.invoices.at(-1).refunded, 30);
+    assert.equal(state.operations.taxToDate, 1.36);
+    const summaryTax = await (
+      await post("sales/summary", { version: state.version })
+    ).json();
+    assert.equal(
+      summaryTax.periods.reduce((n, p) => n + p.tax, 0),
+      1.36,
+    );
+    for (const shift of state.shifts.filter((s) => !s.closedAt))
+      await act("cash", {
+        cashAction: "close",
+        drawer: shift.drawer,
+        amount: shift.expected,
+      });
+    await act("operations", { control: "close" });
     await stop(api);
     await start();
-    await act("staff/login",{role:"manager",password:manager});
-    assert.equal(state.operations.periods.at(-1).tax,1.36);
+    await act("staff/login", { role: "manager", password: manager });
+    assert.equal(state.operations.periods.at(-1).tax, 1.36);
+    await act("cash", { cashAction: "open", amount: 20 });
+    await act("products", {
+      operation: "create",
+      name: "Weighted",
+      category: "Bulk",
+      unit: "KG",
+      price: 19.98,
+      openingStock: 0.5,
+      barcode: "123409874550",
+    });
+    const weight = state.items[0].sku;
+    await act("purchases", {
+      reference: "KG-QA",
+      supplierId: 2,
+      lines: [{ sku: weight, quantity: 1.75, cost: 12.34 }],
+    });
+    const weighted = [{ sku: weight, quantity: 0.25 }];
+    await act("baskets", { basketAction: "hold", lines: weighted });
+    await act("operations", {
+      control: "rules",
+      name: "Test Employee",
+      blocked: ["sale"],
+    });
+    await stop(api);
+    await start();
+    await act("staff/login", { role: "manager", password: manager });
+    assert.equal(state.items[0].stock, 2.25);
+    assert.equal(state.operations.rules[0].blocked[0], "sale");
+    assert.equal(state.baskets[0].lines[0].quantity, 0.25);
+    await act("accounts", {
+      action: "create",
+      kind: "customer",
+      name: "FIFO Buyer",
+    });
+    const buyerId = state.accounts.at(-1).id;
+    for (let k = 0; k < 2; k++)
+      await act("sales", {
+        lines: weighted,
+        accountId: buyerId,
+        expectedTotal: 5,
+      });
+    const firstDebt = state.receipts - 1;
+    await act("accounts", {
+      action: "payment",
+      oldestFirst: true,
+      accountId: buyerId,
+      amount: 7,
+    });
+    assert.equal(state.invoices.at(-1).outstanding, 3);
+    assert.equal(state.invoices.at(-2).outstanding, 0);
+    await act("returns", {
+      number: firstDebt,
+      restock: true,
+      lines: [{ sku: weight, quantity: 0.125 }],
+    });
+    await stop(api);
+    await start();
+    await act("staff/login", { role: "manager", password: manager });
+    assert.equal(state.invoices.at(-2).refunded, 2.5);
+    assert.equal(state.items[0].stock, 1.875);
+    const weightedReport = await (
+      await post("sales/summary", { version: state.version })
+    ).json();
+    const row = weightedReport.lines.find((l) => l.sku === weight);
+    assert.equal(row.grossValue - row.refundValue, 7.5);
+    assert.equal(row.quantity, 0.5);
+    console.log(
+      "Weighted receipt, FIFO, partial refund, restrictions and restart OK",
+    );
   }
   console.log(
     "Sales migration, rollback, independent sessions and concurrent last-item checkout OK",

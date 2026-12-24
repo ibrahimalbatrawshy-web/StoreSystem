@@ -34,7 +34,7 @@ SELECT @offset+CONVERT(int,j.[key])+1 AS Id,s.* INTO #Purchases FROM OPENJSON(@p
 INSERT dbo.WebPurchases SELECT Id,SupplierId,Reference,CreatedAt,Total,Paid,Due FROM #Purchases;
 INSERT dbo.WebPurchaseLines SELECT p.Id,j.[key],l.Sku,l.[Name],l.Unit,l.Quantity,l.Cost,l.Pack,l.Batch,l.Expiry,l.Remaining
     FROM #Purchases p CROSS APPLY OPENJSON(p.Lines) j CROSS APPLY OPENJSON(j.value)
-    WITH (Sku nvarchar(64),[Name] nvarchar(100),Unit nvarchar(20),Quantity int,Cost decimal(19,2),
+    WITH (Sku nvarchar(64),[Name] nvarchar(100),Unit nvarchar(20),Quantity decimal(18,3),Cost decimal(19,2),
         Pack int,Batch nvarchar(50),Expiry date,Remaining decimal(18,3)) l;
 UPDATE l SET Remaining=c.Remaining FROM dbo.WebPurchaseLines l
     JOIN OPENJSON(@lotChanges) WITH(PurchaseId int,Position int,Remaining decimal(18,3)) c
@@ -56,7 +56,7 @@ BEGIN
         WITH (Id uniqueidentifier,CreatedAt datetimeoffset(7),AccountId int,Paid decimal(19,2),Due date,Card bit) b;
     INSERT dbo.WebBasketLines SELECT b.Id,j.[key],l.Sku,l.Quantity
         FROM OPENJSON(@baskets) WITH(Id uniqueidentifier,Lines nvarchar(max) AS JSON) b CROSS APPLY OPENJSON(b.Lines) j
-        CROSS APPLY OPENJSON(j.value) WITH(Sku nvarchar(64),Quantity int) l;
+        CROSS APPLY OPENJSON(j.value) WITH(Sku nvarchar(64),Quantity decimal(18,3)) l;
 END;
 
 SELECT * INTO #Shifts FROM OPENJSON(@shifts) WITH(Number int,Drawer nvarchar(64),Opening decimal(19,2),OpenedAt datetimeoffset(7),

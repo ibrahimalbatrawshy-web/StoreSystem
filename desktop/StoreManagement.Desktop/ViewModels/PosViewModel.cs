@@ -76,6 +76,7 @@ public sealed class PosViewModel : ViewModelBase
 
         AddProductCommand = new AsyncRelayCommand(SearchAndAddAsync);
         SelectCustomerCommand = new RelayCommand(SelectFirstMatchingCustomer);
+        SetQtyCommand = new RelayCommand(SetSelectedQuantity,()=>SelectedCartLine!=null);
         IncrementQtyCommand = new RelayCommand(() => AdjustSelectedQty(1m), () => SelectedCartLine is not null);
         DecrementQtyCommand = new RelayCommand(() => AdjustSelectedQty(-1m), () => SelectedCartLine is not null);
         RemoveLineCommand = new RelayCommand(RemoveSelectedLine, () => SelectedCartLine is not null);
@@ -186,6 +187,28 @@ public sealed class PosViewModel : ViewModelBase
 
     public ICommand AddProductCommand { get; }
     public ICommand SelectCustomerCommand { get; }
+    public ICommand SetQtyCommand {get;}
+    private string quantityInput="";
+    public string QuantityInput {get=>quantityInput;set=>SetProperty(ref quantityInput,value);}
+    public string QuantityLabel=>Loc.Instance.IsArabic?"تحديد الكمية":"Set quantity";
+    private void SetSelectedQuantity()
+    {
+        if(SelectedCartLine is not {} line)return;
+        var row=_cartService.Items.First(i=>i.ProductUnitId==line.ProductUnitId);
+        if(!decimal.TryParse(QuantityInput,System.Globalization.NumberStyles.AllowDecimalPoint,
+            System.Globalization.CultureInfo.CurrentCulture,out var qty) || !Domain.Trading.Valid(qty,row.Scale) ||
+            row.Reprice(qty).LineTotal<=0)
+        {
+            HasError=true;
+            StatusMessage=Loc.Instance.IsArabic?"راجع الكمية. القطع بأعداد صحيحة والوزن لحد ٣ منازل عشرية.":"Check the quantity and unit precision.";
+            return;
+        }
+        _cartService.UpdateQuantity(line.ProductUnitId,qty);
+        QuantityInput="";
+        HasError=false;
+        StatusMessage="";
+        SyncCartLinesFromService();
+    }
     public ICommand IncrementQtyCommand { get; }
     public ICommand DecrementQtyCommand { get; }
     public ICommand RemoveLineCommand { get; }
@@ -236,7 +259,7 @@ public sealed class PosViewModel : ViewModelBase
                 QuickCatalog.Add(new PosCatalogItem(
                     p.Id, p.BaseProductUnitId, p.SKU,
                     isAr ? (p.NameAr ?? p.Name) : p.Name,
-                    p.BaseUnitName, p.DefaultRetailPrice,p.Plan));
+                    p.BaseUnitName, p.DefaultRetailPrice,p.Plan,p.Scale));
             }
         }
     }
@@ -313,7 +336,7 @@ public sealed class PosViewModel : ViewModelBase
             AddCatalogItem(new PosCatalogItem(
                 p.Id, p.BaseProductUnitId, p.SKU,
                 Loc.Instance.IsArabic ? (p.NameAr ?? p.Name) : p.Name,
-                p.BaseUnitName, p.DefaultRetailPrice,p.Plan));
+                p.BaseUnitName, p.DefaultRetailPrice,p.Plan,p.Scale));
             SearchText = string.Empty;
             return;
         }
@@ -325,7 +348,7 @@ public sealed class PosViewModel : ViewModelBase
     public void AddCatalogItem(PosCatalogItem item)
     {
         var addRes = _cartService.AddOrIncrement(new CartItemDto(
-            item.ProductId, item.ProductUnitId, item.SKU, item.Name, item.UnitName, 1m, item.UnitPrice) { Plan=item.Plan, Retail=item.UnitPrice });
+            item.ProductId, item.ProductUnitId, item.SKU, item.Name, item.UnitName, 1m, item.UnitPrice) { Plan=item.Plan, Retail=item.UnitPrice, Scale=item.Scale });
 
         if (addRes.IsFailure)
         {
@@ -458,7 +481,7 @@ public sealed class PosViewModel : ViewModelBase
                 RequestShift();
                 return;
             }
-            StatusMessage = postRes.ErrorCode=="INVALID_PRICE" && Loc.Instance.IsArabic
+            StatusMessage = postRes.ErrorCode=="INVALID_QUANTITY" && Loc.Instance.IsArabic ? "راجع وزن الصنف أو عدد القطع." : postRes.ErrorCode=="INVALID_PRICE" && Loc.Instance.IsArabic
                 ? "السعر اتغير. راجع الأصناف وأضفها للسلة من جديد." : postRes.Error ?? "Failed to post sale.";
             return;
         }
@@ -598,7 +621,7 @@ public sealed class PosCartLine : ViewModelBase
     public decimal LineTotal => decimal.Round(Quantity * UnitPrice, 2);
 }
 
-public sealed record PosCatalogItem(long ProductId, long ProductUnitId, string SKU, string Name, string UnitName, decimal UnitPrice, Domain.Catalog.SellingPlan? Plan = null)
+public sealed record PosCatalogItem(long ProductId, long ProductUnitId, string SKU, string Name, string UnitName, decimal UnitPrice, Domain.Catalog.SellingPlan? Plan = null,int Scale=0)
 {
     public decimal DisplayPrice => Plan?.Price(UnitPrice,1,Domain.Catalog.SellingPlan.Today) ?? UnitPrice;
 }

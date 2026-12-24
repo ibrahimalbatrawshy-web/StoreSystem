@@ -41,7 +41,7 @@ CREATE TABLE dbo.WebPurchases(Id int PRIMARY KEY, SupplierId int REFERENCES dbo.
     Total decimal(19,2) NOT NULL, Paid decimal(19,2) NOT NULL, Due date, CHECK(Paid BETWEEN 0 AND Total), UNIQUE(SupplierId,Reference));
 CREATE TABLE dbo.WebPurchaseLines(PurchaseId int REFERENCES dbo.WebPurchases NOT NULL, Position int NOT NULL,
     Sku nvarchar(64) REFERENCES dbo.WebProducts NOT NULL, [Name] nvarchar(100) NOT NULL, Unit nvarchar(20) NOT NULL,
-    Quantity int NOT NULL CHECK(Quantity>0), Cost decimal(19,2) NOT NULL CHECK(Cost>0), PRIMARY KEY(PurchaseId,Position));
+    Quantity decimal(18,3) NOT NULL CHECK(Quantity>0), Cost decimal(19,2) NOT NULL CHECK(Cost>0), PRIMARY KEY(PurchaseId,Position));
 CREATE TABLE dbo.WebCounts(Number int PRIMARY KEY, [At] datetimeoffset(7) NOT NULL, Reason nvarchar(160) NOT NULL);
 CREATE TABLE dbo.WebCountLines(CountNumber int REFERENCES dbo.WebCounts NOT NULL, Position int NOT NULL,
     Sku nvarchar(64) REFERENCES dbo.WebProducts NOT NULL, [Name] nvarchar(100) NOT NULL, Unit nvarchar(20) NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE dbo.WebCountLines(CountNumber int REFERENCES dbo.WebCounts NOT NULL
 CREATE TABLE dbo.WebBaskets(Id uniqueidentifier PRIMARY KEY, Position int NOT NULL, CreatedAt datetimeoffset(7) NOT NULL,
     AccountId int REFERENCES dbo.WebAccounts, Paid decimal(19,2) NOT NULL, Due date, Card bit NOT NULL);
 CREATE TABLE dbo.WebBasketLines(BasketId uniqueidentifier NOT NULL REFERENCES dbo.WebBaskets ON DELETE CASCADE,
-    Position int NOT NULL, Sku nvarchar(64) REFERENCES dbo.WebProducts NOT NULL, Quantity int NOT NULL CHECK(Quantity>0),
+    Position int NOT NULL, Sku nvarchar(64) REFERENCES dbo.WebProducts NOT NULL, Quantity decimal(18,3) NOT NULL CHECK(Quantity>0),
     PRIMARY KEY(BasketId,Position));
 CREATE TABLE dbo.WebShifts(Number int PRIMARY KEY, Drawer nvarchar(64) COLLATE Latin1_General_100_BIN2 NOT NULL,
     Opening decimal(19,2) NOT NULL CHECK(Opening>=0), OpenedAt datetimeoffset(7) NOT NULL,

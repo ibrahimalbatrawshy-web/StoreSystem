@@ -13,10 +13,13 @@ public sealed record InvoiceHistoryItem(long Id, string Number, DateTime DateUtc
 public sealed record ReturnableInvoiceLine(long ProductUnitId, string Product, string Unit, decimal Sold, decimal AlreadyReturned, decimal UnitPrice, decimal Total, decimal Refunded)
 {
     public decimal Remaining => Math.Max(0m, Sold - AlreadyReturned);
-    public decimal RefundFor(decimal quantity) => CalculateRefund(Total, Sold, AlreadyReturned + quantity, Refunded);
+    public decimal RefundFor(decimal quantity) => CalculateRefund(Total, Sold, AlreadyReturned + quantity, Refunded, UnitPrice);
 
-    internal static decimal CalculateRefund(decimal total, decimal sold, decimal cumulativeQuantity, decimal refunded) =>
-        decimal.Round(total * cumulativeQuantity / sold, 2) - refunded;
+    internal static decimal CalculateRefund(decimal total, decimal sold, decimal cumulativeQuantity, decimal refunded, decimal? price=null) =>
+        price is > 0 && Domain.Trading.Money(price.Value*sold)==total
+            ? Math.Max(0m,Domain.Trading.Money(price.Value*cumulativeQuantity)-refunded)
+            :
+        Domain.Trading.Portion(total,cumulativeQuantity,sold,refunded);
 }
 public sealed record PostedReturnItem(string Number, DateTime DateUtc, decimal Total);
 public sealed record InvoiceReturns(IReadOnlyList<ReturnableInvoiceLine> Lines, IReadOnlyList<PostedReturnItem> Posted, string? BlockReason, decimal Outstanding = 0m, decimal? RemainingCash = null);
@@ -114,12 +117,14 @@ public sealed class SalesHistoryService(IDbContextFactory<StoreDbContext> dbFact
         foreach (var item in request.Items)
         {
             if (!originalLines.TryGetValue(item.ProductUnitId, out var original)) return Failure("ReturnInvalidQuantity");
+            var scale=await db.ProductUnits.Where(u=>u.Id==item.ProductUnitId).Select(u=>u.Unit.DecimalPlaces).SingleAsync(ct);
+            if(!Domain.Trading.Valid(item.Quantity,scale))return Failure("ReturnInvalidQuantity");
             var earlier = priorByUnit[item.ProductUnitId];
             var totalQuantity = earlier.Sum(l => l.Quantity) + item.Quantity;
             if (totalQuantity > original.Quantity) return Failure("ReturnQuantityExceeded");
 
             // Allocate the original line value and stock quantity cumulatively so splitting never over-refunds.
-            var refund = ReturnableInvoiceLine.CalculateRefund(original.LineTotal, original.Quantity, totalQuantity, earlier.Sum(l => l.LineTotal));
+            var refund = ReturnableInvoiceLine.CalculateRefund(original.LineTotal, original.Quantity, totalQuantity, earlier.Sum(l => l.LineTotal), original.UnitPrice);
             var stockQuantity = decimal.Round(original.QuantityBase * totalQuantity / original.Quantity, 3) - earlier.Sum(l => l.QuantityBase);
             if (refund < 0m || stockQuantity <= 0m) return Failure("ReturnInvalidQuantity");
 
@@ -221,7 +226,6 @@ public sealed class SalesHistoryService(IDbContextFactory<StoreDbContext> dbFact
                 t.TransactionType == CustomerTransactionType.Sale && t.ReferenceId == invoice.Id &&
                 t.ReferenceType == 2 && t.Debit == invoice.GrandTotal, ct)) return null;
         return invoice.GrandTotal > 0m && payments.Count > 0
-            && payments.Any(p => p.MethodType == PaymentMethodType.Cash)
             && payments.All(p => p.MethodType == PaymentMethodType.Cash && p.AffectsCashDrawer ||
                 p.MethodType == PaymentMethodType.Card && !p.AffectsCashDrawer)
             && payments.Sum(p => p.Amount) == invoice.GrandTotal

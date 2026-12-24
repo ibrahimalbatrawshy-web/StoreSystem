@@ -74,7 +74,7 @@ public sealed partial class ProductService : IProductService
                     _auth.IsInRole(AppRole.Manager) ? basePu?.DefaultPurchasePrice ?? 0m : 0m,
                     basePu?.DefaultRetailPrice ?? 0m,
                     onHand,
-                    p.IsActive, plans.GetValueOrDefault(basePu?.Id ?? 0));
+                    p.IsActive, plans.GetValueOrDefault(basePu?.Id ?? 0),p.BaseUnit.DecimalPlaces);
             }).ToList();
 
             return Result.Success<IReadOnlyList<ProductDto>>(result);
@@ -174,7 +174,7 @@ public sealed partial class ProductService : IProductService
                 _auth.IsInRole(AppRole.Manager) ? pu.DefaultPurchasePrice ?? 0m : 0m,
                 pu.DefaultRetailPrice ?? 0m,
                 onHand,
-                pu.Product.IsActive, (await PlansAsync(db,[pu.Id])).GetValueOrDefault(pu.Id)));
+                pu.Product.IsActive, (await PlansAsync(db,[pu.Id])).GetValueOrDefault(pu.Id),pu.Unit.DecimalPlaces));
         }
         catch (Exception ex)
         {

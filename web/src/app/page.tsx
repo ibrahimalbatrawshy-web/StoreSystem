@@ -38,7 +38,11 @@ import {
   useMutation,
   useQuery,
 } from "@tanstack/react-query";
-import { create } from "zustand";
+import { CashError, StaffLocked, SetupRequired, post } from "./store-api";
+import { currentPrice, useCart } from "./cart";
+import { lineCents, normalQty } from "./amounts";
+import type { Item, Snapshot, BasketCommand } from "./store-types";
+export type { Item, Snapshot } from "./store-types";
 import {
   Barcode,
   ShoppingBasket,
@@ -68,86 +72,6 @@ import {
   Trash2 as Discard,
 } from "lucide-react";
 
-export type Item = {
-  sku: string;
-  name: string;
-  category: string;
-  unit: string;
-  barcode: string;
-  aliases?: string[] | null;
-  plan?: {
-    wholesale: number | null;
-    minimum: number;
-    discount: number;
-    until: string | null;
-  } | null;
-  price: number;
-  stock: number;
-  archived: boolean;
-  lastCost: number | null;
-  openingCost: number | null;
-};
-type Basket = {
-  id: string;
-  createdAt: string;
-  lines: { sku: string; quantity: number }[];
-  accountId: number | null;
-  card: boolean;
-  paid: number;
-  due: string | null;
-};
-type BasketCommand =
-  | {
-      basketAction: "hold";
-      lines: Basket["lines"];
-      accountId: number | null;
-      card: boolean;
-      paid: number;
-      due: string | null;
-    }
-  | { basketAction: "resume" | "discard"; id: string };
-export type Snapshot = {
-  operations?: Operations | null;
-  summary?: {
-    periods: {
-      period: string;
-      receipts: number;
-      cardNet?: number;
-      tax?: number;
-      knownTax?: number;
-    }[];
-    lines: (Invoice["lines"][number] & { period: string; card: boolean })[];
-    sellers?: { seller: string; count: number; sales: number }[];
-  };
-  baskets: Basket[];
-  role: StaffRole;
-  auditEnabled: boolean;
-  employeeName: string | null;
-  team: Employee[] | null;
-  drawers?: string[];
-  items: Item[];
-  sales: number;
-  receipts: number;
-  invoices: Invoice[];
-  purchases: Purchase[];
-  exits: StockExit[];
-  shifts: Shift[];
-  demoOpening: number;
-  accounts: Account[];
-  stockCounts: StockCount[];
-  version: string;
-};
-type Cart = {
-  quantities: Record<string, number>;
-  change: (sku: string, qty: number) => void;
-  clear: () => void;
-};
-const useCart = create<Cart>((set) => ({
-  quantities: {},
-  change: (sku, qty) =>
-    set((s) => ({ quantities: { ...s.quantities, [sku]: qty } })),
-  clear: () => set({ quantities: {} }),
-}));
 const icons = [
   Package,
   Wheat,
@@ -177,178 +101,9 @@ const views = () => [
   { name: tr("سجل العمليات", "Activity log"), icon: History },
   { name: tr("الموظفين", "Staff"), icon: Users },
 ];
-class CashError extends Error {}
-class StaffLocked extends Error {}
-class SetupRequired extends Error {}
 function allowed(role: StaffRole, index: number) {
   return role !== "cashier" || index === 0 || index === 3;
 }
-async function post(path: string, data?: unknown) {
-  const res = await fetch(
-    (persistent ? "/api/v1/store/" : "/api/v1/demo/") + path,
-    {
-      method: "POST",
-      headers: { "X-Store-Demo": "1", "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    },
-  );
-  if (res.status === 401) {
-    const auth = await res
-      .clone()
-      .json()
-      .catch(() => null);
-    if (auth?.setup) throw new SetupRequired();
-    if (auth?.locked) throw new StaffLocked();
-  }
-  if (persistent && path === "staff/setup" && res.status === 403)
-    throw new Error(
-      tr(
-        "كود التفعيل غير صحيح. راجع ملف first-run.txt على جهاز الخادم.",
-        "Invalid activation code. Check first-run.txt on the server.",
-      ),
-    );
-  if (persistent && res.status === 503)
-    throw new Error(
-      tr(
-        "تعذّر تأكيد العملية. راجع الاتصال بقاعدة البيانات وحدّث الصفحة قبل إعادة المحاولة.",
-        "Could not confirm this action. Check the database connection and refresh before retrying.",
-      ),
-    );
-  if (res.status === 403) throw new StaffLocked();
-  if (res.status === 401 && path === "staff/logout") throw new StaffLocked();
-  if (path === "staff/employees" && !res.ok)
-    throw new Error(
-      res.status === 409
-        ? tr(
-            "الاسم ده مستخدم. اختار اسم مختلف.",
-            "Name already in use. Choose another.",
-          )
-        : res.status === 400
-          ? tr(
-              "راجع اسم الموظف وكلمة المرور والصلاحية.",
-              "Check the employee name, password and role.",
-            )
-          : tr(
-              "تعذر تحديث الموظفين. راجع الجلسة.",
-              "Could not update staff. Check your session.",
-            ),
-    );
-  if (path.startsWith("staff/") && !res.ok) {
-    throw new Error(
-      res.status === 429
-        ? tr(
-            "محاولات كتير. استنى ٣٠ ثانية وجرّب تاني.",
-            "Too many attempts. Try again in 30 seconds.",
-          )
-        : res.status === 401 && path === "staff/login"
-          ? tr("راجع الحساب وكلمة المرور.", "Check your account and password.")
-          : res.status === 400
-            ? tr(
-                "راجع كلمتي المرور، لازم يكونوا مختلفين.",
-                "Check both passwords. They must be different.",
-              )
-            : tr(
-                "الجلسة اتغيرت أو انتهت. ارجع للرئيسية وابدأ تاني.",
-                "Session changed or expired. Return home and start again.",
-              ),
-    );
-  }
-  if (res.status === 422) {
-    const { code } = await res.json();
-    if (code === "restricted")
-      throw new Error(
-        tr(
-          "العملية دي غير متاحة لحسابك. راجع صاحب المحل.",
-          "Your account cannot perform this action.",
-        ),
-      );
-    if (code === "expired_stock")
-      throw new Error(
-        tr(
-          "الكمية الصالحة للبيع مش كفاية. راجع دفعات الصلاحية في المشتريات.",
-          "Insufficient unexpired stock. Check batches in Purchases.",
-        ),
-      );
-    if (code === "credit_limit")
-      throw new Error(
-        tr(
-          "الفاتورة هتتجاوز الحد الائتماني. راجع رصيد الحساب والدفعة المقدمة.",
-          "This sale would exceed the credit limit. Check the account balance and deposit.",
-        ),
-      );
-    throw new CashError(
-      code === "closed"
-        ? tr(
-            "الوردية مقفولة. افتح وردية جديدة قبل تسجيل حركة نقدية.",
-            "Shift closed. Open a shift before recording cash transactions.",
-          )
-        : tr(
-            "رصيد الخزينة مش كفاية. راجع المبلغ أو سجّل إيداع في الخزينة.",
-            "Insufficient cash. Check the amount or make a deposit.",
-          ),
-    );
-  }
-  if (res.status === 400 && path === "baskets")
-    throw new Error(
-      tr(
-        "راجع الكميات والأصناف المتاحة. الحد الأقصى ٣٠ فاتورة معلقة.",
-        "Check quantities and availability. You can hold up to 30 invoices.",
-      ),
-    );
-  if (res.status === 400 && path === "operations")
-    throw new Error(
-      tr(
-        "راجع الاسم والكمية والرصيد والورديات المفتوحة.",
-        "Check the name, quantity, available stock and open shifts.",
-      ),
-    );
-  if (res.status === 400 && path === "stock-counts")
-    throw new Error(
-      tr(
-        "راجع الكميات وسبب الجرد والأصناف النشطة.",
-        "Check quantities, count reason and active products.",
-      ),
-    );
-  if (!res.ok)
-    throw new Error(
-      res.status === 400
-        ? path === "cash"
-          ? tr(
-              "راجع حالة الوردية والمبلغ ووصف الحركة.",
-              "Check the shift, amount and description.",
-            )
-          : path === "stock-exits"
-            ? tr(
-                "راجع رصيد الدفعة والكمية والتكلفة وحالة الوردية.",
-                "Check batch stock, quantity, cost and shift.",
-              )
-            : path === "purchases"
-              ? tr(
-                  "راجع الأصناف والتكلفة والمدفوع. رقم الفاتورة لازم يكون فريد عند المورد.",
-                  "Check products, cost and payment. Each supplier invoice number must be unique for that supplier.",
-                )
-              : path === "products"
-                ? tr(
-                    "راجع بيانات الصنف والباركود وحد الأصناف.",
-                    "Check product details, barcode and catalog limit.",
-                  )
-                : tr(
-                    "راجع اسم الحساب ورقم الفاتورة والمبلغ. الاسم ورقم الفاتورة لازم يكونوا غير مكررين في نفس الحساب.",
-                    "Check the account name, invoice number and amount. Avoid duplicate names and invoice numbers.",
-                  )
-        : [409, 401].includes(res.status)
-          ? tr(
-              "الجلسة انتهت أو البيانات اتغيّرت. حدّث البيانات قبل المتابعة.",
-              "Session expired or data changed. Refresh to continue.",
-            )
-          : tr(
-              "تعذّر الاتصال. تأكد من تشغيل الخادم وحدّث البيانات.",
-              "Connection failed. Check the server and refresh.",
-            ),
-    );
-  return res;
-}
-
 export default function Page() {
   const [client] = useState(() => new QueryClient());
   return (
@@ -443,7 +198,13 @@ function Register() {
           const valid: Record<string, number> = {};
           for (const item of next.items) {
             const n = draft.quantities[item.sku];
-            if (Number.isInteger(n) && n > 0 && n <= item.stock)
+            if (
+              (item.unit === "KG"
+                ? Number.isFinite(n) && normalQty(n) === n
+                : Number.isInteger(n)) &&
+              n > 0 &&
+              n <= item.stock
+            )
               valid[item.sku] = n;
           }
           useCart.setState({ quantities: valid });
@@ -532,23 +293,7 @@ function Register() {
   ]);
   const items = data?.items.filter((i) => !i.archived) ?? [];
   const categories = [...new Set(items.map((i) => i.category))];
-  const today = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Africa/Cairo",
-  }).format(new Date());
-  function priceFor(i: Item, n: number) {
-    const p = i.plan;
-    if (!p) return i.price;
-    const retail = Math.round(i.price * 100);
-    return (
-      Math.min(
-        retail,
-        p.wholesale && n >= p.minimum ? Math.round(p.wholesale * 100) : retail,
-        !p.until || p.until >= today
-          ? Math.round((retail * (100 - p.discount)) / 100)
-          : retail,
-      ) / 100
-    );
-  }
+  const priceFor = currentPrice();
   const rows = items
     .filter((i) => quantities[i.sku] > 0)
     .map((i) => ({
@@ -557,10 +302,7 @@ function Register() {
       price: priceFor(i, quantities[i.sku]),
     }));
   const total =
-    rows.reduce(
-      (n, i) => n + Math.round(i.price * 100) * quantities[i.sku],
-      0,
-    ) / 100;
+    rows.reduce((n, i) => n + lineCents(i.price, quantities[i.sku]), 0) / 100;
   const mixed = card && split !== null;
   const invalidSplit =
     mixed &&
@@ -1387,10 +1129,13 @@ function Register() {
                           <button
                             key={i.sku}
                             className={"item " + (n ? "chosen" : "")}
-                            disabled={busy || n + 1 > i.stock}
+                            disabled={busy || n >= i.stock}
                             onClick={() => {
                               notify("");
-                              change(i.sku, n + 1);
+                              change(
+                                i.sku,
+                                normalQty(Math.min(n + 1, i.stock)),
+                              );
                             }}
                           >
                             <span className={"art tone" + (idx % 4)}>
@@ -1605,25 +1350,62 @@ function Register() {
                             <button
                               aria-label={tr("تقليل", "Decrease")}
                               disabled={busy}
-                              onClick={() => change(i.sku, n - 1)}
+                              onClick={() =>
+                                change(i.sku, normalQty(Math.max(0, n - 1)))
+                              }
                             >
                               <Minus size={15} />
                             </button>
-                            {n}
+                            {i.unit === "KG" ? (
+                              <label className="weight">
+                                {tr("كجم", "kg")}
+                                <input
+                                  type="number"
+                                  aria-label={
+                                    tr("الوزن بالكيلو ", "Weight in kg ") +
+                                    i.name
+                                  }
+                                  step=".001"
+                                  min=".001"
+                                  max={i.stock}
+                                  disabled={busy}
+                                  defaultValue={n}
+                                  ref={(el) => {
+                                    if (el && document.activeElement !== el)
+                                      el.value = String(n);
+                                  }}
+                                  onBlur={(e) => {
+                                    e.target.value = String(n);
+                                  }}
+                                  onChange={(e) => {
+                                    const value = e.target.valueAsNumber;
+                                    if (e.target.validity.valid && value > 0)
+                                      change(i.sku, value);
+                                  }}
+                                />
+                              </label>
+                            ) : (
+                              n
+                            )}
                             <button
                               aria-label={tr("زيادة", "Increase")}
-                              disabled={busy || n + 1 > i.stock}
-                              onClick={() => change(i.sku, n + 1)}
+                              disabled={busy || n >= i.stock}
+                              onClick={() =>
+                                change(
+                                  i.sku,
+                                  normalQty(Math.min(n + 1, i.stock)),
+                                )
+                              }
                             >
                               <Plus size={15} />
                             </button>
                             <b className="ms-auto">
                               {i.original > i.price && (
                                 <del className="block text-xs opacity-60">
-                                  {money(n * i.original)}
+                                  {money(lineCents(i.original, n) / 100)}
                                 </del>
                               )}
-                              {money(n * i.price)}
+                              {money(lineCents(i.price, n) / 100)}
                             </b>
                           </div>
                         </div>

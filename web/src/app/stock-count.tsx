@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight, ClipboardCheck, History, Search, X } from "lucide-react";
 import { useScreenField } from "./resume";
 import { useConfirmation } from "./confirmation";
-import type { Item } from "./page";
+import type { Item } from "./store-types";
 import "./stock-count.css";
 
 type Row = Pick<Item, "sku" | "name" | "unit"> & {

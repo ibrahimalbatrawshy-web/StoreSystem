@@ -36,6 +36,7 @@ export type Command =
   | { action: "create"; kind: Kind; name: string }
   | {
       action: "payment" | "debt";
+      oldestFirst?: boolean;
       accountId: number;
       reference: string;
       amount: number;
@@ -201,6 +202,7 @@ function Statement({
   const [notice, tell] = useState("");
   const open = openEntries(account);
   const [ref, choose] = useState("");
+  const fifo = open.length > 1 && !open.some((e) => e.reference === ref);
   const active = open.find((e) => e.reference === ref) ?? open[0];
   const names = {
     sale: tr("بيع آجل", "Credit sale"),
@@ -461,7 +463,8 @@ function Statement({
                 {
                   action: "payment",
                   accountId: account.id,
-                  reference: active.reference,
+                  reference: fifo ? "" : active.reference,
+                  oldestFirst: fifo,
                   amount,
                 },
                 () => {
@@ -478,9 +481,15 @@ function Statement({
           >
             <select
               aria-label={tr("الفاتورة المستحقة", "Outstanding invoice")}
-              value={active.reference}
+              value={fifo ? "" : active.reference}
               onChange={(e) => choose(e.target.value)}
             >
+              {open.length > 1 && (
+                <option value="">
+                  {tr("توزيع تلقائي من الأقدم", "Oldest first")} •{" "}
+                  {cash(account.balance)}
+                </option>
+              )}
               {open.map((e) => (
                 <option key={e.reference} value={e.reference}>
                   {e.reference} • {cash(e.left)}
@@ -494,7 +503,7 @@ function Statement({
               type="number"
               step=".01"
               min=".01"
-              max={active.left}
+              max={fifo ? account.balance : active.left}
               placeholder={tr("مبلغ الدفعة", "Payment amount")}
             />
             <button className="primary" disabled={busy}>

@@ -396,8 +396,7 @@ public sealed class FinancialPostingTests
             Assert.True(resalable.IsSuccess, resalable.Error);
             Assert.Equal(resalable.Value.Number, (await history.PostReturnAsync(cashReturn)).Value.Number);
             Assert.Equal(1m, (await history.GetReturnsAsync(oldInvoice.InvoiceId)).Lines.Single().Remaining);
-            Assert.Equal("ReturnCashOnly", (await history.PostReturnAsync(cashReturn with
-                { InvoiceId = cardSale.Value.InvoiceId, OperationId = Guid.NewGuid() })).ErrorCode);
+            Assert.Equal(0m,(await history.GetReturnsAsync(cardSale.Value.InvoiceId)).RemainingCash);
             var damaged = await history.PostReturnAsync(cashReturn with
             {
                 OperationId = Guid.NewGuid(),
@@ -421,6 +420,11 @@ public sealed class FinancialPostingTests
             Assert.Equal(-10m, report.Value.NetCashFlow);
             Assert.Equal(108m, report.Value.TotalCustomerReceivables);
             Assert.Equal(65m, report.Value.TotalSupplierPayables);
+            var cardReturn=cashReturn with { InvoiceId=cardSale.Value.InvoiceId,OperationId=Guid.NewGuid(),ExpectedCash=0 };
+            var refunded=await history.PostReturnAsync(cardReturn);
+            Assert.True(refunded.IsSuccess,refunded.Error);
+            Assert.Equal(refunded.Value.Number,(await history.PostReturnAsync(cardReturn)).Value.Number);
+            Assert.Equal(3m,await setup.StockBalances.Select(s=>s.QuantityBase).SingleAsync());
         }
         finally
         {
@@ -800,6 +804,54 @@ public sealed class FinancialPostingTests
             await db.PurchaseInvoiceLines.ExecuteUpdateAsync(u=>u.SetProperty(l=>l.ExpiryDate,DateTime.Today.AddDays(-1)));
             Assert.Equal("INSUFFICIENT_STOCK",(await sale.PostSaleAsync(order)).ErrorCode);
             Assert.Equal(0,await posting.CloseSessionAsync(shift,380m));
+        }
+        finally { await db.Database.EnsureDeletedAsync(); }
+    }
+
+    [Fact]
+    public void PartialWeightRefundUsesSoldPriceAndReconcilesLastCent()
+    {
+        var line = new ReturnableInvoiceLine(1,"Rice","kg",0.25m,0m,20.06m,5.02m,0m);
+        Assert.Equal(3.01m,line.RefundFor(0.15m));
+        Assert.Equal(2.01m,(line with {AlreadyReturned=0.15m,Refunded=3.01m}).RefundFor(0.10m));
+    }
+
+    [SqlServerFact]
+    public async Task KilogramsReconcileWithPartialRefundsAndDrawer()
+    {
+        var factory = CreateSqlOptions(TemporaryConnectionString());
+        await using var db = factory.CreateDbContext();
+        try
+        {
+            await db.Database.MigrateAsync();
+            var product = new Product("PROMO", "Tea", await db.Categories.FirstAsync(), await db.Units.SingleAsync(u => u.Code == "KG"));
+            var unit = product.ProductUnits.Single();
+            unit.SetDefaultPrices(10m,19.98m);
+            var supplier = new Supplier("PROMO-SUP","Vendor");
+            db.AddRange(product,supplier);
+            await db.SaveChangesAsync();
+            var posting = new FinancialPostingService(factory,TestManager.Instance);
+            var shift = await posting.OpenSessionAsync(500m);
+            var warehouse = await db.Warehouses.SingleAsync(w => w.IsDefault);
+            await new PhaseOneWorkflow(db).ReceivePurchaseAsync(supplier.Id,warehouse.Id,
+                [new PurchaseReceiptLine(product.Id,unit.Id,2.75m,10)],Guid.NewGuid(),cashPaid:0);
+            var products = new ProductService(factory,NullLogger<ProductService>.Instance,TestManager.Instance);
+            var lookup = (await products.FindByBarcodeOrSkuAsync("PROMO")).Value!;
+            Assert.Equal(3,lookup.Scale);
+            var item = new CartItemDto(product.Id,unit.Id,product.SKU,product.Name,"kg",0.25m,19.98m);
+            var sales = new SalesService(factory,NullLogger<SalesService>.Instance,TestManager.Instance);
+            var order = new PostSaleRequest([item],await MethodIdAsync(db,"CASH"),5);
+            var posted = await sales.PostSaleAsync(order);
+            Assert.True(posted.IsSuccess,posted.Error);
+            Assert.Equal(5m,await db.SalesPayments.SumAsync(p=>p.Amount));
+            var history = new SalesHistoryService(factory,TestManager.Instance);
+            for(var i=0;i<2;i++)
+            {
+                var result = await history.PostReturnAsync(new(posted.Value.InvoiceId,Guid.NewGuid(),
+                    [new(unit.Id,0.125m,true)],2.50m,0,2.50m));
+                Assert.True(result.IsSuccess,result.Error);
+            }
+            Assert.Equal(0,await posting.CloseSessionAsync(shift,500m));
         }
         finally { await db.Database.EnsureDeletedAsync(); }
     }

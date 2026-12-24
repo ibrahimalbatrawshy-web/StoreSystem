@@ -754,3 +754,5 @@ th {
 .selling-options label,.split-sale label {display:block;margin-block:8px}
 .selling-options input,.split-sale input[type=number] {display:block;width:100%;min-width:0}
 .split-sale input[type=checkbox] {width:auto;height:auto;margin-inline-end:8px;accent-color:#13442d}
+
+.line .weight{display:flex;align-items:center;gap:4px;font-size:12px}.line .weight input{width:80px;border:1px solid #a9c2b1;background:white;border-radius:9px;padding:6px}.line:has(.weight)>div{flex-wrap:wrap;gap:6px}

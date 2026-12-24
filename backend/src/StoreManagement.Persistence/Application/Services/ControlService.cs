@@ -22,8 +22,24 @@ public sealed class ControlService(IDbContextFactory<StoreDbContext> factory,IAu
     private static IQueryable<AuditEntry> Events(StoreDbContext db) => db.AuditEntries.AsNoTracking()
         .Where(a=>a.EntityName==Journal).OrderByDescending(a=>a.Id);
 
+    // An older Windows installation can still run before its operator applies Upgrade.
+    private static async Task<bool> HasSettings(StoreDbContext db) => db.Database.IsSqlServer() &&
+        await db.Database.SqlQueryRaw<int>("SELECT CASE WHEN OBJECT_ID('dbo.StoreSettings','U') IS NULL THEN 0 ELSE 1 END AS [Value]").SingleAsync()==1;
+
     internal static async Task<T?> LatestAsync<T>(StoreDbContext db,string action,string? subject=null) where T:class
     {
+        if (action is "Profile" or "Rules" && await HasSettings(db))
+        {
+            if(action=="Profile")
+            {
+                var name=await db.Database.SqlQueryRaw<string>("SELECT ShopName AS [Value] FROM dbo.StoreSettings WHERE Id=1").SingleAsync();
+                var rate=await db.Database.SqlQueryRaw<decimal>("SELECT TaxRate AS [Value] FROM dbo.StoreSettings WHERE Id=1").SingleAsync();
+                return (T)(object)new StoreProfile(name,rate);
+            }
+            var userId=long.Parse(subject!);
+            var denied=await db.Database.SqlQuery<string>($"SELECT Operation AS [Value] FROM Security.EmployeeRestrictions WHERE UserId={userId}").ToArrayAsync();
+            return (T)(object)new Restrictions(subject!,denied);
+        }
         var json=await Events(db).Where(a=>a.Action==action && a.EntityId==subject)
             .Select(a=>a.NewValuesJson).FirstOrDefaultAsync();
         return json==null?null:JsonSerializer.Deserialize<T>(json)??throw new InvalidDataException();
@@ -53,6 +69,18 @@ public sealed class ControlService(IDbContextFactory<StoreDbContext> factory,IAu
         if((await Events(db).Select(a=>(long?)a.Id).FirstOrDefaultAsync()??0)!=revision)
             throw new DbUpdateConcurrencyException();
         var payload=await change(db);
+        if (payload is StoreProfile or Restrictions && await HasSettings(db))
+        {
+            if(payload is StoreProfile profile)
+                await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.StoreSettings SET ShopName={profile.Name},TaxRate={profile.Rate} WHERE Id=1");
+            if(payload is Restrictions restrictions)
+            {
+                var id=long.Parse(subject!);
+                await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM Security.EmployeeRestrictions WHERE UserId={id}");
+                foreach(var op in restrictions.Blocked.Distinct())
+                    await db.Database.ExecuteSqlInterpolatedAsync($"INSERT Security.EmployeeRestrictions(UserId,Operation) VALUES({id},{op})");
+            }
+        }
         db.AuditEntries.Add(new AuditEntry(Journal,action,subject,auth.CurrentUserId,newValuesJson:JsonSerializer.Serialize(payload)));
         await db.SaveChangesAsync();
         if(tx!=null) await tx.CommitAsync();

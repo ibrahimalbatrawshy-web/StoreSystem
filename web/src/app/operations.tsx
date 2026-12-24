@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { tr } from "./language";
-import type { Snapshot } from "./page";
+import type { Snapshot } from "./store-types";
 import { useConfirmation } from "./confirmation";
 import { Warehouse, Settings2, BookLock, ShieldCheck } from "lucide-react";
 import "./operations.css";

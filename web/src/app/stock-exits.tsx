@@ -1,6 +1,7 @@
+import { lineCents } from "./amounts";
 import { useState } from "react";
 import { tr } from "./language";
-import type { Item } from "./page";
+import type { Item } from "./store-types";
 import type { Account } from "./accounts";
 import type { Purchase } from "./purchases";
 import { useConfirmation } from "./confirmation";
@@ -94,7 +95,20 @@ export function StockExits({
   const cost = lot
     ? lot.l.cost / lot.l.pack
     : (product?.lastCost ?? product?.openingCost);
-  const value = Math.round(Number(qty) * pack * (cost ?? 0) * 100) / 100;
+  const priorQty = exits
+    .filter(
+      (e) =>
+        e.exitKind === "supplier" &&
+        e.purchaseNumber === lot?.id &&
+        e.sku === product?.sku,
+    )
+    .reduce((total, e) => total + e.quantity, 0);
+  const value =
+    refund && lot
+      ? (lineCents(lot.l.cost, priorQty / pack + Number(qty)) -
+          lineCents(lot.l.cost, priorQty / pack)) /
+        100
+      : lineCents(cost ?? 0, Number(qty) * pack) / 100;
   const due =
     supplier?.entries
       .filter((e) => e.reference === lot?.p.reference)
@@ -237,8 +251,8 @@ export function StockExits({
             <input
               type="number"
               required
-              min={product?.unit === "KG" && !refund ? ".001" : "1"}
-              step={product?.unit === "KG" && !refund ? ".001" : "1"}
+              min={product?.unit === "KG" ? ".001" : "1"}
+              step={product?.unit === "KG" ? ".001" : "1"}
               max={available / pack}
               value={qty}
               onChange={(e) => amount(e.target.value)}

@@ -14,7 +14,7 @@ import {
   ReceiptText,
   Boxes,
 } from "lucide-react";
-import type { Item, Snapshot } from "./page";
+import type { Item, Snapshot } from "./store-types";
 import { SessionReport, egp, threshold, low } from "./session-report";
 import history from "./history.json";
 

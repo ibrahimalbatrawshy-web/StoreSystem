@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { tr } from "./language";
-import type { Item } from "./page";
+import type { Item } from "./store-types";
 import type { Row } from "./purchases";
 
 export function PurchasePaste({
@@ -67,11 +67,17 @@ export function PurchasePaste({
             "Duplicate product. Combine quantities in one row.",
           ),
         );
-      if (!/^\d+$/.test(quantity) || +quantity < 1 || +quantity > 1000000)
+      if (
+        !(item.unit === "KG" ? /^\d+(?:\.\d{1,3})?$/ : /^\d+$/).test(
+          quantity,
+        ) ||
+        +quantity <= 0 ||
+        +quantity > 1000000
+      )
         return fail(
           tr(
-            "الكمية لازم تكون عدد صحيح من ١ لمليون.",
-            "Enter a whole quantity from 1 to 1,000,000.",
+            "القطع بأعداد صحيحة والوزن لحد ٣ منازل عشرية.",
+            "Use whole pieces or up to 3 decimal places for kilograms.",
           ),
         );
       if (!/^\d+(\.\d{1,2})?$/.test(cost) || +cost <= 0 || +cost > 1000000)

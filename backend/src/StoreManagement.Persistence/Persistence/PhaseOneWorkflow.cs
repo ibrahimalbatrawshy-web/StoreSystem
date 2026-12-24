@@ -81,6 +81,7 @@ public sealed class PhaseOneWorkflow(StoreDbContext db, long? actorId = null)
         {
             if (!units.TryGetValue(line.ProductUnitId, out var unit) || unit.ProductId != line.ProductId)
                 throw new InvalidOperationException("A line contains an unavailable purchase unit.");
+            if (decimal.Round(line.Quantity,Math.Min(3,(int)unit.Unit.DecimalPlaces))!=line.Quantity) throw new InvalidOperationException("Invalid unit precision.");
             if (line.Pack > 1 && (!unit.IsBaseUnit || unit.Unit.Code != "PCS") || line.Expiry?.Date < DateTime.Today)
                 throw new InvalidOperationException("Invalid packaging or expired batch.");
             var quantityBase = line.Quantity * unit.ConversionToBase * line.Pack;

@@ -1,7 +1,7 @@
 import { tr } from "./language";
 import { useState } from "react";
 import { Barcode, PackagePlus, PencilLine } from "lucide-react";
-import type { Item } from "./page";
+import type { Item } from "./store-types";
 
 type Fields = Pick<Item, "name" | "category" | "barcode" | "price"> & {
   plan?: Item["plan"];
@@ -312,7 +312,7 @@ export function ProductEditor({
               {tr("وحدة البيع", "Selling unit")}
               <select value={unit} onChange={(e) => setUnit(e.target.value)}>
                 <option value="PCS">{tr("قطعة", "pc")}</option>
-                <option value="KG">{tr("كجم كامل", "Whole kg")}</option>
+                <option value="KG">{tr("كيلوجرام (يقبل الكسور)", "Kilogram (fractional)")}</option>
               </select>
             </label>
             {!forPurchase && (
@@ -324,7 +324,7 @@ export function ProductEditor({
                   type="number"
                   min="0"
                   max="1000000"
-                  step="1"
+                  step={unit==="KG"?".001":"1"}
                   defaultValue="0"
                 />
               </label>

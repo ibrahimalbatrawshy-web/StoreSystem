@@ -35,7 +35,7 @@ public sealed partial class DemoStore
                 case "rules":
                     var rule=new Restrictions(name,input.Blocked??[]);
                     if(!rule.Valid() || input.Blocked==null || name.Length==0) return null;
-                    ops=ops with {Rules=[..ops.Rules.Where(r=>r.Employee!=name),rule]};
+                    ops=ops with {Rules=ops.Rules.Where(r=>r.Employee!=name).Append(rule).Where(r=>r.Blocked.Length>0).ToArray()};
                     break;
                 case "warehouse":
                     if(name.Length is <1 or >60 || name.Any(char.IsControl) || ops.Warehouses.Length>=100 ||

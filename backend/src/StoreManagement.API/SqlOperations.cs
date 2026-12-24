@@ -18,6 +18,12 @@ internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
     private static readonly string Read = Script("Read");
     private static readonly string Write = Script("Write");
 
+    public async Task EnsureSettings()
+    {
+        await using var cmd = new SqlCommand(Script("Settings"),db,tx);
+        await cmd.ExecuteNonQueryAsync();
+    }
+
     public async Task EnsureLots()
     {
         await using var cmd = new SqlCommand("""
@@ -40,9 +46,21 @@ internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
 
     public async Task<Snapshot> Load(Snapshot snapshot)
     {
-        await using var settings = new SqlCommand("SELECT ControlJson FROM dbo.WebStore WHERE Id=1",db,tx);
-        if(await settings.ExecuteScalarAsync() is string json)
-            snapshot=snapshot with { Operations=JsonSerializer.Deserialize<StoreOperations>(json) ?? throw new InvalidDataException() };
+        await using(var settings = new SqlCommand("""
+            SELECT ControlJson,ShopName,TaxRate FROM dbo.WebStore s JOIN dbo.WebSettings t ON s.Id=t.Id WHERE s.Id=1;
+            SELECT Employee,Operation FROM dbo.WebEmployeeRestrictions ORDER BY Employee,Operation;
+            """,db,tx))
+        await using(var rows=await settings.ExecuteReaderAsync())
+        {
+            if(!await rows.ReadAsync()) throw new InvalidDataException("Missing settings");
+            var ops=rows.IsDBNull(0)?new StoreOperations():JsonSerializer.Deserialize<StoreOperations>(rows.GetString(0))!;
+            var profile=new StoreManagement.Domain.StoreProfile(rows.GetString(1),rows.GetDecimal(2));
+            await rows.NextResultAsync();
+            var denied=new List<(string Employee,string Operation)>();
+            while(await rows.ReadAsync()) denied.Add((rows.GetString(0),rows.GetString(1)));
+            snapshot=snapshot with {Operations=ops with {Profile=profile,Rules=denied.GroupBy(x=>x.Employee)
+                .Select(g=>new StoreManagement.Domain.Restrictions(g.Key,g.Select(x=>x.Operation).ToArray())).ToArray()}};
+        }
         await using var cmd = new SqlCommand(Read, db, tx);
         await using var reader = await cmd.ExecuteReaderAsync();
         async Task<T[]> Rows<T>()
@@ -66,8 +84,23 @@ internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
     {
         if(prior?.Operations != next.Operations)
         {
-            await using var settings = new SqlCommand("UPDATE dbo.WebStore SET ControlJson=@json WHERE Id=1",db,tx);
-            settings.Parameters.Add("@json",SqlDbType.NVarChar,-1).Value=JsonSerializer.Serialize(next.Operations,SqlWorkspace.Json);
+            var ops=next.Operations;
+            await using var settings = new SqlCommand("""
+                UPDATE dbo.WebStore SET ControlJson=@json WHERE Id=1;
+                IF @shop IS NOT NULL UPDATE dbo.WebSettings SET ShopName=@shop,TaxRate=@rate WHERE Id=1;
+                IF @rules IS NOT NULL
+                BEGIN
+                    DELETE FROM dbo.WebEmployeeRestrictions;
+                    INSERT dbo.WebEmployeeRestrictions SELECT JSON_VALUE(r.value,'$.Employee'),a.value
+                        FROM OPENJSON(@rules) r CROSS APPLY OPENJSON(r.value,'$.Blocked') a;
+                END;
+                """,db,tx);
+            settings.Parameters.Add("@shop",SqlDbType.NVarChar,80).Value=prior?.Operations.Profile==ops.Profile?DBNull.Value:ops.Profile.Name;
+            settings.Parameters.AddWithValue("@rate",ops.Profile.Rate);
+            settings.Parameters.Add("@rules",SqlDbType.NVarChar,-1).Value=prior?.Operations.Rules==ops.Rules?DBNull.Value:JsonSerializer.Serialize(ops.Rules);
+            settings.Parameters.Add("@json",SqlDbType.NVarChar,-1).Value=JsonSerializer.Serialize(new {
+                ops.Warehouses,ops.Stock,ops.Transfers,ops.Periods,ops.TaxToDate
+            });
             await settings.ExecuteNonQueryAsync();
         }
         await using var cmd = new SqlCommand(Write, db, tx);

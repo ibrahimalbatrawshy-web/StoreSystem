@@ -47,6 +47,7 @@ public sealed partial class DemoStore
                 note?.Any(char.IsControl) == true) return null;
             var lots = state.Purchases.ToArray();
             var accounts = state.Accounts;
+            decimal? refundValue=null;
             decimal cash = 0;
             var cost = item.LastCost ?? item.OpeningCost;
             var reference = item.Sku;
@@ -72,11 +73,14 @@ public sealed partial class DemoStore
                 if (refund)
                 {
                     // Return full purchasing units so that the refund is exact even for cartons.
-                    if (qty % line.Pack != 0) return null;
+                    if (item.Unit!="KG" && qty % line.Pack != 0) return null;
                     var supplier = accounts.Single(a => a.Id == purchase.SupplierId);
                     reference = supplier.Name + " • " + purchase.Reference;
                     var owed = supplier.Entries.Where(e => e.Reference == purchase.Reference).Sum(e => e.Amount);
-                    var total = qty / line.Pack * line.Cost;
+                    var previous=state.Exits.Where(e=>e.ExitKind=="supplier" && e.PurchaseNumber==id && e.Sku==item.Sku).Sum(e=>e.Quantity);
+                    var total=Domain.Trading.Money((previous+qty)*line.Cost/line.Pack)-Domain.Trading.Money(previous*line.Cost/line.Pack);
+                    if(total<=0) return null;
+                    refundValue=total;
                     var credit = Math.Min(owed, total);
                     cash = total - credit;
                     if (credit > 0) accounts = Append(supplier, new("return", purchase.Reference, -credit, null, null));
@@ -88,7 +92,7 @@ public sealed partial class DemoStore
                 .Where(l => l.Sku == item.Sku).Sum(l => l.Remaining ?? 0);
             if (!cost.HasValue || qty * cost.Value > 999999999.99m) return null;
             var exit = new StockExit(state.Exits.Length+1, DateTimeOffset.UtcNow, command.ExitKind,
-                item.Sku, qty, decimal.Round(qty * cost.Value, 2), command.PurchaseNumber, note, cash);
+                item.Sku, qty, refundValue??decimal.Round(qty * cost.Value, 2), command.PurchaseNumber, note, cash);
             return CommitCash(state with { Version = Guid.NewGuid(), Purchases = lots, Accounts = accounts,
                 Exits = [..state.Exits, exit], Items = state.Items.Select(i => i == item ? i with { Stock = i.Stock - qty } : i).ToArray()
             }, "supplierRefund", cash, reference);

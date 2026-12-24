@@ -1,19 +1,20 @@
 using StoreManagement.Domain.Catalog;
+using StoreManagement.Domain;
 
 namespace StoreManagement.Application;
 
 public record Item(string Sku, string Name, string Category, string Unit, string Barcode, decimal Price, decimal Stock, bool Archived = false, decimal? LastCost = null, decimal? OpeningCost = null,
     SellingPlan? Plan = null, string[]? Aliases = null)
 {
-    public decimal PriceFor(int quantity) => Plan?.Price(Price, quantity, SellingPlan.Today) ?? Price;
+    public decimal PriceFor(decimal quantity) => Plan?.Price(Price, quantity, SellingPlan.Today) ?? Price;
 }
-public record OrderLine(string Sku, int Quantity);
+public record OrderLine(string Sku, decimal Quantity);
 public record Order(Guid Version, OrderLine[] Lines, int? AccountId = null, decimal Paid = 0, DateOnly? Due = null, bool Card = false, bool ChangedItemsOnly = false, decimal CardPart = 0, decimal? ExpectedTotal = null);
 public record BasketCommand(Guid Version, string BasketAction, Guid? Id = null, OrderLine[]? Lines = null,
     int? AccountId = null, decimal Paid = 0, DateOnly? Due = null, bool Card = false);
 public record HeldBasket(Guid Id, DateTimeOffset CreatedAt, OrderLine[] Lines, int? AccountId, decimal Paid, DateOnly? Due, bool Card);
-public record SaleLine(string Sku, string Name, string Unit, decimal Price, int Quantity,
-    decimal? UnitCost, int Returned = 0, int Damaged = 0, LotUse[]? Allocations = null);
+public record SaleLine(string Sku, string Name, string Unit, decimal Price, decimal Quantity,
+    decimal? UnitCost, decimal Returned = 0, decimal Damaged = 0, LotUse[]? Allocations = null);
 public sealed class ExpiredStockException : Exception;
 public record LotUse(int Index, decimal Quantity);
 public record Invoice(int Number, DateTimeOffset CreatedAt, SaleLine[] Lines,
@@ -26,8 +27,8 @@ public record Invoice(int Number, DateTimeOffset CreatedAt, SaleLine[] Lines,
     public decimal Tax => Profile?.Included(Total-Refunded) ?? 0;
     public decimal CardPart { get; init; }
     public decimal CashPaid => !Card ? Total - Outstanding : CardPart > 0 ? Total - CardPart : 0;
-    public decimal Total => Lines.Sum(line => line.Price * line.Quantity);
-    public decimal Refunded => Lines.Sum(line => line.Price * line.Returned);
+    public decimal Total => Lines.Sum(line => Trading.Money(line.Price * line.Quantity));
+    public decimal Refunded => Lines.Sum(line => Trading.Money(line.Price * line.Returned));
 }
 public record Refund(Guid Version, int Number, OrderLine[] Lines, bool Restock);
 public record Snapshot(Guid Version, Item[] Items, decimal Sales, Invoice[] Invoices, CreditAccount[] Accounts)
@@ -77,8 +78,8 @@ public sealed partial class DemoStore
             {
                 if (line == null || string.IsNullOrEmpty(line.Sku) || !seen.Add(line.Sku) ||
                     !products.TryGetValue(line.Sku, out var item) || item.Archived ||
-                    line.Quantity <= 0 || line.Quantity > item.Stock) return null;
-                total += item.PriceFor(line.Quantity) * line.Quantity;
+                    !Trading.Valid(line.Quantity,item.Unit=="KG"?3:0) || line.Quantity > item.Stock || Trading.Money(item.PriceFor(line.Quantity)*line.Quantity)<=0) return null;
+                total += Trading.Money(item.PriceFor(line.Quantity) * line.Quantity);
             }
             if (!save)
                 return state = state with { Version = Guid.NewGuid(), Baskets = current.Where(b => b.Id != existing!.Id).ToArray() };
@@ -109,7 +110,7 @@ public sealed partial class DemoStore
             {
                 if (line is null || string.IsNullOrEmpty(line.Sku) || !seen.Add(line.Sku)
                     || !remaining.TryGetValue(line.Sku, out var item)
-                    || item.Archived || line.Quantity <= 0 || line.Quantity > item.Stock)
+                    || item.Archived || !Trading.Valid(line.Quantity,item.Unit=="KG"?3:0) || line.Quantity > item.Stock || Trading.Money(item.PriceFor(line.Quantity)*line.Quantity)<=0)
                     return null;
 
                 var used = new List<LotUse>();
@@ -165,11 +166,11 @@ public sealed partial class DemoStore
             foreach (var entry in request.Lines)
             {
                 if (entry is null || string.IsNullOrEmpty(entry.Sku) || !seen.Add(entry.Sku)
-                    || !lines.TryGetValue(entry.Sku, out var line) || entry.Quantity <= 0
+                    || !lines.TryGetValue(entry.Sku, out var line) || !Trading.Valid(entry.Quantity,line.Unit=="KG"?3:0)
                     || entry.Quantity > line.Quantity - line.Returned)
                     return null;
 
-                amount += line.Price * entry.Quantity;
+                amount += Trading.Money(line.Price*(line.Returned+entry.Quantity))-Trading.Money(line.Price*line.Returned);
                 lines[entry.Sku] = line with
                 {
                     Returned = line.Returned + entry.Quantity,
