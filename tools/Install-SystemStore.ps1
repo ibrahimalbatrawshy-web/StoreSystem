@@ -45,13 +45,13 @@ $process=Start-Process -FilePath $exe -WorkingDirectory $release -ArgumentList $
 if ($process.ExitCode -ne 0) { throw "Setup failed. See $release\logs. Existing shortcuts were not changed." }
 if (!$NoShortcut) {
     $shell=New-Object -ComObject WScript.Shell
-    $names = @('SystemStore','SystemStore Devices')
-    if ($SharedShortcut) { $names += 'SystemStore Shared' }
+    $names = @('Dokkanji','Dokkanji Devices')
+    if ($SharedShortcut) { $names += 'Dokkanji Shared' }
     foreach ($name in $names) {
         $link=$shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) "$name.lnk"))
         $link.TargetPath=$exe
         $link.WorkingDirectory=$release
-        $link.Arguments=switch ($name) { 'SystemStore Shared' { '--shared' } 'SystemStore Devices' { '--devices' } default { '' } }
+        $link.Arguments=switch ($name) { 'Dokkanji Shared' { '--shared' } 'Dokkanji Devices' { '--devices' } default { '' } }
         $link.Save()
     }
 }

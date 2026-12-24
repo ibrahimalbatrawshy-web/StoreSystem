@@ -25,12 +25,13 @@ internal sealed class DeviceCheckWindow : Window
 
     public DeviceCheckWindow()
     {
-        Title = "SystemStore | فحص الأجهزة";
+        Title = "دكّانجي | Dokkanji • فحص الأجهزة";
         Width = 480;
         SizeToContent = SizeToContent.Height;
         FlowDirection = FlowDirection.RightToLeft;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         var panel = new StackPanel { Margin = new Thickness(22) };
+        panel.Children.Add(Brand.Logo(140));
         var expected = new TextBox { FlowDirection = FlowDirection.LeftToRight, MaxLength = 128 };
         var scanned = new TextBox { FlowDirection = FlowDirection.LeftToRight, MaxLength = 128 };
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };

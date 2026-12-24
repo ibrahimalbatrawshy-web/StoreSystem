@@ -26,7 +26,10 @@ public sealed class ReceiptPrintService
             TextAlignment = TextAlignment.Center,
             Margin = new Thickness(0, 0, 0, 8)
         };
-        header.Inlines.Add(new Run(sale.Profile?.Name is {Length:>0} title ? title+"\n" : isAr ? "سوبر ماركت النظام\n" : "StoreManagement POS\n") { FontSize = 15, FontWeight = FontWeights.Bold });
+        header.Inlines.Add(new InlineUIContainer(Brand.Logo(98)));
+        header.Inlines.Add(new LineBreak());
+        if (sale.Profile?.Name is {Length:>0} title)
+            header.Inlines.Add(new Run(title+"\n") { FontSize = 15, FontWeight = FontWeights.Bold });
         if (isReprint) header.Inlines.Add(new Run(Loc.Instance["HistoryReceiptCopy"] + "\n"));
         header.Inlines.Add(new Run($"{(isAr ? "فاتورة رقم:" : "Invoice:")} {sale.InvoiceNumber}\n"));
         if (!string.IsNullOrWhiteSpace(sale.Seller))
@@ -94,7 +97,7 @@ public sealed class ReceiptPrintService
         {
             doc.PageWidth = Math.Min(doc.PageWidth, dialog.PrintableAreaWidth);
             IDocumentPaginatorSource idpSource = doc;
-            dialog.PrintDocument(idpSource.DocumentPaginator, $"Receipt-{sale.InvoiceNumber}");
+            dialog.PrintDocument(idpSource.DocumentPaginator, $"Dokkanji-Receipt-{sale.InvoiceNumber}");
             return true;
         }
         return false;

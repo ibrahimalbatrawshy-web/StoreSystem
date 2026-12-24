@@ -3,10 +3,11 @@ import "./globals.css";
 import "./store.css";
 import "./landing.css";
 import "./accounts.css";
+import "./brand.css";
 export const metadata = {
-  title: "SystemStore | إدارة السوبر ماركت",
+  title: "دكّانجي | Dokkanji",
   description:
-    "جرّب البيع والمرتجعات ومتابعة المخزون وتحليل المبيعات في ديمو SystemStore من تطوير Ibrahim Al-Batrawshy.",
+    "جرّب البيع والمرتجعات ومتابعة المخزون وتحليل المبيعات في ديمو دكّانجي من تطوير Ibrahim Al-Batrawshy.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

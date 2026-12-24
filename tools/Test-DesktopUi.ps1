@@ -26,6 +26,15 @@ try {
     $auth=[StoreManagement.Persistence.Application.Services.AuthorizationService]::new($null)
     $control=[StoreManagement.Persistence.Application.Services.ControlService]::new($null,$auth)
     $staff=[StoreManagement.Persistence.Application.Services.StaffService]::new($null,$auth)
+    $login=[StoreManagement.Desktop.LoginWindow]::new($auth)
+    $main=[StoreManagement.Desktop.MainWindow]::new($staff,$null,$control)
+    foreach ($window in @($main,$login)) {
+        $window.Measure([Windows.Size]::new(1280,800))
+        $window.Arrange([Windows.Rect]::new(0,0,1280,800))
+        $window.Close()
+    }
+    $assembly.GetType('StoreManagement.Desktop.DeviceCheckWindow').GetMethod('CheckReceipt',[Reflection.BindingFlags]'Static, NonPublic').Invoke($null,$null)
+    Write-Host 'Login, main window and test receipt OK'
     $win=[StoreManagement.Desktop.ControlWindow]::new($control,$staff)
     $win.Measure([Windows.Size]::new(860,635))
     $win.Arrange([Windows.Rect]::new(0,0,860,635))

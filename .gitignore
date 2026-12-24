@@ -18,3 +18,5 @@
 .env.*
 
 /output/rc-*.log
+/output/Dokkanji-*/
+/output/Dokkanji-*.zip

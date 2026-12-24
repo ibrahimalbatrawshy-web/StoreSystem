@@ -55,7 +55,9 @@
                     <Button Command="{Binding ToggleNavCommand}" Background="Transparent" BorderThickness="0" Foreground="White" Padding="8" Cursor="Hand">
                         <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
                     </Button>
-                    <TextBlock Text="{Binding [AppTitle], Source={x:Static loc:Loc.Instance}}" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <Border Background="#F7FBF4" CornerRadius="8" Padding="7,2" Margin="4,0" VerticalAlignment="Center">
+                        <Image Source="Brand/Dokkanji.png" AutomationProperties.Name="دكّانجي | Dokkanji" FlowDirection="LeftToRight" Width="89" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
                     <TextBlock Text="|" Foreground="#66FFFFFF" FontSize="15" VerticalAlignment="Center" Margin="10,0"/>
                     <TextBlock Text="{Binding [AppSubtitle], Source={x:Static loc:Loc.Instance}}" Foreground="#D2D0CE" FontSize="13" VerticalAlignment="Center"/>
                 </StackPanel>

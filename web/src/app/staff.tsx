@@ -1,3 +1,5 @@
+import { Brand } from "./brand";
+import { CookieSettings } from "./cookie-settings";
 import { tr, LanguageButton } from "./language";
 import { useState } from "react";
 import { persistent } from "./store-mode";
@@ -29,6 +31,7 @@ export function StaffForm({
   return (
     <main className="staff-wrap wrap">
       <section className="panel staff-card">
+        <div className="auth-brand"><Brand /><CookieSettings notice /></div>
         <div className="flex items-center justify-between gap-3">
           <span className="badge flex gap-2 items-center">
             <LockKeyhole size={16} />

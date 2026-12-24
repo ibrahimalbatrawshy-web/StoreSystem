@@ -28,7 +28,7 @@ internal sealed class SharedStoreWindow : Window
             ShowInTaskbar = false;
             ShowActivated = false;
         }
-        Title = "SystemStore | المتجر المشترك";
+        Title = "دكّانجي | Dokkanji • المتجر المشترك";
         Width = 1200;
         Height = 800;
         WindowState = check ? WindowState.Normal : WindowState.Maximized;

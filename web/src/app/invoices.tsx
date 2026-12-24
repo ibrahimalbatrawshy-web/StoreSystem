@@ -1,3 +1,4 @@
+import { Brand } from "./brand";
 import { lineCents, normalQty } from "./amounts";
 import { tr } from "./language";
 import { persistent } from "./store-mode";
@@ -399,8 +400,8 @@ function Details({
           {tr(" طباعة", " Print")}
         </button>
       </div>
+      <Brand />
       <small>
-        SystemStore •{" "}
         {persistent
           ? tr("إيصال بيع", "Sales receipt")
           : tr("فاتورة تجريبية", "Demo invoice")}{" "}

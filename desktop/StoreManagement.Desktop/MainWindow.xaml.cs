@@ -14,11 +14,11 @@ public partial class MainWindow : Window
         var ar = Loc.Instance.IsArabic;
         if (AsyncRelayCommand.IsBusy)
         {
-            MessageBox.Show(this, ar ? "استنى لحد ما العملية الحالية تخلص." : "Please wait for the current operation to finish.", "SystemStore");
+            MessageBox.Show(this, ar ? "استنى لحد ما العملية الحالية تخلص." : "Please wait for the current operation to finish.", "دكّانجي | Dokkanji");
             return;
         }
         if (MessageBox.Show(this, ar ? "تسجيل الخروج؟ أي سلة أو تغييرات غير محفوظة هتتمسح." :
-            "Sign out and discard the current cart and unsaved changes?", "SystemStore",
+            "Sign out and discard the current cart and unsaved changes?", "دكّانجي | Dokkanji",
             MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         SignOutRequested = true;
         Close();

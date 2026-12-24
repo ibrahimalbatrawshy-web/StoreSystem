@@ -1,4 +1,6 @@
 "use client";
+import { Brand } from "./brand";
+import { CookieSettings } from "./cookie-settings";
 import { tr, LanguageButton, useInterfaceLanguage } from "./language";
 
 import { persistent } from "./store-mode";
@@ -618,6 +620,7 @@ function Register() {
   if (restoring || (persistent && !data))
     return (
       <main className="wrap min-h-screen grid place-content-center gap-4 text-center">
+        <Brand />
         {resumeError ? (
           <>
             <p role="alert">
@@ -645,7 +648,7 @@ function Register() {
             )}
           </>
         ) : (
-          <p>{tr("جاري تحميل SystemStore…", "Loading SystemStore…")}</p>
+          <p>{tr("جاري تحميل دكّانجي…", "Loading Dokkanji…")}</p>
         )}
       </main>
     );
@@ -654,10 +657,9 @@ function Register() {
       {dialog}
       <header>
         <div className="wrap flex items-center gap-3 staff-header">
-          <strong dir="ltr" className="text-xl tracking-tight">
-            SystemStore
-          </strong>
+          <Brand />
           <LanguageButton />
+          <CookieSettings notice={!data} />
           <span className="badge">
             {persistent
               ? tr("متجر محلي • SQL Server", "Local store • SQL Server")

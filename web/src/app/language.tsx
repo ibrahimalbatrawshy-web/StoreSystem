@@ -4,6 +4,25 @@ import { create } from "zustand";
 
 type Language = "ar" | "en";
 const key = "systemstore:language";
+const privacyKey = "dokkanji:preferences:1";
+export function preference() {
+  try {
+    const value = localStorage.getItem(privacyKey);
+    return value === "essential" || value === "language" ? value : null;
+  } catch {
+    return null;
+  }
+}
+export function savePreference(remember: boolean) {
+  try {
+    if (!remember) localStorage.removeItem(key);
+    localStorage.setItem(privacyKey, remember ? "language" : "essential");
+    if (remember) localStorage.setItem(key, useLanguage.getState().current);
+    return true;
+  } catch {
+    return false;
+  }
+}
 const useLanguage = create<{ current: Language }>(() => ({ current: "ar" }));
 
 // Keep the same React tree and cart when changing languages. The server and
@@ -12,8 +31,11 @@ export function useInterfaceLanguage() {
   const language = useLanguage((s) => s.current);
   useLayoutEffect(() => {
     try {
-      if (localStorage.getItem(key) === "en")
-        useLanguage.setState({ current: "en" });
+      const saved =
+        preference() === "language"
+          ? localStorage.getItem(key)
+          : sessionStorage.getItem(key);
+      if (saved === "en") useLanguage.setState({ current: "en" });
     } catch {
       /* Storage can be disabled. */
     }
@@ -24,8 +46,8 @@ export function useInterfaceLanguage() {
     root.dir = language === "en" ? "ltr" : "rtl";
     document.title =
       language === "en"
-        ? "SystemStore | Supermarket management"
-        : "SystemStore | إدارة السوبر ماركت";
+        ? "Dokkanji | Supermarket management"
+        : "دكّانجي | Dokkanji";
   }, [language]);
 }
 
@@ -44,7 +66,8 @@ export function LanguageButton() {
       onClick={() => {
         useLanguage.setState({ current: next });
         try {
-          localStorage.setItem(key, next);
+          sessionStorage.setItem(key, next);
+          if (preference() === "language") localStorage.setItem(key, next);
         } catch {
           /* Keep the in-memory choice. */
         }

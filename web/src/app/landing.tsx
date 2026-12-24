@@ -1,3 +1,4 @@
+import { Brand } from "./brand";
 import { tr } from "./language";
 import Image from "next/image";
 import "./showcase.css";
@@ -732,7 +733,7 @@ export function LandingSections({ busy, start }: Props) {
           <div className="sample">
             <div className="slip">
               <div>
-                <strong>SystemStore</strong>
+                <Brand />
                 <ReceiptText />
               </div>
               <div>
@@ -794,8 +795,8 @@ export function LandingSections({ busy, start }: Props) {
           </p>
           <p>
             {tr(
-              "لما حبيت أطبّق اللي اتعلمته في البرمجة، رجعت لتفاصيل الشغل ده وبنيت SystemStore. بدأت ببرنامج لـ Windows، وعملت ديمو على الويب عشان أي حد يقدر يجرّب نفس المواقف من المتصفح.",
-              "I built SystemStore to apply what I’d learned about programming to those everyday situations. I started with a Windows app, then built a web demo so anyone could try it in a browser.",
+              "لما حبيت أطبّق اللي اتعلمته في البرمجة، رجعت لتفاصيل الشغل ده وبنيت دكّانجي. بدأت ببرنامج لـ Windows، وعملت ديمو على الويب عشان أي حد يقدر يجرّب نفس المواقف من المتصفح.",
+              "I built Dokkanji to apply what I’d learned about programming to those everyday situations. I started with a Windows app, then built a web demo so anyone could try it in a browser.",
             )}
           </p>
           <div className="socials">
@@ -877,7 +878,7 @@ export function LandingSections({ busy, start }: Props) {
       <footer>
         <div className="block-wrap">
           <div>
-            <strong>SystemStore</strong>
+            <Brand />
             <p>
               {tr(
                 "جرّب البيع وتابع المخزون من غير تسجيل.",

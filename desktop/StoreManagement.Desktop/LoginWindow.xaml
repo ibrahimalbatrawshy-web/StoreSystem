@@ -1,7 +1,7 @@
 <Window x:Class="StoreManagement.Desktop.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SystemStore" WindowStartupLocation="CenterScreen" Width="510" SizeToContent="Height"
+        Title="دكّانجي | Dokkanji" WindowStartupLocation="CenterScreen" Width="510" SizeToContent="Height"
         ResizeMode="NoResize" Background="#F7F8F3" Foreground="#133D2B" Loaded="OnLoaded">
     <Window.Resources>
         <Style TargetType="PasswordBox">
@@ -17,7 +17,7 @@
         <StackPanel Margin="26">
             <DockPanel Margin="0,0,0,18">
                 <Button x:Name="LanguageButton" DockPanel.Dock="Right" Click="SwitchLanguage" Style="{StaticResource D365SecondaryButton}"/>
-                <TextBlock Text="SystemStore" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+                <Image Source="Brand/Dokkanji.png" AutomationProperties.Name="دكّانجي | Dokkanji" FlowDirection="LeftToRight" Width="156" Height="60" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
             </DockPanel>
             <Border CornerRadius="18" Background="White" BorderBrush="#DFE5DB" BorderThickness="1" Padding="24">
                 <StackPanel>

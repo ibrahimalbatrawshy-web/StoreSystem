@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot
-$dir=Join-Path $repo ('output\SystemStore-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+$dir=Join-Path $repo ('output\Dokkanji-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 $null=New-Item -ItemType Directory -Path $dir
 dotnet publish (Join-Path $repo 'desktop\StoreManagement.Desktop') -c Release --no-restore -o (Join-Path $dir 'app')
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed. Restore SystemStore.slnx first.' }

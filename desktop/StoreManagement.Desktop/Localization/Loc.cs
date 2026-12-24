@@ -166,7 +166,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["LowStockPreview"] = "أرصدة عند حد الطلب أو أقل",
         ["LowStockAvailable"] = "المتاح",
         // Top Bar & Shell
-        ["AppTitle"] = "إدارة السوبرماركت",
+        ["AppTitle"] = "دكّانجي | إدارة السوبرماركت",
         ["AppSubtitle"] = "مركز الكاشير والمبيعات",
         ["PosShortcut"] = "الكاشير",
         ["GlobalSearchPlaceholder"] = "ابحث عن صنف أو باركود...",
@@ -487,7 +487,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["DocumentReturned"] = "Returned",
         ["LowStockPreview"] = "At or below reorder level",
         ["LowStockAvailable"] = "Available",
-        ["AppTitle"] = "StoreManagement",
+        ["AppTitle"] = "Dokkanji | Supermarket management",
         ["AppSubtitle"] = "Retail & POS Hub",
         ["PosShortcut"] = "POS",
         ["GlobalSearchPlaceholder"] = "Search products or barcode...",
