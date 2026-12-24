@@ -42,8 +42,9 @@ for (const width of [375, 1360]) {
         "href",
         "https://www.linkedin.com/in/ibrahimal-batrawshy/",
       );
-      await page.locator("summary").first().click();
-      await expect(page.locator("details p").first()).toBeVisible();
+      const faq = page.locator(".landing details").first();
+      await faq.locator("summary").click();
+      await expect(faq.locator("p")).toBeVisible();
       await page.getByRole("link", { name: "طريقة الاستخدام" }).click();
       await page.getByRole("button", { name: /سجّل البيع/ }).click();
       await expect(page.locator(".balance")).toContainText("156");

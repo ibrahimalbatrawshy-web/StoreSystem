@@ -1,0 +1,20 @@
+
+Running 9 tests using 3 workers
+
+(node:5428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 tests\landing.spec.ts:5:3 › Explore landing sections and try the example at 375 (2.0s)
+  ok 2 tests\cart-layout.spec.ts:4:3 › checkout stays visible while scrolling cart at 375 (2.2s)
+  ok 1 tests\credit.spec.ts:3:1 › credit sale with deposit, collection and split refund (2.4s)
+  ok 6 tests\credit.spec.ts:32:1 › supplier payment on mobile (1.2s)
+  ok 5 tests\cart-layout.spec.ts:4:3 › checkout stays visible while scrolling cart at 1280 (1.6s)
+  ok 4 tests\landing.spec.ts:5:3 › Explore landing sections and try the example at 1360 (1.8s)
+  ok 7 tests\credit.spec.ts:54:1 › company balances remain separate, no duplicate or excess collection (210ms)
+  ok 8 tests\language.spec.ts:3:1 › English persists and switching preserves an unposted invoice (2.4s)
+  ok 9 tests\privacy.spec.ts:2:1 › Dokkanji preferences save only the selected language and can be withdrawn (2.4s)
+
+  9 passed (7.6s)

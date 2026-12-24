@@ -32,6 +32,14 @@ main > .dokkanji-logo {
   border-radius: 12px;
   margin-bottom: 12px;
 }
+.privacy-link {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+  padding-block: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .privacy-trigger,
 .privacy-title button {
   display: grid;
@@ -47,132 +55,157 @@ main > .dokkanji-logo {
 .privacy-title button:hover {
   background: #d9f4be;
 }
+
+.privacy-bar,
+.privacy-modal {
+  color: var(--forest);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 16px 52px #0c382024;
+  text-align: start;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow: auto;
+  max-height: calc(100dvh - 32px);
+}
 .privacy-bar {
-  order: 99;
-  flex: 1 0 100%;
+  position: fixed;
+  inset-inline-end: 20px;
+  bottom: 20px;
+  z-index: 40;
+  width: min(398px, calc(100vw - 40px));
+}
+.privacy-title,
+.privacy-modal label,
+.privacy-info summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  background: #f1f7ed;
-  color: #153d2e;
-  border-radius: 14px;
-  padding: 12px 16px;
-  font-size: 14px;
-  text-align: start;
-}
-.privacy-bar strong {
-  display: block;
-  font-weight: 850;
-}
-.privacy-more {
-  color: #14513c;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.privacy-bar > div,
-.privacy-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-.privacy-bar > div button,
-.privacy-actions button {
-  flex: 1;
-  border: 1px solid #aac8af;
-  border-radius: 24px;
-  padding: 8px 14px;
-  color: #133e2c;
-  background: white;
-  font-size: 14px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-.privacy-bar > div button:hover,
-.privacy-actions button:hover {
-  background: #dff9c4;
-}
-.privacy-modal {
-  background: white;
-  color: #173b2a;
-  width: min(550px, 94vw);
-  max-height: 88dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  border-radius: 22px;
-  margin: auto;
-  padding: 22px;
-  line-height: 1.8;
-  font-size: 15px;
-  box-shadow: 0 16px 78px #002d2236;
-}
-.privacy-modal::backdrop {
-  background: #081e19a3;
+  gap: 10px;
+  font-weight: 800;
 }
 .privacy-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  font-size: 18px;
 }
 .privacy-title h2 {
-  font-size: 21px;
-  font-weight: 850;
+  font-size: 20px;
+  padding: 0;
 }
-.privacy-modal h3,
-.privacy-modal label {
-  font-size: 16px;
-  font-weight: 800;
-  margin-top: 16px;
+.privacy-title button {
+  margin-inline-start: auto;
+  width: 32px;
+  height: 32px;
+  background: #f2f5ee;
 }
-.privacy-modal p {
-  color: #405c51;
-  margin-top: 6px;
-  font-size: 14px;
-}
-.privacy-modal label {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  cursor: pointer;
-  background: #f2f8ec;
-  padding: 10px;
-  border-radius: 10px;
-}
-.privacy-modal input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
+.privacy-icon {
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: var(--forest);
+  border-radius: 14px;
+  width: 42px;
+  height: 42px;
   flex: none;
-  accent-color: #164d36;
+}
+.privacy-bar p,
+.privacy-modal p {
+  margin-top: 12px;
+  color: #456253;
+}
+.privacy-more {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 750;
 }
 .privacy-actions {
+  display: flex;
+  gap: 8px;
   margin-top: 18px;
+  flex-wrap: wrap;
+}
+.privacy-actions button {
+  flex: 1 0 auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  font-weight: 800;
+  color: var(--forest);
 }
 .privacy-actions button:last-child {
-  color: white;
-  background: #133e2c;
+  background: var(--lime);
+  border-color: transparent;
 }
-@media (max-width: 950px) {
-  .privacy-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.privacy-actions button:first-child:hover {
+  background: #eef5eb;
+}
+.privacy-modal {
+  margin: auto;
+  width: min(520px, 94vw);
+  overscroll-behavior: contain;
+}
+.privacy-modal::backdrop {
+  background: #0b281c91;
+  backdrop-filter: blur(4px);
+}
+body:has(.privacy-modal[open]) {
+  overflow: hidden;
+}
+.privacy-modal label {
+  background: #f1f8ea;
+  color: var(--forest);
+  margin-top: 16px;
+  cursor: pointer;
+  padding: 14px;
+}
+.privacy-modal input[type="checkbox"] {
+  order: 1;
+  margin-inline-start: auto;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  accent-color: var(--forest);
+}
+.privacy-info {
+  margin-top: 16px;
+  border-block-start: 1px solid var(--line);
+}
+.privacy-info details {
+  border-block-end: 1px solid var(--line);
+  padding-block: 12px;
+}
+.privacy-info summary {
+  cursor: pointer;
+  justify-content: space-between;
+  list-style: none;
+}
+.privacy-info summary::-webkit-details-marker {
+  display: none;
+}
+.privacy-info details[open] svg {
+  transform: rotate(180deg);
+}
+.privacy-info bdi {
+  color: var(--green);
+  font-weight: 800;
 }
 @media (max-width: 620px) {
   .staff-header .dokkanji-logo {
     width: 85px;
   }
-  .privacy-bar {
-    font-size: 13px;
-    padding: 10px 12px;
-  }
-  .privacy-bar > div button {
-    padding: 6px 9px;
-    font-size: 13px;
-  }
+  .privacy-bar,
   .privacy-modal {
     padding: 16px;
+    font-size: 13px;
+  }
+  .privacy-bar {
+    inset-inline-end: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+  }
+  .privacy-actions button {
+    padding: 9px;
   }
   .staff-header .custom-link {
     padding: 7px 10px;
@@ -181,6 +214,7 @@ main > .dokkanji-logo {
 }
 @media print {
   .privacy-bar,
+  .privacy-link,
   .privacy-trigger,
   .privacy-modal {
     display: none !important;

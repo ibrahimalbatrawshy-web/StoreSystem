@@ -1172,247 +1172,255 @@ function Register() {
                         {tr("عرض المزيد", "Show more")}
                       </button>
                     )}
+                    {rows.length > 0 && (
+                      <a href="#cart" className="mobile">
+                        {tr("عرض السلة • ", "View cart • ")}
+                        {money(total)}
+                      </a>
+                    )}
                   </section>
                   <aside id="cart">
-                    <h2>
-                      <ShoppingBasket />
-                      {tr(" سلة البيع", " Cart")}
-                    </h2>
-                    {!cashier && (
-                      <div className="held-sales">
-                        {rows.length > 0 && (
-                          <button
-                            className="hold-sale"
-                            disabled={
-                              busy ||
-                              !!action.error ||
-                              mixed ||
-                              data.baskets.length >= 30 ||
-                              (credit && (!selectedBuyer || invalidDeposit))
-                            }
-                            onClick={() =>
-                              action.mutate({
-                                basketAction: "hold",
-                                accountId: buyer || null,
-                                card,
-                                paid: credit ? Number(paid) : 0,
-                                due: credit ? due || null : null,
-                                lines: rows.map((i) => ({
-                                  sku: i.sku,
-                                  quantity: quantities[i.sku],
-                                })),
-                              })
-                            }
-                          >
-                            <PauseCircle size={18} />
-                            {tr(" تعليق الفاتورة", " Hold invoice")}
-                          </button>
-                        )}
-                        {data.baskets.length > 0 && (
-                          <details>
-                            <summary>
-                              {tr("الفواتير المعلقة (", "Held invoices (")}
-                              {data.baskets.length})
-                            </summary>
-                            <small>
-                              {tr(
-                                "الأسعار والكميات حسب المخزون الحالي.",
-                                "Prices and quantities reflect current stock.",
-                              )}{" "}
-                              {rows.length
-                                ? tr(
-                                    "علّق السلة الحالية أو أفرغها قبل الاسترجاع.",
-                                    "Hold or clear the current cart before resuming.",
-                                  )
-                                : tr(
-                                    "التعليق لا يحجز المخزون.",
-                                    "Holding does not reserve stock.",
-                                  )}
-                            </small>
-                            {data.baskets.map((b) => {
-                              const products = b.lines.map((l) =>
-                                items.find((i) => i.sku === l.sku),
-                              );
-                              const unavailable = b.lines.some(
-                                (l, n) =>
-                                  (products[n]?.stock ?? 0) < l.quantity,
-                              );
-                              const label = b.accountId
-                                ? data.accounts.find(
-                                    (a) => a.id === b.accountId,
-                                  )?.name
-                                : b.card
-                                  ? tr("بطاقة", "Card")
-                                  : tr("نقدي", "Cash");
-                              return (
-                                <div className="held-row" key={b.id}>
-                                  <strong>
-                                    {label} •{" "}
-                                    {new Date(b.createdAt).toLocaleTimeString(
-                                      tr("ar-EG", "en-GB"),
-                                      { hour: "2-digit", minute: "2-digit" },
+                    <div className="cart-items">
+                      <h2>
+                        <ShoppingBasket />
+                        {tr(" سلة البيع", " Cart")}
+                      </h2>
+                      {!cashier && (
+                        <div className="held-sales">
+                          {rows.length > 0 && (
+                            <button
+                              className="hold-sale"
+                              disabled={
+                                busy ||
+                                !!action.error ||
+                                mixed ||
+                                data.baskets.length >= 30 ||
+                                (credit && (!selectedBuyer || invalidDeposit))
+                              }
+                              onClick={() =>
+                                action.mutate({
+                                  basketAction: "hold",
+                                  accountId: buyer || null,
+                                  card,
+                                  paid: credit ? Number(paid) : 0,
+                                  due: credit ? due || null : null,
+                                  lines: rows.map((i) => ({
+                                    sku: i.sku,
+                                    quantity: quantities[i.sku],
+                                  })),
+                                })
+                              }
+                            >
+                              <PauseCircle size={18} />
+                              {tr(" تعليق الفاتورة", " Hold invoice")}
+                            </button>
+                          )}
+                          {data.baskets.length > 0 && (
+                            <details>
+                              <summary>
+                                {tr("الفواتير المعلقة (", "Held invoices (")}
+                                {data.baskets.length})
+                              </summary>
+                              <small>
+                                {tr(
+                                  "الأسعار والكميات حسب المخزون الحالي.",
+                                  "Prices and quantities reflect current stock.",
+                                )}{" "}
+                                {rows.length
+                                  ? tr(
+                                      "علّق السلة الحالية أو أفرغها قبل الاسترجاع.",
+                                      "Hold or clear the current cart before resuming.",
+                                    )
+                                  : tr(
+                                      "التعليق لا يحجز المخزون.",
+                                      "Holding does not reserve stock.",
                                     )}
-                                  </strong>
-                                  <small>
-                                    {b.lines
-                                      .map(
-                                        (l, n) =>
-                                          (products[n]?.name ?? l.sku) +
-                                          " × " +
-                                          l.quantity,
-                                      )
-                                      .join("، ")}
-                                  </small>
-                                  {unavailable && (
-                                    <small className="text-red-700">
-                                      {tr(
-                                        "صنف غير متاح أو رصيده غير كافٍ",
-                                        "Unavailable product or insufficient stock",
+                              </small>
+                              {data.baskets.map((b) => {
+                                const products = b.lines.map((l) =>
+                                  items.find((i) => i.sku === l.sku),
+                                );
+                                const unavailable = b.lines.some(
+                                  (l, n) =>
+                                    (products[n]?.stock ?? 0) < l.quantity,
+                                );
+                                const label = b.accountId
+                                  ? data.accounts.find(
+                                      (a) => a.id === b.accountId,
+                                    )?.name
+                                  : b.card
+                                    ? tr("بطاقة", "Card")
+                                    : tr("نقدي", "Cash");
+                                return (
+                                  <div className="held-row" key={b.id}>
+                                    <strong>
+                                      {label} •{" "}
+                                      {new Date(b.createdAt).toLocaleTimeString(
+                                        tr("ar-EG", "en-GB"),
+                                        { hour: "2-digit", minute: "2-digit" },
                                       )}
+                                    </strong>
+                                    <small>
+                                      {b.lines
+                                        .map(
+                                          (l, n) =>
+                                            (products[n]?.name ?? l.sku) +
+                                            " × " +
+                                            l.quantity,
+                                        )
+                                        .join("، ")}
                                     </small>
-                                  )}
-                                  <div>
-                                    <button
-                                      disabled={
-                                        busy || !!rows.length || unavailable
-                                      }
-                                      onClick={() =>
-                                        action.mutate({
-                                          basketAction: "resume",
-                                          id: b.id,
-                                        })
-                                      }
-                                    >
-                                      <PlayCircle size={16} />
-                                      {tr(" استرجاع", " Resume")}
-                                    </button>
-                                    <button
-                                      disabled={busy}
-                                      onClick={() =>
-                                        ask({
-                                          kind: "archive",
-                                          title: tr(
-                                            "إلغاء الفاتورة المعلقة؟",
-                                            "Discard held invoice?",
-                                          ),
-                                          description: tr(
-                                            "هتمسح المسودة من غير أي حركة في المخزون أو الخزنة.",
-                                            "This removes the draft without changing stock or cash.",
-                                          ),
-                                          label: tr(
-                                            "حذف المسودة",
-                                            "Discard draft",
-                                          ),
-                                          accept: () =>
-                                            action.mutate({
-                                              basketAction: "discard",
-                                              id: b.id,
-                                            }),
-                                        })
-                                      }
-                                    >
-                                      <Discard size={16} />
-                                      {tr(" حذف", " Remove")}
-                                    </button>
+                                    {unavailable && (
+                                      <small className="text-red-700">
+                                        {tr(
+                                          "صنف غير متاح أو رصيده غير كافٍ",
+                                          "Unavailable product or insufficient stock",
+                                        )}
+                                      </small>
+                                    )}
+                                    <div>
+                                      <button
+                                        disabled={
+                                          busy || !!rows.length || unavailable
+                                        }
+                                        onClick={() =>
+                                          action.mutate({
+                                            basketAction: "resume",
+                                            id: b.id,
+                                          })
+                                        }
+                                      >
+                                        <PlayCircle size={16} />
+                                        {tr(" استرجاع", " Resume")}
+                                      </button>
+                                      <button
+                                        disabled={busy}
+                                        onClick={() =>
+                                          ask({
+                                            kind: "archive",
+                                            title: tr(
+                                              "إلغاء الفاتورة المعلقة؟",
+                                              "Discard held invoice?",
+                                            ),
+                                            description: tr(
+                                              "هتمسح المسودة من غير أي حركة في المخزون أو الخزنة.",
+                                              "This removes the draft without changing stock or cash.",
+                                            ),
+                                            label: tr(
+                                              "حذف المسودة",
+                                              "Discard draft",
+                                            ),
+                                            accept: () =>
+                                              action.mutate({
+                                                basketAction: "discard",
+                                                id: b.id,
+                                              }),
+                                          })
+                                        }
+                                      >
+                                        <Discard size={16} />
+                                        {tr(" حذف", " Remove")}
+                                      </button>
+                                    </div>
                                   </div>
-                                </div>
-                              );
-                            })}
-                          </details>
-                        )}
-                      </div>
-                    )}
-                    {notice && (
-                      <p role="status" className="badge my-4">
-                        {notice}
-                        <button
-                          className="block underline mt-1"
-                          onClick={() => navigate(3)}
-                        >
-                          {tr("عرض الفاتورة", "View invoice")}
-                        </button>
-                      </p>
-                    )}
-                    {error}
-                    {!rows.length && (
-                      <div className="empty">
-                        <ShoppingBasket size={46} />
-                        {tr(
-                          "اختار صنف عشان تبدأ الفاتورة",
-                          "Choose a product to start a sale",
-                        )}
-                      </div>
-                    )}
-                    {rows.map((i) => {
-                      const n = quantities[i.sku];
-                      return (
-                        <div className="line" key={i.sku}>
-                          <strong>{i.name}</strong>
-                          <div className="flex items-center gap-3">
-                            <button
-                              aria-label={tr("تقليل", "Decrease")}
-                              disabled={busy}
-                              onClick={() =>
-                                change(i.sku, normalQty(Math.max(0, n - 1)))
-                              }
-                            >
-                              <Minus size={15} />
-                            </button>
-                            {i.unit === "KG" ? (
-                              <label className="weight">
-                                {tr("كجم", "kg")}
-                                <input
-                                  type="number"
-                                  aria-label={
-                                    tr("الوزن بالكيلو ", "Weight in kg ") +
-                                    i.name
-                                  }
-                                  step=".001"
-                                  min=".001"
-                                  max={i.stock}
-                                  disabled={busy}
-                                  defaultValue={n}
-                                  ref={(el) => {
-                                    if (el && document.activeElement !== el)
-                                      el.value = String(n);
-                                  }}
-                                  onBlur={(e) => {
-                                    e.target.value = String(n);
-                                  }}
-                                  onChange={(e) => {
-                                    const value = e.target.valueAsNumber;
-                                    if (e.target.validity.valid && value > 0)
-                                      change(i.sku, value);
-                                  }}
-                                />
-                              </label>
-                            ) : (
-                              n
-                            )}
-                            <button
-                              aria-label={tr("زيادة", "Increase")}
-                              disabled={busy || n >= i.stock}
-                              onClick={() =>
-                                change(
-                                  i.sku,
-                                  normalQty(Math.min(n + 1, i.stock)),
-                                )
-                              }
-                            >
-                              <Plus size={15} />
-                            </button>
-                            <b className="ms-auto">
-                              {i.original > i.price && (
-                                <del className="block text-xs opacity-60">
-                                  {money(lineCents(i.original, n) / 100)}
-                                </del>
-                              )}
-                              {money(lineCents(i.price, n) / 100)}
-                            </b>
-                          </div>
+                                );
+                              })}
+                            </details>
+                          )}
                         </div>
-                      );
-                    })}
+                      )}
+                      {notice && (
+                        <p role="status" className="badge my-4">
+                          {notice}
+                          <button
+                            className="block underline mt-1"
+                            onClick={() => navigate(3)}
+                          >
+                            {tr("عرض الفاتورة", "View invoice")}
+                          </button>
+                        </p>
+                      )}
+                      {error}
+                      {!rows.length && (
+                        <div className="empty">
+                          <ShoppingBasket size={46} />
+                          {tr(
+                            "اختار صنف عشان تبدأ الفاتورة",
+                            "Choose a product to start a sale",
+                          )}
+                        </div>
+                      )}
+                      {rows.map((i) => {
+                        const n = quantities[i.sku];
+                        return (
+                          <div className="line" key={i.sku}>
+                            <strong>{i.name}</strong>
+                            <div className="flex items-center gap-3">
+                              <button
+                                aria-label={tr("تقليل", "Decrease")}
+                                disabled={busy}
+                                onClick={() =>
+                                  change(i.sku, normalQty(Math.max(0, n - 1)))
+                                }
+                              >
+                                <Minus size={15} />
+                              </button>
+                              {i.unit === "KG" ? (
+                                <label className="weight">
+                                  {tr("كجم", "kg")}
+                                  <input
+                                    type="number"
+                                    aria-label={
+                                      tr("الوزن بالكيلو ", "Weight in kg ") +
+                                      i.name
+                                    }
+                                    step=".001"
+                                    min=".001"
+                                    max={i.stock}
+                                    disabled={busy}
+                                    defaultValue={n}
+                                    ref={(el) => {
+                                      if (el && document.activeElement !== el)
+                                        el.value = String(n);
+                                    }}
+                                    onBlur={(e) => {
+                                      e.target.value = String(n);
+                                    }}
+                                    onChange={(e) => {
+                                      const value = e.target.valueAsNumber;
+                                      if (e.target.validity.valid && value > 0)
+                                        change(i.sku, value);
+                                    }}
+                                  />
+                                </label>
+                              ) : (
+                                n
+                              )}
+                              <button
+                                aria-label={tr("زيادة", "Increase")}
+                                disabled={busy || n >= i.stock}
+                                onClick={() =>
+                                  change(
+                                    i.sku,
+                                    normalQty(Math.min(n + 1, i.stock)),
+                                  )
+                                }
+                              >
+                                <Plus size={15} />
+                              </button>
+                              <b className="ms-auto">
+                                {i.original > i.price && (
+                                  <del className="block text-xs opacity-60">
+                                    {money(lineCents(i.original, n) / 100)}
+                                  </del>
+                                )}
+                                {money(lineCents(i.price, n) / 100)}
+                              </b>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                     <div className="total">
                       {tr("الإجمالي ", "Total ")}
                       <b>{money(total)}</b>
@@ -1453,252 +1461,259 @@ function Register() {
                             {tr(" آجل", " Credit")}
                           </button>
                         </div>
-                        {card && (
-                          <div className="split-sale">
-                            <label>
-                              <input
-                                type="checkbox"
-                                checked={mixed}
-                                disabled={busy}
-                                onChange={(e) =>
-                                  setSplit(e.target.checked ? "" : null)
-                                }
-                              />
-                              {tr(
-                                " تقسيم بين نقدي وبطاقة",
-                                " Split cash and card",
-                              )}
-                            </label>
-                            {mixed && (
-                              <>
-                                <label>
-                                  {tr("مبلغ البطاقة", "Card amount")}
-                                  <input
-                                    disabled={busy}
-                                    type="number"
-                                    step=".01"
-                                    min=".01"
-                                    value={split ?? ""}
-                                    onChange={(e) => setSplit(e.target.value)}
-                                  />
-                                </label>
-                                <strong>
-                                  {invalidSplit
-                                    ? tr(
-                                        "أدخل مبلغًا أقل من الإجمالي وأكبر من صفر",
-                                        "Enter a positive amount below the total",
-                                      )
-                                    : tr("نقدي ", "Cash ") +
-                                      money(total - Number(split))}
-                                </strong>
-                              </>
-                            )}
-                          </div>
-                        )}
-                        {credit && (
-                          <>
-                            <strong>
-                              {tr(
-                                "الفاتورة على حساب مين؟",
-                                "Who is buying on credit?",
-                              )}
-                            </strong>
-                            {buyers.length > 0 && (
-                              <select
-                                aria-label={tr("صاحب الفاتورة", "Buyer")}
-                                disabled={busy}
-                                value={buyer ?? ""}
-                                onChange={(e) =>
-                                  chooseBuyer(Number(e.target.value) || null)
-                                }
-                              >
-                                <option value="">
-                                  {tr(
-                                    "اختار العميل أو الشركة",
-                                    "Choose a customer or company",
-                                  )}
-                                </option>
-                                {buyers.map((a) => (
-                                  <option key={a.id} value={a.id}>
-                                    {a.kind === "company"
-                                      ? tr("شركة", "Company")
-                                      : tr("عميل", "Customer")}{" "}
-                                    • {a.name} (#{a.id})
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-                            {!selectedBuyer && (
-                              <form
-                                className="quick-buyer"
-                                onSubmit={(e) => {
-                                  e.preventDefault();
-                                  const fields = new FormData(e.currentTarget);
-                                  action.mutate(
-                                    {
-                                      action: "create",
-                                      kind:
-                                        fields.get("type") === "company"
-                                          ? "company"
-                                          : "customer",
-                                      name: String(fields.get("name")).trim(),
-                                    },
-                                    {
-                                      onSuccess: (next) =>
-                                        chooseBuyer(
-                                          next.accounts[
-                                            next.accounts.length - 1
-                                          ].id,
-                                        ),
-                                    },
-                                  );
-                                }}
-                              >
-                                <small>
-                                  {buyers.length
-                                    ? tr(
-                                        "أو أضف حساب جديد",
-                                        "Or add an account",
-                                      )
-                                    : tr(
-                                        "أضف حساب عشان تسجّل عليه الفاتورة",
-                                        "Create an account for this invoice",
-                                      )}
-                                </small>
-                                <select
-                                  disabled={busy}
-                                  name="type"
-                                  aria-label={tr(
-                                    "نوع الحساب الجديد",
-                                    "New account type",
-                                  )}
-                                >
-                                  <option value="customer">
-                                    {tr("عميل", "Customer")}
-                                  </option>
-                                  <option value="company">
-                                    {tr("شركة مشترية", "Business customer")}
-                                  </option>
-                                </select>
+                        <div className="payment-options">
+                          {card && (
+                            <div className="split-sale">
+                              <label>
                                 <input
-                                  name="name"
-                                  aria-label={tr(
-                                    "اسم العميل أو الشركة",
-                                    "Customer or company name",
-                                  )}
-                                  placeholder={tr(
-                                    "اسم العميل أو الشركة",
-                                    "Customer or company name",
-                                  )}
+                                  type="checkbox"
+                                  checked={mixed}
                                   disabled={busy}
-                                  required
-                                  maxLength={80}
-                                  pattern=".*\S.*"
+                                  onChange={(e) =>
+                                    setSplit(e.target.checked ? "" : null)
+                                  }
                                 />
-                                <button disabled={busy}>
-                                  {tr(
-                                    "إضافة واختيار الحساب",
-                                    "Create and select account",
-                                  )}
-                                </button>
-                              </form>
-                            )}
-                          </>
-                        )}
-                        {selectedBuyer && (
-                          <>
-                            <small>
-                              {tr(
-                                "الرصيد السابق على ",
-                                "Previous balance for ",
+                                {tr(
+                                  " تقسيم بين نقدي وبطاقة",
+                                  " Split cash and card",
+                                )}
+                              </label>
+                              {mixed && (
+                                <>
+                                  <label>
+                                    {tr("مبلغ البطاقة", "Card amount")}
+                                    <input
+                                      disabled={busy}
+                                      type="number"
+                                      step=".01"
+                                      min=".01"
+                                      value={split ?? ""}
+                                      onChange={(e) => setSplit(e.target.value)}
+                                    />
+                                  </label>
+                                  <strong>
+                                    {invalidSplit
+                                      ? tr(
+                                          "أدخل مبلغًا أقل من الإجمالي وأكبر من صفر",
+                                          "Enter a positive amount below the total",
+                                        )
+                                      : tr("نقدي ", "Cash ") +
+                                        money(total - Number(split))}
+                                  </strong>
+                                </>
                               )}
-                              {selectedBuyer.name} •{" "}
-                              {money(selectedBuyer.balance)}
-                            </small>
-                            {available != null && (
-                              <div className="text-sm" aria-live="polite">
-                                {tr("المتاح للآجل ", "Available credit ")}
-                                <b>{money(available)}</b>
-                                {exceedsLimit &&
-                                  (available === 0 ? (
-                                    <p className="text-red-800">
-                                      {tr(
-                                        "الحد مستنفد. اختار نقدي أو حصّل دفعة من الحساب.",
-                                        "Credit limit reached. Choose cash or collect a payment.",
-                                      )}
-                                    </p>
-                                  ) : (
-                                    <>
+                            </div>
+                          )}
+                          {credit && (
+                            <>
+                              <strong>
+                                {tr(
+                                  "الفاتورة على حساب مين؟",
+                                  "Who is buying on credit?",
+                                )}
+                              </strong>
+                              {buyers.length > 0 && (
+                                <select
+                                  aria-label={tr("صاحب الفاتورة", "Buyer")}
+                                  disabled={busy}
+                                  value={buyer ?? ""}
+                                  onChange={(e) =>
+                                    chooseBuyer(Number(e.target.value) || null)
+                                  }
+                                >
+                                  <option value="">
+                                    {tr(
+                                      "اختار العميل أو الشركة",
+                                      "Choose a customer or company",
+                                    )}
+                                  </option>
+                                  {buyers.map((a) => (
+                                    <option key={a.id} value={a.id}>
+                                      {a.kind === "company"
+                                        ? tr("شركة", "Company")
+                                        : tr("عميل", "Customer")}{" "}
+                                      • {a.name} (#{a.id})
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                              {!selectedBuyer && (
+                                <form
+                                  className="quick-buyer"
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const fields = new FormData(
+                                      e.currentTarget,
+                                    );
+                                    action.mutate(
+                                      {
+                                        action: "create",
+                                        kind:
+                                          fields.get("type") === "company"
+                                            ? "company"
+                                            : "customer",
+                                        name: String(fields.get("name")).trim(),
+                                      },
+                                      {
+                                        onSuccess: (next) =>
+                                          chooseBuyer(
+                                            next.accounts[
+                                              next.accounts.length - 1
+                                            ].id,
+                                          ),
+                                      },
+                                    );
+                                  }}
+                                >
+                                  <small>
+                                    {buyers.length
+                                      ? tr(
+                                          "أو أضف حساب جديد",
+                                          "Or add an account",
+                                        )
+                                      : tr(
+                                          "أضف حساب عشان تسجّل عليه الفاتورة",
+                                          "Create an account for this invoice",
+                                        )}
+                                  </small>
+                                  <select
+                                    disabled={busy}
+                                    name="type"
+                                    aria-label={tr(
+                                      "نوع الحساب الجديد",
+                                      "New account type",
+                                    )}
+                                  >
+                                    <option value="customer">
+                                      {tr("عميل", "Customer")}
+                                    </option>
+                                    <option value="company">
+                                      {tr("شركة مشترية", "Business customer")}
+                                    </option>
+                                  </select>
+                                  <input
+                                    name="name"
+                                    aria-label={tr(
+                                      "اسم العميل أو الشركة",
+                                      "Customer or company name",
+                                    )}
+                                    placeholder={tr(
+                                      "اسم العميل أو الشركة",
+                                      "Customer or company name",
+                                    )}
+                                    disabled={busy}
+                                    required
+                                    maxLength={80}
+                                    pattern=".*\S.*"
+                                  />
+                                  <button disabled={busy}>
+                                    {tr(
+                                      "إضافة واختيار الحساب",
+                                      "Create and select account",
+                                    )}
+                                  </button>
+                                </form>
+                              )}
+                            </>
+                          )}
+                          {selectedBuyer && (
+                            <>
+                              <small>
+                                {tr(
+                                  "الرصيد السابق على ",
+                                  "Previous balance for ",
+                                )}
+                                {selectedBuyer.name} •{" "}
+                                {money(selectedBuyer.balance)}
+                              </small>
+                              {available != null && (
+                                <div className="text-sm" aria-live="polite">
+                                  {tr("المتاح للآجل ", "Available credit ")}
+                                  <b>{money(available)}</b>
+                                  {exceedsLimit &&
+                                    (available === 0 ? (
                                       <p className="text-red-800">
                                         {tr(
-                                          "أقل دفعة مطلوبة ",
-                                          "Minimum deposit ",
+                                          "الحد مستنفد. اختار نقدي أو حصّل دفعة من الحساب.",
+                                          "Credit limit reached. Choose cash or collect a payment.",
                                         )}
-                                        {money(minimumPaid)}
                                       </p>
-                                      <button
-                                        className="underline"
-                                        disabled={busy}
-                                        onClick={() =>
-                                          setPaid(minimumPaid.toFixed(2))
-                                        }
-                                      >
-                                        {tr("استخدام أقل دفعة", "Use minimum")}
-                                      </button>
-                                    </>
-                                  ))}
-                              </div>
-                            )}
-                            <label>
-                              {tr("مدفوع الآن", "Paid now")}
-                              <input
-                                aria-label={tr("مدفوع الآن", "Paid now")}
-                                disabled={busy}
-                                type="number"
-                                placeholder="0.00"
-                                step=".01"
-                                min="0"
-                                value={paid}
-                                onChange={(e) => setPaid(e.target.value)}
-                              />
-                            </label>
-                            <label>
-                              {tr("الاستحقاق", "Due date")}
-                              <input
-                                type="date"
-                                disabled={busy}
-                                value={due}
-                                onChange={(e) => setDue(e.target.value)}
-                              />
-                            </label>
-                            {total > 0 && (
-                              <p>
-                                {invalidDeposit
-                                  ? tr(
-                                      "اكتب دفعة أقل من الإجمالي، بحد أقصى رقمين بعد العلامة.",
-                                      "Enter less than the total, with up to two decimals.",
-                                    )
-                                  : tr("المتبقي على ", "Balance for ") +
-                                    selectedBuyer.name +
-                                    " • " +
-                                    money(total - Number(paid))}
-                              </p>
-                            )}
-                          </>
-                        )}
-                        <button
-                          className="text-sm underline"
-                          disabled={busy}
-                          onClick={() => {
-                            navigate(4);
-                            window.scrollTo(0, 0);
-                          }}
-                        >
-                          {tr(
-                            "دفتر الآجل وإضافة حساب",
-                            "Open credit ledger or add account",
+                                    ) : (
+                                      <>
+                                        <p className="text-red-800">
+                                          {tr(
+                                            "أقل دفعة مطلوبة ",
+                                            "Minimum deposit ",
+                                          )}
+                                          {money(minimumPaid)}
+                                        </p>
+                                        <button
+                                          className="underline"
+                                          disabled={busy}
+                                          onClick={() =>
+                                            setPaid(minimumPaid.toFixed(2))
+                                          }
+                                        >
+                                          {tr(
+                                            "استخدام أقل دفعة",
+                                            "Use minimum",
+                                          )}
+                                        </button>
+                                      </>
+                                    ))}
+                                </div>
+                              )}
+                              <label>
+                                {tr("مدفوع الآن", "Paid now")}
+                                <input
+                                  aria-label={tr("مدفوع الآن", "Paid now")}
+                                  disabled={busy}
+                                  type="number"
+                                  placeholder="0.00"
+                                  step=".01"
+                                  min="0"
+                                  value={paid}
+                                  onChange={(e) => setPaid(e.target.value)}
+                                />
+                              </label>
+                              <label>
+                                {tr("الاستحقاق", "Due date")}
+                                <input
+                                  type="date"
+                                  disabled={busy}
+                                  value={due}
+                                  onChange={(e) => setDue(e.target.value)}
+                                />
+                              </label>
+                              {total > 0 && (
+                                <p>
+                                  {invalidDeposit
+                                    ? tr(
+                                        "اكتب دفعة أقل من الإجمالي، بحد أقصى رقمين بعد العلامة.",
+                                        "Enter less than the total, with up to two decimals.",
+                                      )
+                                    : tr("المتبقي على ", "Balance for ") +
+                                      selectedBuyer.name +
+                                      " • " +
+                                      money(total - Number(paid))}
+                                </p>
+                              )}
+                            </>
                           )}
-                        </button>
+                          <button
+                            className="text-sm underline"
+                            disabled={busy}
+                            onClick={() => {
+                              navigate(4);
+                              window.scrollTo(0, 0);
+                            }}
+                          >
+                            {tr(
+                              "دفتر الآجل وإضافة حساب",
+                              "Open credit ledger or add account",
+                            )}
+                          </button>
+                        </div>
                       </div>
                     )}
                     <button
@@ -1753,12 +1768,6 @@ function Register() {
                     </button>
                   </aside>
                 </div>
-                {rows.length > 0 && (
-                  <a href="#cart" className="mobile">
-                    {tr("عرض السلة • ", "View cart • ")}
-                    {money(total)}
-                  </a>
-                )}
               </>
             )}
           </div>

@@ -199,12 +199,59 @@ input {
   background: #e3efff;
   color: #356999;
 }
-aside {
+#cart {
   position: sticky;
   top: 15px;
-  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 30px);
   overflow: auto;
-  padding: 21px;
+  padding: 0 21px 18px;
+  scroll-margin-top: 15px;
+}
+.cart-items,
+.payment-options {
+  overflow-y: auto;
+  min-height: 0;
+  margin-inline: -12px;
+  padding-inline: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #adc3b2 transparent;
+}
+.cart-items {
+  min-height: 132px;
+}
+#cart .book-payment {
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.payment-options {
+  display: grid;
+  gap: 10px;
+  max-height: max(110px, calc(100dvh - 490px));
+  padding-block: 3px;
+}
+#cart > .primary,
+#cart .total {
+  flex: none;
+}
+@media (max-height: 540px) {
+  #cart {
+    padding-bottom: 8px;
+  }
+  #cart .total {
+    padding: 6px 0;
+  }
+  #cart .book-payment {
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+  #cart > .primary {
+    padding-block: 8px;
+  }
+  .cart-items {
+    min-height: 84px;
+  }
 }
 h2,
 .total {
@@ -250,15 +297,15 @@ h2,
     padding: 45px 0 80px;
   }
 
-  aside {
+  #cart {
     position: static;
-    max-height: none;
+    padding-inline: 16px;
   }
   .mobile {
     display: block;
-    position: fixed;
+    position: sticky;
     bottom: 12px;
-    left: 5%;
+    margin: 12px auto 0;
     width: 90%;
     text-align: center;
   }
@@ -309,8 +356,21 @@ h2,
   color: #143c2d;
   white-space: nowrap;
 }
-.language-toggle:hover { background: #cef795; }
-html[lang="en"] .intro h1 { font-size: clamp(36px, 4.8vw, 68px); line-height: 1.12; }
-html[lang="en"] .lucide-arrow-left { transform: scaleX(-1); }
-html[lang="en"] .pay-mode button { padding-inline: 5px; }
-@media print { .language-toggle {display:none;} }
+.language-toggle:hover {
+  background: #cef795;
+}
+html[lang="en"] .intro h1 {
+  font-size: clamp(36px, 4.8vw, 68px);
+  line-height: 1.12;
+}
+html[lang="en"] .lucide-arrow-left {
+  transform: scaleX(-1);
+}
+html[lang="en"] .pay-mode button {
+  padding-inline: 5px;
+}
+@media print {
+  .language-toggle {
+    display: none;
+  }
+}
