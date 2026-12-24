@@ -7,9 +7,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useConfirmation } from "./confirmation";
 import { StaffForm, type StaffInput, type StaffRole } from "./staff";
 import { LogOut, ShieldCheck, History, Users } from "lucide-react";
+import {
+  OperationsPanel,
+  StaffRules,
+  type Control,
+  type Operations,
+} from "./operations";
 import { Team, type Employee, type EmployeeCommand } from "./team";
 import { AuditLog } from "./audit-log";
 import type { ProductCommand } from "./products";
+import type { StockExit, ExitCommand } from "./stock-exits";
 import type { CountCommand, StockCount } from "./stock-count";
 import { clearScreenFields, readDraft, saveDraft } from "./resume";
 import { BookOpen, Truck, Wallet } from "lucide-react";
@@ -67,6 +74,13 @@ export type Item = {
   category: string;
   unit: string;
   barcode: string;
+  aliases?: string[] | null;
+  plan?: {
+    wholesale: number | null;
+    minimum: number;
+    discount: number;
+    until: string | null;
+  } | null;
   price: number;
   stock: number;
   archived: boolean;
@@ -93,8 +107,15 @@ type BasketCommand =
     }
   | { basketAction: "resume" | "discard"; id: string };
 export type Snapshot = {
+  operations?: Operations | null;
   summary?: {
-    periods: { period: string; receipts: number }[];
+    periods: {
+      period: string;
+      receipts: number;
+      cardNet?: number;
+      tax?: number;
+      knownTax?: number;
+    }[];
     lines: (Invoice["lines"][number] & { period: string; card: boolean })[];
     sellers?: { seller: string; count: number; sales: number }[];
   };
@@ -109,6 +130,7 @@ export type Snapshot = {
   receipts: number;
   invoices: Invoice[];
   purchases: Purchase[];
+  exits: StockExit[];
   shifts: Shift[];
   demoOpening: number;
   accounts: Account[];
@@ -233,6 +255,20 @@ async function post(path: string, data?: unknown) {
   }
   if (res.status === 422) {
     const { code } = await res.json();
+    if (code === "restricted")
+      throw new Error(
+        tr(
+          "العملية دي غير متاحة لحسابك. راجع صاحب المحل.",
+          "Your account cannot perform this action.",
+        ),
+      );
+    if (code === "expired_stock")
+      throw new Error(
+        tr(
+          "الكمية الصالحة للبيع مش كفاية. راجع دفعات الصلاحية في المشتريات.",
+          "Insufficient unexpired stock. Check batches in Purchases.",
+        ),
+      );
     if (code === "credit_limit")
       throw new Error(
         tr(
@@ -259,6 +295,13 @@ async function post(path: string, data?: unknown) {
         "Check quantities and availability. You can hold up to 30 invoices.",
       ),
     );
+  if (res.status === 400 && path === "operations")
+    throw new Error(
+      tr(
+        "راجع الاسم والكمية والرصيد والورديات المفتوحة.",
+        "Check the name, quantity, available stock and open shifts.",
+      ),
+    );
   if (res.status === 400 && path === "stock-counts")
     throw new Error(
       tr(
@@ -274,20 +317,25 @@ async function post(path: string, data?: unknown) {
               "راجع حالة الوردية والمبلغ ووصف الحركة.",
               "Check the shift, amount and description.",
             )
-          : path === "purchases"
+          : path === "stock-exits"
             ? tr(
-                "راجع الأصناف والتكلفة والمدفوع. رقم الفاتورة لازم يكون فريد عند المورد.",
-                "Check products, cost and payment. Each supplier invoice number must be unique for that supplier.",
+                "راجع رصيد الدفعة والكمية والتكلفة وحالة الوردية.",
+                "Check batch stock, quantity, cost and shift.",
               )
-            : path === "products"
+            : path === "purchases"
               ? tr(
-                  "راجع بيانات الصنف والباركود وحد الأصناف.",
-                  "Check product details, barcode and catalog limit.",
+                  "راجع الأصناف والتكلفة والمدفوع. رقم الفاتورة لازم يكون فريد عند المورد.",
+                  "Check products, cost and payment. Each supplier invoice number must be unique for that supplier.",
                 )
-              : tr(
-                  "راجع اسم الحساب ورقم الفاتورة والمبلغ. الاسم ورقم الفاتورة لازم يكونوا غير مكررين في نفس الحساب.",
-                  "Check the account name, invoice number and amount. Avoid duplicate names and invoice numbers.",
-                )
+              : path === "products"
+                ? tr(
+                    "راجع بيانات الصنف والباركود وحد الأصناف.",
+                    "Check product details, barcode and catalog limit.",
+                  )
+                : tr(
+                    "راجع اسم الحساب ورقم الفاتورة والمبلغ. الاسم ورقم الفاتورة لازم يكونوا غير مكررين في نفس الحساب.",
+                    "Check the account name, invoice number and amount. Avoid duplicate names and invoice numbers.",
+                  )
         : [409, 401].includes(res.status)
           ? tr(
               "الجلسة انتهت أو البيانات اتغيّرت. حدّث البيانات قبل المتابعة.",
@@ -337,6 +385,7 @@ function Register() {
   const [limit, show] = useState(24);
   const [notice, notify] = useState("");
   // 0 is an immediate sale, null is credit awaiting account selection.
+  const [split, setSplit] = useState<string | null>(null);
   const [card, setCard] = useState(false);
   const [buyer, setBuyer] = useState<number | null>(0);
   const [paid, setPaid] = useState("");
@@ -351,6 +400,7 @@ function Register() {
       action.reset();
     setBuyer(id);
     setCard(false);
+    setSplit(null);
     setPaid("");
     setDue("");
     notify("");
@@ -398,6 +448,13 @@ function Register() {
           }
           useCart.setState({ quantities: valid });
           setBuyer(next.role === "cashier" ? 0 : draft.buyer);
+          setSplit(
+            next.role !== "cashier" &&
+              draft.card &&
+              typeof draft.split === "string"
+              ? draft.split
+              : null,
+          );
           setCard(
             next.role !== "cashier" && draft.buyer === 0 && draft.card === true,
           );
@@ -455,6 +512,7 @@ function Register() {
         lowOnly,
         buyer,
         card,
+        split,
         paid,
         due,
       });
@@ -468,17 +526,49 @@ function Register() {
     lowOnly,
     buyer,
     card,
+    split,
     paid,
     due,
   ]);
   const items = data?.items.filter((i) => !i.archived) ?? [];
   const categories = [...new Set(items.map((i) => i.category))];
-  const rows = items.filter((i) => quantities[i.sku] > 0);
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Africa/Cairo",
+  }).format(new Date());
+  function priceFor(i: Item, n: number) {
+    const p = i.plan;
+    if (!p) return i.price;
+    const retail = Math.round(i.price * 100);
+    return (
+      Math.min(
+        retail,
+        p.wholesale && n >= p.minimum ? Math.round(p.wholesale * 100) : retail,
+        !p.until || p.until >= today
+          ? Math.round((retail * (100 - p.discount)) / 100)
+          : retail,
+      ) / 100
+    );
+  }
+  const rows = items
+    .filter((i) => quantities[i.sku] > 0)
+    .map((i) => ({
+      ...i,
+      original: i.price,
+      price: priceFor(i, quantities[i.sku]),
+    }));
   const total =
     rows.reduce(
       (n, i) => n + Math.round(i.price * 100) * quantities[i.sku],
       0,
     ) / 100;
+  const mixed = card && split !== null;
+  const invalidSplit =
+    mixed &&
+    !(
+      Number(split) > 0 &&
+      Number(split) < total &&
+      /^\d+(?:\.\d{1,2})?$/.test(split)
+    );
   const credit = buyer !== 0;
   const buyers = data?.accounts.filter((a) => a.kind !== "supplier") ?? [];
   const selectedBuyer = buyers.find((a) => a.id === buyer);
@@ -496,7 +586,7 @@ function Register() {
   const filtered = items.filter(
     (i) =>
       (!category || category === i.category) &&
-      [i.name, i.sku, i.barcode].some((s) =>
+      [i.name, i.sku, i.barcode, ...(i.aliases ?? [])].some((s) =>
         s.toLowerCase().includes(query.trim().toLowerCase()),
       ),
   );
@@ -506,12 +596,14 @@ function Register() {
         | "start"
         | "reset"
         | "sales"
+        | Control
         | BasketCommand
         | Refund
         | Command
         | ProductCommand
         | CountCommand
         | CashCommand
+        | ExitCommand
         | PurchaseCommand,
     ) => {
       if (kind === "reset") await post("reset");
@@ -532,19 +624,23 @@ function Register() {
       const res =
         typeof kind === "object"
           ? await post(
-              "basketAction" in kind
-                ? "baskets"
-                : "reason" in kind
-                  ? "stock-counts"
-                  : "cashAction" in kind
-                    ? "cash"
-                    : "supplierId" in kind
-                      ? "purchases"
-                      : "operation" in kind
-                        ? "products"
-                        : "action" in kind
-                          ? "accounts"
-                          : "returns",
+              "control" in kind
+                ? "operations"
+                : "basketAction" in kind
+                  ? "baskets"
+                  : "exitKind" in kind
+                    ? "stock-exits"
+                    : "reason" in kind
+                      ? "stock-counts"
+                      : "cashAction" in kind
+                        ? "cash"
+                        : "supplierId" in kind
+                          ? "purchases"
+                          : "operation" in kind
+                            ? "products"
+                            : "action" in kind
+                              ? "accounts"
+                              : "returns",
               {
                 ...kind,
                 version: data?.version,
@@ -554,6 +650,8 @@ function Register() {
             ? await post("sales", {
                 changedItemsOnly: persistent,
                 card,
+                cardPart: mixed ? Number(split) : 0,
+                expectedTotal: total,
                 ...(buyer
                   ? { accountId: buyer, paid: Number(paid), due: due || null }
                   : {}),
@@ -615,9 +713,14 @@ function Register() {
       }
       notify(
         kind === "sales"
-          ? (card
-              ? tr("تم تسجيل البيع بالبطاقة بقيمة ", "Card sale recorded for ")
-              : tr("تم البيع بقيمة ", "Sale completed for ")) +
+          ? (mixed
+              ? tr("تم تسجيل البيع المختلط بقيمة ", "Split sale recorded for ")
+              : card
+                ? tr(
+                    "تم تسجيل البيع بالبطاقة بقيمة ",
+                    "Card sale recorded for ",
+                  )
+                : tr("تم البيع بقيمة ", "Sale completed for ")) +
               money(total) +
               (selectedBuyer
                 ? tr(" • آجل باسم ", " • On credit for ") +
@@ -885,7 +988,7 @@ function Register() {
                 {tr("· تسجيل الخروج", "· Sign out")}
               </button>
             ))}
-          {data && !cashier && !persistent && (
+          {data && (data.role === "demo" || data.team) && !persistent && (
             <button
               disabled={busy}
               className="reset"
@@ -1077,15 +1180,24 @@ function Register() {
                   : tr("جاري تحميل التقرير…", "Loading report…")}
               </p>
             ) : view === 8 && data.team ? (
-              <Team
-                sellers={
-                  needsSummary ? (summary.data?.sellers ?? []) : undefined
-                }
-                employees={data.team}
-                invoices={data.invoices}
-                busy={busy}
-                submit={manageEmployee}
-              />
+              <>
+                <StaffRules
+                  data={data}
+                  busy={busy}
+                  submit={(cmd, done) =>
+                    action.mutate(cmd, { onSuccess: () => done?.() })
+                  }
+                />
+                <Team
+                  sellers={
+                    needsSummary ? (summary.data?.sellers ?? []) : undefined
+                  }
+                  employees={data.team}
+                  invoices={data.invoices}
+                  busy={busy}
+                  submit={manageEmployee}
+                />
+              </>
             ) : view === 7 && data.auditEnabled && !cashier ? (
               <AuditLog
                 load={async () => {
@@ -1098,15 +1210,24 @@ function Register() {
                 }}
               />
             ) : view === 6 ? (
-              <CashDesk
-                drawers={data.drawers}
-                shifts={data.shifts}
-                demoOpening={data.demoOpening}
-                busy={busy}
-                submit={(command, done) =>
-                  action.mutate(command, { onSuccess: () => done() })
-                }
-              />
+              <>
+                <OperationsPanel
+                  data={data}
+                  busy={busy}
+                  submit={(cmd, done) =>
+                    action.mutate(cmd, { onSuccess: () => done?.() })
+                  }
+                />
+                <CashDesk
+                  drawers={data.drawers}
+                  shifts={data.shifts}
+                  demoOpening={data.demoOpening}
+                  busy={busy}
+                  submit={(command, done) =>
+                    action.mutate(command, { onSuccess: () => done() })
+                  }
+                />
+              </>
             ) : view === 5 ? (
               <Purchases
                 items={data.items}
@@ -1117,6 +1238,10 @@ function Register() {
                 }
                 suppliers={data.accounts.filter((a) => a.kind === "supplier")}
                 purchases={data.purchases}
+                exits={data.exits ?? []}
+                postExit={(command, done) =>
+                  action.mutate(command, { onSuccess: () => done() })
+                }
                 busy={busy}
                 create={(name, done) =>
                   action.mutate(
@@ -1281,7 +1406,7 @@ function Register() {
                                 : tr("قطعة", "pc")}
                             </small>
                             <b>
-                              {money(i.price)} <Plus size={19} />
+                              {money(priceFor(i, 1))} <Plus size={19} />
                             </b>
                           </button>
                         );
@@ -1314,6 +1439,7 @@ function Register() {
                             disabled={
                               busy ||
                               !!action.error ||
+                              mixed ||
                               data.baskets.length >= 30 ||
                               (credit && (!selectedBuyer || invalidDeposit))
                             }
@@ -1491,7 +1617,14 @@ function Register() {
                             >
                               <Plus size={15} />
                             </button>
-                            <b className="ms-auto">{money(n * i.price)}</b>
+                            <b className="ms-auto">
+                              {i.original > i.price && (
+                                <del className="block text-xs opacity-60">
+                                  {money(n * i.original)}
+                                </del>
+                              )}
+                              {money(n * i.price)}
+                            </b>
                           </div>
                         </div>
                       );
@@ -1536,6 +1669,48 @@ function Register() {
                             {tr(" آجل", " Credit")}
                           </button>
                         </div>
+                        {card && (
+                          <div className="split-sale">
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={mixed}
+                                disabled={busy}
+                                onChange={(e) =>
+                                  setSplit(e.target.checked ? "" : null)
+                                }
+                              />
+                              {tr(
+                                " تقسيم بين نقدي وبطاقة",
+                                " Split cash and card",
+                              )}
+                            </label>
+                            {mixed && (
+                              <>
+                                <label>
+                                  {tr("مبلغ البطاقة", "Card amount")}
+                                  <input
+                                    disabled={busy}
+                                    type="number"
+                                    step=".01"
+                                    min=".01"
+                                    value={split ?? ""}
+                                    onChange={(e) => setSplit(e.target.value)}
+                                  />
+                                </label>
+                                <strong>
+                                  {invalidSplit
+                                    ? tr(
+                                        "أدخل مبلغًا أقل من الإجمالي وأكبر من صفر",
+                                        "Enter a positive amount below the total",
+                                      )
+                                    : tr("نقدي ", "Cash ") +
+                                      money(total - Number(split))}
+                                </strong>
+                              </>
+                            )}
+                          </div>
+                        )}
                         {credit && (
                           <>
                             <strong>
@@ -1748,6 +1923,7 @@ function Register() {
                         !rows.length ||
                         busy ||
                         !!action.error ||
+                        invalidSplit ||
                         (credit &&
                           (!selectedBuyer || invalidDeposit || exceedsLimit))
                       }
@@ -1764,11 +1940,18 @@ function Register() {
                                   "تأكد من نجاح دفع ",
                                   "Confirm the payment of ",
                                 ) +
-                                money(total) +
-                                tr(
-                                  " على الجهاز الخارجي. التسجيل هنا لا يسحب من البطاقة ولا يغيّر درج النقدية.",
-                                  " on the external terminal. Recording it here does not charge the card or change drawer cash.",
-                                ),
+                                money(mixed ? Number(split) : total) +
+                                (mixed
+                                  ? tr(
+                                      " على جهاز البطاقة واستلام ",
+                                      " on the terminal and collect ",
+                                    ) +
+                                    money(total - Number(split)) +
+                                    tr(" نقدًا", " in cash")
+                                  : tr(
+                                      " على الجهاز الخارجي. التسجيل هنا لا يسحب من البطاقة ولا يغيّر درج النقدية.",
+                                      " on the external terminal. Recording it here does not charge the card or change drawer cash.",
+                                    )),
                               label: tr("تأكيد تسجيل الدفع", "Confirm payment"),
                               accept: () => action.mutate("sales"),
                             })
@@ -1777,7 +1960,9 @@ function Register() {
                     >
                       {card ? <CreditCard /> : <Banknote />}{" "}
                       {card
-                        ? tr("تسجيل البيع بالبطاقة", "Record card sale")
+                        ? mixed
+                          ? tr("تسجيل الدفع المختلط", "Record split payment")
+                          : tr("تسجيل البيع بالبطاقة", "Record card sale")
                         : credit
                           ? tr("إتمام البيع الآجل", "Complete credit sale")
                           : tr("إتمام البيع النقدي", "Complete cash sale")}

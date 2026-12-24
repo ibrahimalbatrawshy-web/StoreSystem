@@ -80,6 +80,7 @@ api.AddEndpointFilter(async (ctx, next) =>
     }
     catch (CashRejectedException ex) { return Results.UnprocessableEntity(new { code = ex.Message }); }
     catch (CreditLimitExceededException) { return Results.UnprocessableEntity(new { code = "credit_limit" }); }
+    catch (ExpiredStockException) { return Results.UnprocessableEntity(new { code = "expired_stock" }); }
     catch (Exception ex) when (workspace != null)
     {
         session.Revoke();
@@ -119,6 +120,7 @@ if (workspace != null)
         return Results.Ok(rows);
     }).WithMetadata(new Permission(Access.History));
 
+api.MapPost("/operations", (HttpContext ctx, StoreCommand input) => Current(ctx).Configure(input));
 api.MapPost("/audit", (HttpContext ctx) => Results.Ok(Current(ctx).Audit.Read()));
 
 api.MapPost("/start", (HttpContext ctx) => Current(ctx).View(Current(ctx).Store.Read()))
@@ -132,6 +134,7 @@ api.MapPost("/staff/logout", (HttpContext ctx) => Current(ctx).Logout(ctx))
     .WithMetadata(new Permission(Access.Logout));
 if (workspace == null) api.MapPost("/reset", (HttpContext ctx) =>
 {
+    if(!Current(ctx).MayReset) return Results.Json(new {code="restricted"},statusCode:422);
     Current(ctx).Reset();
     return Results.NoContent();
 });
@@ -174,6 +177,12 @@ api.MapPost("/stock-counts", (HttpContext ctx, StockCountCommand command) =>
 {
     var session = Current(ctx);
     if (session.Store.CountStock(command) is { } snapshot) return session.View(snapshot);
+    return session.Store.Read().Version != command.Version ? Results.Conflict() : Results.BadRequest();
+});
+api.MapPost("/stock-exits", (HttpContext ctx, ExitCommand command) =>
+{
+    var session = Current(ctx);
+    if (session.Store.Exit(command) is { } snapshot) return session.View(snapshot);
     return session.Store.Read().Version != command.Version ? Results.Conflict() : Results.BadRequest();
 });
 api.MapPost("/purchases", (HttpContext ctx, PurchaseCommand command) =>

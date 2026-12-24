@@ -11,8 +11,10 @@ namespace StoreManagement.Persistence.Application.Services;
 public sealed record Earnings(decimal Sales, decimal Returns, decimal Cost, decimal Expenses, int MissingCosts)
 {
     public decimal NetSales => Sales - Returns;
-    public decimal? Gross => MissingCosts == 0 ? NetSales - Cost : null;
-    public decimal? Net => Gross - Expenses;
+    public decimal IncludedTax { get; init; }
+    public decimal? Gross => MissingCosts == 0 ? NetSales - IncludedTax - Cost : null;
+    public decimal WriteOffs { get; init; }
+    public decimal? Net => Gross - Expenses - WriteOffs;
 }
 
 public sealed record DebtItem(bool Supplier, string Name, string Number, DateTime Issued, DateTime? Due, decimal Balance)
@@ -43,9 +45,33 @@ public sealed class BusinessReportService(IDbContextFactory<StoreDbContext> fact
                 Unknown = g.Count(l => !l.CostAtReturn.HasValue) }).SingleOrDefaultAsync();
         var expenses = await db.Expenses.Where(e => e.Status == ExpenseStatus.Posted &&
             e.ExpenseDateUtc >= start && e.ExpenseDateUtc < end).SumAsync(e => e.Amount);
+        var losses = await db.StockAdjustmentDocuments.Where(d =>
+            d.Status == Domain.Inventory.InventoryDocumentStatus.Posted && d.PostedAtUtc >= start && d.PostedAtUtc < end &&
+            (d.ReasonCode == Domain.Inventory.StockAdjustmentReason.Damage ||
+             d.ReasonCode == Domain.Inventory.StockAdjustmentReason.Expiry ||
+             d.ReasonCode == Domain.Inventory.StockAdjustmentReason.Loss))
+            .SelectMany(d => d.Lines).Where(l => l.QuantityDeltaBase < 0)
+            .SumAsync(l => -l.QuantityDeltaBase * (l.UnitCostBase ?? 0m));
+        // Reverse only the tax on refunds posted in this period, at the original rate.
+        var taxable=await (from invoice in db.SalesInvoices
+            join entry in db.AuditEntries on invoice.InvoiceNumber equals entry.EntityId
+            where entry.EntityName=="Desktop" && entry.Action=="Sale" && entry.NewValuesJson!=null &&
+                invoice.InvoiceDateUtc<end && (invoice.Status==SalesDocumentStatus.Posted || invoice.Status==SalesDocumentStatus.Returned)
+                && (invoice.InvoiceDateUtc>=start || returns.Any(r=>r.OriginalSalesInvoiceId==invoice.Id))
+            select new { invoice.GrandTotal,invoice.InvoiceDateUtc,entry.NewValuesJson,
+                Previous=db.SalesReturns.Where(r=>r.Status==SalesDocumentStatus.Posted && r.OriginalSalesInvoiceId==invoice.Id && r.CreatedAtUtc<start)
+                    .Sum(r=>(decimal?)r.GrandTotal)??0,
+                Current=returns.Where(r=>r.OriginalSalesInvoiceId==invoice.Id).Sum(r=>(decimal?)r.GrandTotal)??0
+            }).ToListAsync();
+        var tax=taxable.Sum(i=>
+        {
+            var profile=System.Text.Json.JsonSerializer.Deserialize<Domain.StoreProfile>(i.NewValuesJson!)!;
+            var before=i.GrandTotal-i.Previous;
+            return profile.Included(before-i.Current)-(i.InvoiceDateUtc<start?profile.Included(before):0);
+        });
         return new Earnings(await sales.SumAsync(i => i.GrandTotal), await returns.SumAsync(r => r.GrandTotal),
             decimal.Round((sold?.Cost ?? 0) - (restored?.Cost ?? 0), 2), expenses,
-            (sold?.Unknown ?? 0) + (restored?.Unknown ?? 0));
+            (sold?.Unknown ?? 0) + (restored?.Unknown ?? 0)) { IncludedTax=tax, WriteOffs = decimal.Round(losses, 2) };
     }
 
     public async Task<List<DebtItem>> OpenInvoicesAsync(bool arabic)
@@ -63,9 +89,9 @@ public sealed class BusinessReportService(IDbContextFactory<StoreDbContext> fact
                 Balance = i.GrandTotal - i.PaidTotal - db.SalesReturns.Where(r => r.OriginalSalesInvoiceId == i.Id &&
                     r.Status == SalesDocumentStatus.Posted).Sum(r => r.GrandTotal)
             }).ToListAsync();
-        var vendors = await (from i in db.PurchaseInvoices
+        var vendors = await (from i in db.SupplierDues()
             join s in db.Suppliers on i.SupplierId equals s.Id
-            where i.Status == PurchaseDocumentStatus.Posted && i.GrandTotal > i.PaidTotal
+            where i.GrandTotal > i.PaidTotal
             select new { Name = arabic ? s.NameAr ?? s.Name : s.Name, i.InvoiceNumber, i.InvoiceDateUtc,
                 i.DueDateUtc, Balance = i.GrandTotal - i.PaidTotal }).ToListAsync();
         return buyers.Where(b => b.Balance > 0).Select(b => new DebtItem(false, b.Name, b.InvoiceNumber,

@@ -18,6 +18,20 @@ internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
     private static readonly string Read = Script("Read");
     private static readonly string Write = Script("Write");
 
+    public async Task EnsureLots()
+    {
+        await using var cmd = new SqlCommand("""
+            IF COL_LENGTH('dbo.WebPurchaseLines','Pack') IS NULL
+                ALTER TABLE dbo.WebPurchaseLines ADD Pack int NOT NULL DEFAULT 1 CHECK(Pack BETWEEN 1 AND 10000),
+                    Batch nvarchar(50), Expiry date, Remaining decimal(18,3) CHECK(Remaining>=0);
+            IF OBJECT_ID('dbo.WebStockExits','U') IS NULL
+                CREATE TABLE dbo.WebStockExits(Number int PRIMARY KEY, [At] datetimeoffset(7) NOT NULL,
+                    ExitKind varchar(16) NOT NULL, Sku nvarchar(64) NOT NULL, Quantity decimal(18,3) NOT NULL,
+                    [Value] decimal(19,2) NOT NULL, PurchaseNumber int, Note nvarchar(120), Cash decimal(19,2) NOT NULL);
+            """,db,tx);
+        await cmd.ExecuteNonQueryAsync();
+    }
+
     public async Task Create()
     {
         await using var cmd = new SqlCommand(Schema, db, tx);
@@ -26,6 +40,9 @@ internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
 
     public async Task<Snapshot> Load(Snapshot snapshot)
     {
+        await using var settings = new SqlCommand("SELECT ControlJson FROM dbo.WebStore WHERE Id=1",db,tx);
+        if(await settings.ExecuteScalarAsync() is string json)
+            snapshot=snapshot with { Operations=JsonSerializer.Deserialize<StoreOperations>(json) ?? throw new InvalidDataException() };
         await using var cmd = new SqlCommand(Read, db, tx);
         await using var reader = await cmd.ExecuteReaderAsync();
         async Task<T[]> Rows<T>()
@@ -41,12 +58,18 @@ internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
             Purchases = await Rows<Purchase>(),
             StockCounts = await Rows<StockCount>(),
             Baskets = await Rows<HeldBasket>(),
-            Shifts = await Rows<DemoShift>()
+            Shifts = await Rows<DemoShift>(), Exits = await Rows<StockExit>()
         };
     }
 
     public async Task Save(Snapshot? prior, Snapshot next, DemoSession.Employee[]? employees, IEnumerable<AuditEntry> events)
     {
+        if(prior?.Operations != next.Operations)
+        {
+            await using var settings = new SqlCommand("UPDATE dbo.WebStore SET ControlJson=@json WHERE Id=1",db,tx);
+            settings.Parameters.Add("@json",SqlDbType.NVarChar,-1).Value=JsonSerializer.Serialize(next.Operations,SqlWorkspace.Json);
+            await settings.ExecuteNonQueryAsync();
+        }
         await using var cmd = new SqlCommand(Write, db, tx);
         void Parameter(string key, object? value) =>
             cmd.Parameters.Add(key, SqlDbType.NVarChar, -1).Value = value is null ? DBNull.Value :
@@ -61,6 +84,10 @@ internal sealed class SqlOperations(SqlConnection db, SqlTransaction tx)
         var offset = prior?.Purchases.Length ?? 0;
         cmd.Parameters.Add("@offset", SqlDbType.Int).Value = offset;
         Parameter("@purchases", next.Purchases.Skip(offset));
+        Parameter("@exits", next.Exits.Skip(prior?.Exits.Length ?? 0));
+        Parameter("@lotChanges", next.Purchases.Take(offset)
+            .Select((p,i) => (p,i)).Where(x => !ReferenceEquals(x.p,prior!.Purchases[x.i]))
+            .SelectMany(x => x.p.Lines.Select((l,j) => new { PurchaseId=x.i+1, Position=j, l.Remaining })));
         Parameter("@counts", next.StockCounts.Skip(prior?.StockCounts.Length ?? 0));
 
         Parameter("@accounts", next.Accounts.Where(a => !ReferenceEquals(a, prior?.Accounts.ElementAtOrDefault(a.Id-1)))

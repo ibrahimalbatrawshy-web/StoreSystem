@@ -19,6 +19,9 @@ type Line = {
 };
 export type Invoice = {
   card: boolean;
+  cardPart?: number;
+  profile?: { name: string; rate: number } | null;
+  tax?: number;
   soldBy: string | null;
   number: number;
   createdAt: string;
@@ -74,6 +77,7 @@ export function Invoices({
   const [query, search] = useScreenField<string>("invoiceSearch", "");
   const [mode, filter] = useScreenField<string>("invoiceMode", "all");
   const owner = (i: Invoice) => {
+    if (i.cardPart) return tr("نقدي + بطاقة", "Cash + card");
     if (!i.accountId) return i.card ? tr("بطاقة", "Card") : tr("نقدي", "Cash");
     const kind = accounts.find((a) => a.id === i.accountId)?.kind;
     return (
@@ -117,7 +121,7 @@ export function Invoices({
                 ? i.outstanding > 0
                 : mode === "card"
                   ? i.card
-                  : !i.accountId && !i.card),
+                  : !i.accountId && (!i.card || !!i.cardPart)),
         )
         .filter((i) =>
           [
@@ -312,8 +316,23 @@ function Details({
       0,
     ) / 100;
   const offset = Math.min(invoice.outstanding, amount);
-  const explanation =
-    offset > 0
+  const cashBack = invoice.cardPart
+    ? Math.max(
+        0,
+        Math.min(
+          Math.round(amount * 100),
+          Math.round(
+            (invoice.total - invoice.cardPart - invoice.refunded) * 100,
+          ),
+        ),
+      ) / 100
+    : 0;
+  const explanation = invoice.cardPart
+    ? tr("رد نقدي ", "Cash refund ") +
+      cash(cashBack) +
+      tr(" • للبطاقة ", " • to card ") +
+      cash(amount - cashBack)
+    : offset > 0
       ? tr("خصم ", "Deduct ") +
         cash(offset) +
         tr(" من الآجل", " from the balance") +
@@ -327,7 +346,7 @@ function Details({
         (invoice.card ? tr(" للبطاقة", " to card") : "");
   function confirmRefund() {
     const message =
-      (invoice.card
+      (invoice.card && amount > cashBack
         ? tr(
             "بعد تأكيد الرد على جهاز الدفع الخارجي، هل تريد تسجيل ",
             "After confirming the refund on the external terminal, record ",
@@ -448,13 +467,30 @@ function Details({
         );
       })}
       <div className="flex justify-between">
+        {invoice.profile?.name && <strong>{invoice.profile.name}</strong>}
         {tr("إجمالي البيع ", "Gross sales ")}
         <b>{cash(invoice.total)}</b>
+        {!!invoice.cardPart && (
+          <small>
+            {tr("نقدي ", "Cash ")}
+            {cash(invoice.total - invoice.cardPart)} • {tr("بطاقة ", "Card ")}
+            {cash(invoice.cardPart)}
+          </small>
+        )}
       </div>
       <div className="flex justify-between">
         {tr("قيمة المرتجعات ", "Returns ")}
         <b>{cash(invoice.refunded)}</b>
       </div>
+      {!!invoice.profile?.rate && (
+        <div className="flex justify-between">
+          <span>
+            {tr("ضريبة ضمن الصافي", "Tax included in net")}{" "}
+            {invoice.profile.rate}%
+          </span>
+          <b>{cash(invoice.tax ?? 0)}</b>
+        </div>
+      )}
       <div className="total mt-3">
         {tr("الصافي ", "Net ")}
         <b>{cash(invoice.total - invoice.refunded)}</b>

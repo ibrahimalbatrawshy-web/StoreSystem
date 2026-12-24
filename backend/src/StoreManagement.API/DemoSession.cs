@@ -86,6 +86,14 @@ internal sealed class DemoSession(Item[] seed, bool persistent = false)
         }
         if (ticket == null || ctx.Request.Cookies[Token] != ticket)
             return Results.Json(new { locked = true }, statusCode: 401);
+        var operation=context.Arguments.Select(arg=>arg switch
+        {
+            Order => "sale", Refund => "return", ProductCommand => "catalog", PurchaseCommand => "purchase",
+            StockCountCommand or ExitCommand => "stock", CashCommand => "cash", AccountCommand => "accounts",
+            StoreCommand {Control:"transfer"} => "transfer", _=>null
+        }).FirstOrDefault(k=>k!=null);
+        if(EmployeeName!=Owner && operation!=null && Store.Read().Operations.Rules.Any(r=>r.Employee==EmployeeName && r.Blocked.Contains(operation)))
+            return Results.Json(new {code="restricted"},statusCode:422);
         if (Role == "manager" || access is Access.Start or Access.Logout or Access.History) return null;
         if (access == Access.Sale && context.Arguments.OfType<Order>().SingleOrDefault() is { AccountId: null, Card: false })
             return null;
@@ -93,6 +101,15 @@ internal sealed class DemoSession(Item[] seed, bool persistent = false)
     }
 
     private static bool Valid(string? s) => s is { Length: >= 8 and <= 128 } && !string.IsNullOrWhiteSpace(s);
+
+    public IResult Configure(StoreCommand input)
+    {
+        if(Role!="demo" && EmployeeName!=Owner && input.Control!="transfer")
+            return Results.Json(new {code="restricted"},statusCode:422);
+        if(input.Control=="rules" && !employees.Values.Any(e=>e.Name==input.Name && e.Name!=Owner)) return Results.BadRequest();
+        if(input.Version!=Store.Read().Version) return Results.Conflict();
+        return Store.Configure(input,EmployeeName) is { } state ? View(state) : Results.BadRequest();
+    }
 
     public IResult Manage(EmployeeCommand input)
     {
@@ -206,9 +223,12 @@ internal sealed class DemoSession(Item[] seed, bool persistent = false)
         return Results.NoContent();
     }
 
+    public bool MayReset => Role=="demo" || EmployeeName==Owner;
+
     public void Reset()
     {
-        Store = new DemoStore(seed);
+        var rules=Store.Read().Operations.Rules;
+        Store = new DemoStore(new Snapshot(Guid.NewGuid(),seed,0,[],[]) {Operations=new StoreOperations{Rules=rules}});
         Audit.Reset(Role);
     }
 
@@ -218,7 +238,7 @@ internal sealed class DemoSession(Item[] seed, bool persistent = false)
         if (Role == "cashier")
         {
             var invoices = snapshot.Invoices.Where(i => i.SoldBy == EmployeeName && i.SoldAs == "cashier")
-                .Select(i => i with { Lines = i.Lines.Select(l => l with { UnitCost = null }).ToArray() }).ToArray();
+                .Select(i => i with { Lines = i.Lines.Select(l => l with { UnitCost = null, Allocations = null }).ToArray() }).ToArray();
             var totals = CashierSales.GetValueOrDefault(EmployeeName!);
             var pending = invoices.Where(i => i.Number > LastSavedNumber).ToArray();
             receipts = persistent ? totals.Receipts + pending.Length : invoices.Length;
@@ -226,7 +246,7 @@ internal sealed class DemoSession(Item[] seed, bool persistent = false)
             {
                 Items = snapshot.Items.Where(i => !i.Archived)
                     .Select(i => i with { LastCost = null, OpeningCost = null }).ToArray(),
-                Accounts = [], Purchases = [], Shifts = [], StockCounts = [], Baskets = [], Invoices = invoices,
+                Accounts = [], Purchases = [], Exits = [], Shifts = [], StockCounts = [], Baskets = [], Invoices = invoices,
                 Sales = persistent ? totals.Net + pending.Sum(i => i.Total - i.Refunded) : invoices.Sum(i => i.Total - i.Refunded)
             };
         }
@@ -236,8 +256,9 @@ internal sealed class DemoSession(Item[] seed, bool persistent = false)
         }).ToArray() : null;
         if (persistent && snapshot.Invoices.Length > SqlSales.Window)
             snapshot = snapshot with { Invoices = snapshot.Invoices[^SqlSales.Window..] };
-        return Results.Ok(new { role = Role, EmployeeName, team, drawers = Role == "manager" ? Drawers : [], auditEnabled = Role != "cashier", snapshot.Version, snapshot.Items, snapshot.Sales, receipts,
-            snapshot.Invoices, snapshot.Purchases, snapshot.Accounts, snapshot.Shifts, snapshot.StockCounts, snapshot.Baskets, snapshot.DemoOpening });
+        var operations=Role=="cashier"?null:EmployeeName==Owner||Role=="demo"?snapshot.Operations:snapshot.Operations with {Rules=[]};
+        return Results.Ok(new { operations, role = Role, EmployeeName, team, drawers = Role == "manager" ? Drawers : [], auditEnabled = Role != "cashier", snapshot.Version, snapshot.Items, snapshot.Sales, receipts,
+            snapshot.Invoices, snapshot.Purchases, snapshot.Exits, snapshot.Accounts, snapshot.Shifts, snapshot.StockCounts, snapshot.Baskets, snapshot.DemoOpening });
     }
 }
 

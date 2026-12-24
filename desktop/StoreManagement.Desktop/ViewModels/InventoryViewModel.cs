@@ -59,6 +59,7 @@ public sealed class InventoryViewModel : ViewModelBase
             "PurchaseReturn" => ar ? "مرتجع شراء" : "Purchase return",
             "Adjustment" => ar ? "تسوية" : "Adjustment",
             "StockCountVariance" => ar ? "فرق جرد" : "Count variance",
+            "Transfer" => ar ? "تحويل مخزني" : "Warehouse transfer",
             "Reversal" => ar ? "عكس حركة" : "Reversal",
             _ => type
         };

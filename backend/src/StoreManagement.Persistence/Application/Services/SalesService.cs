@@ -51,7 +51,7 @@ public sealed class SalesService : ISalesService
                 return Result.Failure<PostedSaleDto>(new EntityNotFoundException(nameof(PaymentMethod), request.PaymentMethodId).Message, "NOT_FOUND");
 
             if (!_auth.IsInRole(AppRole.Manager) &&
-                (paymentMethod.MethodType != PaymentMethodType.Cash || request.CustomerId.HasValue))
+                (paymentMethod.MethodType != PaymentMethodType.Cash || request.CardPart != 0 || request.CustomerId.HasValue))
                 return Result.Failure<PostedSaleDto>("Cash sales only.", "NOT_AUTHORIZED");
 
             var isCredit = paymentMethod.MethodType == PaymentMethodType.CustomerCredit;
@@ -82,6 +82,8 @@ public sealed class SalesService : ISalesService
                     openSession?.Id);
 
                 var lineBalances = new List<(SalesInvoiceLine Line, StockBalance Balance, Domain.Catalog.Product Product)>();
+                var plans = await ProductService.PlansAsync(db,request.Items.Select(i => i.ProductUnitId).ToArray());
+                var checkedUnits = new Dictionary<long,decimal>();
 
                 foreach (var item in request.Items)
                 {
@@ -104,11 +106,16 @@ public sealed class SalesService : ISalesService
                     }
 
                     var neededBase = productUnit.ToBaseQuantity(item.Quantity);
-                    if (!product.AllowNegativeStock && balance.AvailableBase < neededBase)
-                        return Result.Failure<PostedSaleDto>(new InsufficientStockException(product.Name, balance.AvailableBase, neededBase).Message, "INSUFFICIENT_STOCK");
+                    checkedUnits[product.Id] = checkedUnits.GetValueOrDefault(product.Id) + neededBase;
+                    var expired = await LotService.ExpiredAsync(db,warehouse.Id,product.Id);
+                    if ((!product.AllowNegativeStock || expired > 0) && balance.AvailableBase - expired < checkedUnits[product.Id])
+                        return Result.Failure<PostedSaleDto>(new InsufficientStockException(product.Name, balance.AvailableBase - expired, checkedUnits[product.Id]).Message, "INSUFFICIENT_STOCK");
 
-                    if (!_auth.IsInRole(AppRole.Manager) && (!product.IsActive || !productUnit.IsActive ||
-                        productUnit.ProductId != product.Id || productUnit.DefaultRetailPrice != item.UnitPrice))
+                    var retail = productUnit.DefaultRetailPrice ?? 0;
+                    var plan = plans.GetValueOrDefault(productUnit.Id);
+                    var expected = plan?.Price(retail,item.Quantity,Domain.Catalog.SellingPlan.Today) ?? retail;
+                    if (!product.IsActive || !productUnit.IsActive || productUnit.ProductId != product.Id ||
+                        ((!_auth.IsInRole(AppRole.Manager) || plan != null || item.Retail != null) && expected != item.UnitPrice))
                         return Result.Failure<PostedSaleDto>("Check the product and current retail price.", "INVALID_PRICE");
 
                     var invLine = invoice.AddLine(product, productUnit, item.Quantity, item.UnitPrice, costAtSale: balance.AverageCostBase);
@@ -125,6 +132,12 @@ public sealed class SalesService : ISalesService
                     return Result.Failure<PostedSaleDto>("Invalid credit deposit.", "INVALID_DEPOSIT");
 
                 var payAmount = Math.Min(request.TenderAmount, invoice.GrandTotal);
+                var card = request.CardPart == 0 ? null : await db.PaymentMethods.SingleOrDefaultAsync(m =>
+                    m.IsActive && m.Code == "CARD" && m.MethodType == PaymentMethodType.Card && !m.AffectsCashDrawer,ct);
+                if (request.CardPart != 0 && (card == null || paymentMethod.MethodType != PaymentMethodType.Cash ||
+                    !paymentMethod.AffectsCashDrawer || request.CardPart <= 0 || request.CardPart >= payAmount ||
+                    decimal.Round(request.CardPart,2) != request.CardPart || request.TenderAmount != payAmount))
+                    return Result.Failure<PostedSaleDto>("Invalid card amount.", "INVALID_SPLIT");
                 var settlement = paymentMethod;
                 if (isCredit && payAmount > 0m)
                 {
@@ -148,7 +161,9 @@ public sealed class SalesService : ISalesService
                 }
 
                 db.SalesInvoices.Add(invoice);
-                db.AuditEntries.Add(new Domain.Audit.AuditEntry("Desktop", "Sale", invoice.InvoiceNumber, _auth.CurrentUserId));
+                var profile=await ControlService.LatestAsync<Domain.StoreProfile>(db,"Profile");
+                db.AuditEntries.Add(new Domain.Audit.AuditEntry("Desktop", "Sale", invoice.InvoiceNumber, _auth.CurrentUserId,
+                    newValuesJson:profile==null?null:JsonSerializer.Serialize(profile)));
                 db.Entry(invoice).Property(x => x.CreatedByUserId).CurrentValue = _auth.CurrentUserId;
                 await db.SaveChangesAsync(ct);
 
@@ -173,11 +188,14 @@ public sealed class SalesService : ISalesService
                     db.SalesPayments.Add(new SalesPayment(
                         invoice,
                         settlement,
-                        payAmount,
+                        payAmount - request.CardPart,
                         invoice.InvoiceDateUtc,
                         openSession?.Id,
                         settlement.RequiresReference ? $"REF-{invoice.InvoiceNumber}" : null));
-                    if (paymentMethod.MethodType == PaymentMethodType.Cash)
+                    if (card != null)
+                        db.SalesPayments.Add(new SalesPayment(invoice,card,request.CardPart,invoice.InvoiceDateUtc,
+                            openSession?.Id,card.RequiresReference ? $"REF-{invoice.InvoiceNumber}" : null));
+                    if (paymentMethod.MethodType == PaymentMethodType.Cash && card == null)
                         invoice.RecordCashTender(request.TenderAmount);
                     else
                         invoice.AddPayment(payAmount);
@@ -188,7 +206,7 @@ public sealed class SalesService : ISalesService
                             openSession.Id,
                             CashTransactionType.Sale,
                             CashDirection.In,
-                            payAmount,
+                            payAmount - request.CardPart,
                             invoice.InvoiceDateUtc,
                             2,
                             invoice.Id,
@@ -243,8 +261,8 @@ public sealed class SalesService : ISalesService
                     invoice.PaidTotal,
                     invoice.ChangeAmount,
                     customer?.NameAr ?? customer?.Name,
-                    paymentMethod.NameAr ?? paymentMethod.Name,
-                    request.Items, _auth.CurrentUserName));
+                    card == null ? paymentMethod.NameAr ?? paymentMethod.Name : $"Cash {payAmount-request.CardPart:N2} / Card {request.CardPart:N2}",
+                    request.Items, _auth.CurrentUserName,profile));
             }
             catch
             {
@@ -367,6 +385,11 @@ public sealed class SalesService : ISalesService
                 }
             }
 
+            var ids = resolved.Select(i => i.ProductUnitId).ToArray();
+            var plans = await ProductService.PlansAsync(db,ids);
+            var prices = await db.ProductUnits.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id,u => u.DefaultRetailPrice,ct);
+            resolved = resolved.Select(i => (i with { Retail = prices.GetValueOrDefault(i.ProductUnitId),
+                Plan = plans.GetValueOrDefault(i.ProductUnitId) }).Reprice(i.Quantity)).ToList();
             held.Resume();
             await db.SaveChangesAsync(ct);
 
@@ -415,10 +438,12 @@ public sealed class SalesService : ISalesService
                 .OrderBy(p => p.Id)
                 .Select(p => new { p.Amount, Name = isArabic ? p.PaymentMethod.NameAr ?? p.PaymentMethod.Name : p.PaymentMethod.Name })
                 .ToListAsync(ct);
-            var paymentName = payments.Count > 0 && payments.Sum(p => p.Amount) >= inv.GrandTotal ? string.Join(" / ", payments.Select(p => p.Name).Distinct())
+            var paymentName = payments.Count > 0 && payments.Sum(p => p.Amount) >= inv.GrandTotal ? string.Join(" / ", payments.Select(p => payments.Count > 1 ? $"{p.Name} {p.Amount:N2}" : p.Name))
                 : inv.CustomerId.HasValue && inv.GrandTotal > 0m && inv.Status == SalesDocumentStatus.Posted
                     ? (isArabic ? "آجل" : "Credit") : "—";
 
+            var profileJson=await db.AuditEntries.Where(a=>a.EntityName=="Desktop" && a.Action=="Sale" && a.EntityId==inv.InvoiceNumber)
+                .Select(a=>a.NewValuesJson).FirstOrDefaultAsync(ct);
             return Result.Success(new PostedSaleDto(
                 inv.Id,
                 inv.InvoiceNumber,
@@ -428,7 +453,8 @@ public sealed class SalesService : ISalesService
                 inv.ChangeAmount,
                 customerName,
                 paymentName,
-                items, await db.Users.Where(u => u.Id == inv.CreatedByUserId).Select(u => u.UserName).SingleOrDefaultAsync(ct)));
+                items, await db.Users.Where(u => u.Id == inv.CreatedByUserId).Select(u => u.UserName).SingleOrDefaultAsync(ct),
+                profileJson==null?null:JsonSerializer.Deserialize<Domain.StoreProfile>(profileJson)));
         }
         catch (Exception ex)
         {

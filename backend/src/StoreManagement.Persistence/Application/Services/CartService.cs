@@ -25,11 +25,11 @@ public sealed class CartService : ICartService
         if (index >= 0)
         {
             var existing = _items[index];
-            _items[index] = existing with { Quantity = existing.Quantity + item.Quantity };
+            _items[index] = item.Reprice(existing.Quantity + item.Quantity);
         }
         else
         {
-            _items.Add(item);
+            _items.Add(item.Reprice(item.Quantity));
         }
 
         return Result.Success();
@@ -44,7 +44,7 @@ public sealed class CartService : ICartService
         if (newQuantity <= 0)
             _items.RemoveAt(index);
         else
-            _items[index] = _items[index] with { Quantity = newQuantity };
+            _items[index] = _items[index].Reprice(newQuantity);
 
         return Result.Success();
     }

@@ -93,7 +93,7 @@
                                                 Click="QuickItem_Click" Tag="{Binding}" ToolTip="{Binding Name}">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Width="122" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding UnitPrice, StringFormat={}{0:N2}}" Foreground="{StaticResource D365AccentBrush}"/>
+                                                <TextBlock Text="{Binding DisplayPrice, StringFormat={}{0:N2}}" Foreground="{StaticResource D365AccentBrush}"/>
                                             </StackPanel>
                                         </Button>
                                     </DataTemplate>
@@ -190,6 +190,13 @@
                                              AutomationProperties.Name="{Binding [Deposit], Source={x:Static loc:Loc.Instance}}"/>
                                 </StackPanel>
                             </Border>
+                            <StackPanel Visibility="{Binding IsManager, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Visibility="{Binding IsCashPayment, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6">
+                                    <TextBlock Text="{Binding SplitLabel}" Style="{StaticResource StoreFieldLabel}"/>
+                                    <TextBox Style="{StaticResource D365TextBox}" Text="{Binding CardText, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="{Binding CashPreview}" FontWeight="Bold"/>
+                                </StackPanel>
+                            </StackPanel>
                             <DockPanel Visibility="{Binding IsCashPayment, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Style="{StaticResource StoreFieldLabel}" VerticalAlignment="Center" Margin="0,0,8,0" Text="{Binding [TenderAmount], Source={x:Static loc:Loc.Instance}}"/>
                                 <TextBox Style="{StaticResource D365TextBox}" Height="35" FontWeight="SemiBold" FontSize="16" Text="{Binding TenderAmount, UpdateSourceTrigger=PropertyChanged}"

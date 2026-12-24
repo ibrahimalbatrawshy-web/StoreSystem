@@ -29,6 +29,7 @@ export function PurchasePaste({
     for (const item of items) {
       codes.set(item.sku.toUpperCase(), item);
       codes.set(item.barcode, item);
+      for (const alias of item.aliases ?? []) codes.set(alias, item);
     }
     for (const [index, line] of text.split(/\r?\n/).entries()) {
       if (!line.trim()) continue;

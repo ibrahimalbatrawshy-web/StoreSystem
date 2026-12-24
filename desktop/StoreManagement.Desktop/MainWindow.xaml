@@ -172,6 +172,9 @@
                         <Button x:Name="ReportsButton" Visibility="{Binding IsManager, Converter={StaticResource BoolToVis}}"
                                 Margin="8,12,8,0" Style="{StaticResource D365SecondaryButton}" Click="Reports_Click"
                                 Content="{Binding [BusinessReports], Source={x:Static loc:Loc.Instance}}"/>
+                        <Button x:Name="ControlButton" Visibility="{Binding IsManager, Converter={StaticResource BoolToVis}}"
+                                Margin="8,12,8,0" Style="{StaticResource D365SecondaryButton}" Click="Control_Click"
+                                Content="{Binding [StoreControls], Source={x:Static loc:Loc.Instance}}"/>
                         <Button x:Name="TeamButton" Visibility="{Binding IsManager, Converter={StaticResource BoolToVis}}"
                                 Margin="8,12" Style="{StaticResource D365SecondaryButton}" Click="Team_Click"
                                 Content="{Binding [Team], Source={x:Static loc:Loc.Instance}}"/>

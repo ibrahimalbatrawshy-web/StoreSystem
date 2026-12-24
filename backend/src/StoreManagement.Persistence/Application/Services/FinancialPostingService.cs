@@ -89,13 +89,16 @@ public sealed class FinancialPostingService(IDbContextFactory<StoreDbContext> db
         var now = DateTime.UtcNow;
         var balance = await PhaseOneWorkflow.GetSupplierBalanceAsync(db, supplier.Id, ct);
         var payment = new SupplierPayment(number, supplier.Id, method, request.Amount, now, sessionId);
+        var due = await db.SupplierDues().Where(i => i.SupplierId == supplier.Id && i.GrandTotal > i.PaidTotal)
+            .ToDictionaryAsync(i => i.Id, i => i.GrandTotal - i.PaidTotal, ct);
         var invoices = await db.PurchaseInvoices
             .Where(i => i.SupplierId == supplier.Id && i.Status == PurchaseDocumentStatus.Posted && i.GrandTotal > i.PaidTotal)
             .OrderBy(i => i.InvoiceDateUtc).ThenBy(i => i.Id)
             .ToListAsync(ct);
         foreach (var invoice in invoices)
         {
-            var amount = Math.Min(payment.UnallocatedAmount, invoice.GrandTotal - invoice.PaidTotal);
+            if (!due.TryGetValue(invoice.Id, out var remaining)) continue;
+            var amount = Math.Min(payment.UnallocatedAmount, remaining);
             if (amount == 0m) break;
             payment.Allocate(invoice.Id, amount);
             invoice.RegisterPayment(amount);

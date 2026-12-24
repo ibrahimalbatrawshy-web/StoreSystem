@@ -1,0 +1,56 @@
+<Window x:Class="StoreManagement.Desktop.ControlWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="860" Height="635" WindowStartupLocation="CenterOwner"
+ Background="#F7F8F4" Foreground="#143C2C" FontSize="15">
+ <DockPanel Margin="20">
+  <TextBlock DockPanel.Dock="Top" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="23" FontWeight="Bold" Margin="0,0,0,16"/>
+  <TextBlock x:Name="Status" DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="0,12,0,0"/>
+  <TabControl Name="Tabs" Padding="15">
+   <TabItem Name="Sites">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <DockPanel Name="AddPanel" Margin="0,0,0,14">
+       <Button Name="Add" DockPanel.Dock="Right" Style="{StaticResource D365SecondaryButton}" Click="AddClick" Margin="8,0"/>
+       <TextBox Name="NewSite" Style="{StaticResource D365TextBox}" MaxLength="60"/>
+      </DockPanel>
+      <UniformGrid Columns="2">
+       <StackPanel Margin="4"><TextBlock Name="FromLabel"/><ComboBox Name="From" DisplayMemberPath="Name" Style="{StaticResource D365ComboBox}" SelectionChanged="SiteChanged"/></StackPanel>
+       <StackPanel Margin="4"><TextBlock Name="ToLabel"/><ComboBox Name="To" DisplayMemberPath="Name" Style="{StaticResource D365ComboBox}"/></StackPanel>
+      </UniformGrid>
+      <TextBlock Name="ProductLabel" Margin="4,12,4,4"/>
+      <TextBox Name="Search" TextChanged="SearchChanged" Style="{StaticResource D365TextBox}"/>
+      <ListBox Name="Lots" Height="148" Margin="0,6" DisplayMemberPath="Label"/>
+      <DockPanel Margin="0,6,0,12">
+       <Button Name="Move" DockPanel.Dock="Right" Style="{StaticResource D365PrimaryButton}" Click="MoveClick" Margin="8,0"/>
+       <TextBlock Name="QtyLabel" VerticalAlignment="Center" Margin="0,0,8,0"/>
+       <TextBox Name="Qty" Style="{StaticResource D365TextBox}"/>
+      </DockPanel>
+      <ItemsControl Name="Transfers"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem Name="Business">
+    <StackPanel MaxWidth="490" Margin="0,24">
+     <TextBlock Name="BusinessLabel"/><TextBox Name="Shop" MaxLength="80" Style="{StaticResource D365TextBox}" Margin="0,6,0,16"/>
+     <TextBlock Name="RateLabel"/><TextBox Name="Rate" Style="{StaticResource D365TextBox}" Margin="0,6,0,16"/>
+     <TextBlock Name="Hint" TextWrapping="Wrap" Margin="0,0,0,16"/>
+     <Button Name="SaveProfile" Style="{StaticResource D365PrimaryButton}" Click="ProfileClick"/>
+    </StackPanel>
+   </TabItem>
+   <TabItem Name="Rules">
+    <StackPanel Margin="12">
+     <ComboBox Name="People" DisplayMemberPath="Name" Style="{StaticResource D365ComboBox}" SelectionChanged="PersonChanged"/>
+     <TextBlock Name="RuleHint" Margin="0,12" TextWrapping="Wrap"/>
+     <UniformGrid Name="Checks" Columns="2"/>
+     <Button Name="SaveRules" Style="{StaticResource D365PrimaryButton}" Click="RulesClick" Margin="0,16"/>
+    </StackPanel>
+   </TabItem>
+   <TabItem Name="PeriodTab">
+    <DockPanel>
+     <Button Name="End" DockPanel.Dock="Top" Click="EndClick" Style="{StaticResource D365PrimaryButton}" Margin="0,0,0,12"/>
+     <ListBox Name="Periods" DockPanel.Dock="Top" Height="144" SelectionChanged="PeriodChanged" DisplayMemberPath="Label"/>
+     <ListBox Name="Carry" Margin="0,12,0,0"/>
+    </DockPanel>
+   </TabItem>
+  </TabControl>
+ </DockPanel>
+</Window>

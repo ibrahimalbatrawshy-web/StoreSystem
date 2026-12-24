@@ -1,0 +1,43 @@
+<Window x:Class="StoreManagement.Desktop.LotWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Width="1080" Height="650" MinWidth="790" MinHeight="520" WindowStartupLocation="CenterOwner" Background="{StaticResource D365CanvasBrush}">
+ <DockPanel Margin="20" x:Name="Form">
+   <TextBlock DockPanel.Dock="Top" x:Name="Heading" Style="{StaticResource StorePageTitle}"/>
+   <DockPanel DockPanel.Dock="Top" Margin="0,14">
+     <CheckBox x:Name="Alerts" DockPanel.Dock="Right" Click="Filter" VerticalAlignment="Center" Margin="12,0"/>
+     <TextBlock x:Name="SearchLabel" VerticalAlignment="Center" Margin="0,0,10,0"/>
+     <TextBox x:Name="Search" Style="{StaticResource D365TextBox}" TextChanged="Filter"/>
+   </DockPanel>
+   <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+     <TextBlock x:Name="Status" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <DockPanel>
+       <Button x:Name="Post" DockPanel.Dock="Right" Click="Submit" Style="{StaticResource D365PrimaryButton}" Margin="10,0"/>
+       <ComboBox x:Name="Kind" Style="{StaticResource D365ComboBox}" SelectionChanged="Preview" MinWidth="138"/>
+       <TextBlock x:Name="QtyLabel" Margin="10,0" VerticalAlignment="Center"/>
+       <TextBox x:Name="Qty" Width="94" Style="{StaticResource D365TextBox}" TextChanged="Preview" MaxLength="16"/>
+       <TextBlock x:Name="NoteLabel" Margin="10,0" VerticalAlignment="Center"/>
+       <TextBox x:Name="Note" Style="{StaticResource D365TextBox}" MaxLength="200"/>
+     </DockPanel>
+   </StackPanel>
+   <DataGrid x:Name="Rows" Style="{StaticResource StoreDetailGrid}" RowHeight="40" SelectionMode="Single" SelectionChanged="Preview">
+    <DataGrid.RowStyle>
+     <Style TargetType="DataGridRow">
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding Alert}" Value="True"><Setter Property="Background" Value="#FFF0D8"/></DataTrigger>
+       <DataTrigger Binding="{Binding Expired}" Value="True"><Setter Property="Background" Value="#FFDCDD"/></DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </DataGrid.RowStyle>
+    <DataGrid.Columns>
+     <DataGridTextColumn Binding="{Binding Sku}" Width="100"/>
+     <DataGridTextColumn Binding="{Binding Product}" Width="1.6*"/>
+     <DataGridTextColumn Binding="{Binding Supplier}" Width="*"/>
+     <DataGridTextColumn Binding="{Binding Reference}" Width="130"/>
+     <DataGridTextColumn Binding="{Binding Batch}" Width="*"/>
+     <DataGridTextColumn Binding="{Binding Expiry,StringFormat=yyyy-MM-dd}" Width="112"/>
+     <DataGridTextColumn Binding="{Binding Pack,StringFormat=0.###}" Width="72"/>
+     <DataGridTextColumn Binding="{Binding Available,StringFormat=0.###}" Width="90"/>
+    </DataGrid.Columns>
+   </DataGrid>
+ </DockPanel>
+</Window>

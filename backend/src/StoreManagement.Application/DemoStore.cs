@@ -2,20 +2,30 @@ using StoreManagement.Domain.Catalog;
 
 namespace StoreManagement.Application;
 
-public record Item(string Sku, string Name, string Category, string Unit, string Barcode, decimal Price, decimal Stock, bool Archived = false, decimal? LastCost = null, decimal? OpeningCost = null);
+public record Item(string Sku, string Name, string Category, string Unit, string Barcode, decimal Price, decimal Stock, bool Archived = false, decimal? LastCost = null, decimal? OpeningCost = null,
+    SellingPlan? Plan = null, string[]? Aliases = null)
+{
+    public decimal PriceFor(int quantity) => Plan?.Price(Price, quantity, SellingPlan.Today) ?? Price;
+}
 public record OrderLine(string Sku, int Quantity);
-public record Order(Guid Version, OrderLine[] Lines, int? AccountId = null, decimal Paid = 0, DateOnly? Due = null, bool Card = false, bool ChangedItemsOnly = false);
+public record Order(Guid Version, OrderLine[] Lines, int? AccountId = null, decimal Paid = 0, DateOnly? Due = null, bool Card = false, bool ChangedItemsOnly = false, decimal CardPart = 0, decimal? ExpectedTotal = null);
 public record BasketCommand(Guid Version, string BasketAction, Guid? Id = null, OrderLine[]? Lines = null,
     int? AccountId = null, decimal Paid = 0, DateOnly? Due = null, bool Card = false);
 public record HeldBasket(Guid Id, DateTimeOffset CreatedAt, OrderLine[] Lines, int? AccountId, decimal Paid, DateOnly? Due, bool Card);
 public record SaleLine(string Sku, string Name, string Unit, decimal Price, int Quantity,
-    decimal? UnitCost, int Returned = 0, int Damaged = 0);
+    decimal? UnitCost, int Returned = 0, int Damaged = 0, LotUse[]? Allocations = null);
+public sealed class ExpiredStockException : Exception;
+public record LotUse(int Index, decimal Quantity);
 public record Invoice(int Number, DateTimeOffset CreatedAt, SaleLine[] Lines,
     int? AccountId = null, string? AccountName = null, decimal Outstanding = 0, DateOnly? Due = null)
 {
     public string? SoldBy { get; init; }
     public string? SoldAs { get; init; }
     public bool Card { get; init; }
+    public Domain.StoreProfile? Profile {get;init;}
+    public decimal Tax => Profile?.Included(Total-Refunded) ?? 0;
+    public decimal CardPart { get; init; }
+    public decimal CashPaid => !Card ? Total - Outstanding : CardPart > 0 ? Total - CardPart : 0;
     public decimal Total => Lines.Sum(line => line.Price * line.Quantity);
     public decimal Refunded => Lines.Sum(line => line.Price * line.Returned);
 }
@@ -25,9 +35,11 @@ public record Snapshot(Guid Version, Item[] Items, decimal Sales, Invoice[] Invo
     // Invoice numbers are contiguous. A persistent workspace can load only the latest window.
     public int Receipts => Invoices.LastOrDefault()?.Number ?? 0;
     public Purchase[] Purchases { get; init; } = [];
+    public StockExit[] Exits { get; init; } = [];
     public HeldBasket[] Baskets { get; init; } = [];
     public StockCount[] StockCounts { get; init; } = [];
     public DemoShift[] Shifts { get; init; } = [];
+    public StoreOperations Operations {get;init;} = new();
     public decimal DemoOpening { get; init; } = 1000m;
 }
 
@@ -66,7 +78,7 @@ public sealed partial class DemoStore
                 if (line == null || string.IsNullOrEmpty(line.Sku) || !seen.Add(line.Sku) ||
                     !products.TryGetValue(line.Sku, out var item) || item.Archived ||
                     line.Quantity <= 0 || line.Quantity > item.Stock) return null;
-                total += item.Price * line.Quantity;
+                total += item.PriceFor(line.Quantity) * line.Quantity;
             }
             if (!save)
                 return state = state with { Version = Guid.NewGuid(), Baskets = current.Where(b => b.Id != existing!.Id).ToArray() };
@@ -90,6 +102,7 @@ public sealed partial class DemoStore
                 return null;
 
             var remaining = state.Items.ToDictionary(i => i.Sku);
+            var lots = state.Purchases.ToArray();
             var seen = new HashSet<string>();
             var lines = new List<SaleLine>();
             foreach (var line in order.Lines)
@@ -99,14 +112,19 @@ public sealed partial class DemoStore
                     || item.Archived || line.Quantity <= 0 || line.Quantity > item.Stock)
                     return null;
 
+                var used = new List<LotUse>();
+                if (!Consume(lots, item, line.Quantity, true, used)) throw new ExpiredStockException();
                 // Later purchases must not reprice past sales or returns.
-                lines.Add(new(item.Sku, item.Name, item.Unit, item.Price, line.Quantity,
-                    item.LastCost ?? item.OpeningCost));
+                lines.Add(new(item.Sku, item.Name, item.Unit, item.PriceFor(line.Quantity), line.Quantity,
+                    item.LastCost ?? item.OpeningCost, Allocations: used.Count == 0 ? null : used.ToArray()));
                 remaining[line.Sku] = item with { Stock = item.Stock - line.Quantity };
             }
 
             var invoice = new Invoice(state.Receipts + 1, DateTimeOffset.UtcNow, lines.ToArray())
-                { SoldBy = soldBy, SoldAs = soldAs, Card = order.Card };
+                { Profile=state.Operations.Profile, SoldBy = soldBy, SoldAs = soldAs, Card = order.Card, CardPart = order.CardPart };
+            if (order.ExpectedTotal is decimal expected && expected != invoice.Total) return null;
+            if (order.CardPart != 0 && (!order.Card || order.CardPart <= 0 || order.CardPart >= invoice.Total ||
+                decimal.Round(order.CardPart, 2) != order.CardPart)) return null;
             if (order.Card && order.AccountId != null) return null;
             var accounts = state.Accounts;
             if (order.AccountId is int id)
@@ -121,9 +139,10 @@ public sealed partial class DemoStore
                 accounts = Append(account, new("sale", $"#{invoice.Number}", credit, order.Due, invoice.Number));
             }
             else if (order.Paid != 0 || order.Due != null) return null;
-            return CommitCash(state with { Version = Guid.NewGuid(), Items = remaining.Values.ToArray(),
+            return CommitCash(state with { Version = Guid.NewGuid(), Items = remaining.Values.ToArray(), Purchases = lots,
+                Operations=state.Operations with { TaxToDate=state.Operations.TaxToDate+invoice.Tax },
                 Sales = state.Sales + invoice.Total, Invoices = [.. state.Invoices, invoice], Accounts = accounts },
-                order.AccountId == null ? "sale" : "advance", order.Card ? 0 : invoice.Total - invoice.Outstanding, $"#{invoice.Number}", drawer);
+                order.AccountId == null ? "sale" : "advance", invoice.CashPaid, $"#{invoice.Number}", drawer);
         }
     }
 
@@ -139,6 +158,7 @@ public sealed partial class DemoStore
             if (index < 0) return null;
             var invoice = state.Invoices[index];
             var lines = invoice.Lines.ToDictionary(line => line.Sku);
+            var lots = state.Purchases.ToArray();
             var stock = state.Items.ToDictionary(item => item.Sku);
             var seen = new HashSet<string>();
             decimal amount = 0;
@@ -158,6 +178,16 @@ public sealed partial class DemoStore
                 if (request.Restock)
                 {
                     var item = stock[entry.Sku];
+                    decimal skip = line.Returned, restore = entry.Quantity;
+                    foreach (var use in line.Allocations ?? [])
+                    {
+                        var portion = Math.Min(restore, Math.Max(0, use.Quantity - skip));
+                        skip = Math.Max(0, skip - use.Quantity);
+                        if (portion == 0) continue;
+                        var lot = lots[use.Index].Lines.Single(l => l.Sku == entry.Sku);
+                        Take(lots, use.Index, lot, -portion);
+                        restore -= portion;
+                    }
                     stock[entry.Sku] = item with { Stock = item.Stock + entry.Quantity };
                 }
             }
@@ -171,9 +201,10 @@ public sealed partial class DemoStore
                 accounts = Append(account, new("return", $"#{invoice.Number}", -reduction, null, invoice.Number));
             }
             invoices[index] = invoice with { Lines = lines.Values.ToArray(), Outstanding = invoice.Outstanding - reduction };
-            return CommitCash(state with { Version = Guid.NewGuid(), Items = stock.Values.ToArray(),
+            return CommitCash(state with { Version = Guid.NewGuid(), Items = stock.Values.ToArray(), Purchases = lots,
+                Operations=state.Operations with { TaxToDate=state.Operations.TaxToDate+invoices[index].Tax-invoice.Tax },
                 Sales = state.Sales - amount, Invoices = invoices, Accounts = accounts },
-                "refund", invoice.Card ? 0 : reduction - amount, $"#{invoice.Number}");
+                "refund", invoice.Card ? -Math.Min(amount, Math.Max(0, invoice.CashPaid - invoice.Refunded)) : reduction - amount, $"#{invoice.Number}");
         }
     }
 

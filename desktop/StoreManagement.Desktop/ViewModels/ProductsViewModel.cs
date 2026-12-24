@@ -63,6 +63,19 @@ public sealed class ProductsViewModel : ViewModelBase
     public ObservableCollection<LookupOption> Categories { get; } = [];
     public ObservableCollection<LookupOption> Units { get; } = [];
 
+    public string OfferLabel => Loc.Instance.IsArabic ? "الجملة والعروض والباركود" : "Wholesale, offers & barcodes";
+    public async Task EditOfferAsync(ProductListRow? row)
+    {
+        if (row == null) return;
+        try
+        {
+            var offer = await _productService.OfferAsync(row.Id);
+            if (new OfferWindow(_productService,offer,row.Name) { Owner=System.Windows.Application.Current.MainWindow }.ShowDialog()==true)
+                await LoadAsync();
+        }
+        catch { System.Windows.MessageBox.Show(Loc.Instance.IsArabic ? "تعذر فتح الصنف" : "Unable to open product"); }
+    }
+
     public ICommand RefreshCommand { get; }
     public ICommand OpenNewFormCommand { get; }
     public ICommand CancelNewFormCommand { get; }

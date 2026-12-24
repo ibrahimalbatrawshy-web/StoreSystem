@@ -73,8 +73,10 @@ public partial class BusinessWindow : Window
                     new(T("المرتجعات", "Returns"), report.Returns.ToString("N2")),
                     new(T("صافي المبيعات", "Net sales"), report.NetSales.ToString("N2")),
                     new(T("تكلفة البضاعة المباعة المعروفة", "Known cost of goods sold"), report.Cost.ToString("N2")),
+                    new(T("الضريبة المشمولة", "Included sales tax"), report.IncludedTax.ToString("N2")),
                     new(T("مجمل الربح", "Gross profit"), report.Gross?.ToString("N2") ?? "—"),
-                    new(T("المصروفات", "Expenses"), report.Expenses.ToString("N2"))
+                    new(T("المصروفات", "Expenses"), report.Expenses.ToString("N2")),
+                    new(T("هالك المخزون", "Inventory write-offs"), report.WriteOffs.ToString("N2"))
                 };
                 Note.Text = report.MissingCosts > 0
                     ? T($"الربح غير متاح لأن تكلفة {report.MissingCosts} بند غير مسجلة.", $"Profit unavailable for {report.MissingCosts} lines with missing costs.")

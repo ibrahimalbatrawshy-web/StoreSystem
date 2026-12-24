@@ -111,7 +111,8 @@ try {
   await ready(web, url);
   if (process.env.STORE_TEST_DESKTOP)
     execFileSync(process.env.STORE_TEST_DESKTOP, ["--check-shared"], {
-      windowsHide: true, timeout: 30000,
+      windowsHide: true,
+      timeout: 30000,
       env: { ...process.env, SYSTEMSTORE_SHARED_URL: url },
     });
   browser = await chromium.launch({
@@ -259,8 +260,8 @@ try {
           )
         : value,
   );
-  for (const format of [2,1]) {
-  sql(`USE [${name}];
+  for (const format of [2, 1]) {
+    sql(`USE [${name}];
     IF (SELECT COUNT(*) FROM dbo.WebInvoices) <> 3 OR
        (SELECT COUNT(*) FROM dbo.WebInvoiceLines) <> 3 OR
        (SELECT Stock FROM dbo.WebProducts) <> 8
@@ -274,24 +275,28 @@ try {
     DROP TABLE dbo.WebCashierSales,dbo.WebEventDetails,dbo.WebEvents,dbo.WebMovements,dbo.WebShifts,dbo.WebBasketLines,dbo.WebBaskets,
         dbo.WebCountLines,dbo.WebCounts,dbo.WebPurchaseLines,dbo.WebPurchases,dbo.WebLimits,dbo.WebEntries,
         dbo.WebAccounts,dbo.WebEmployees,dbo.WebRevision;
-    ${format===1?"DROP TABLE dbo.WebInvoiceLines,dbo.WebInvoices,dbo.WebProducts;":`
+    ${
+      format === 1
+        ? "DROP TABLE dbo.WebInvoiceLines,dbo.WebInvoices,dbo.WebProducts;"
+        : `
       ALTER TABLE dbo.WebInvoices DROP COLUMN CairoMonth;
       ALTER TABLE dbo.WebProducts DROP CONSTRAINT CK_WebProducts_Stock;
       ALTER TABLE dbo.WebProducts DROP COLUMN Stock;
-      ALTER TABLE dbo.WebProducts ADD Stock decimal(19,0) NOT NULL DEFAULT 8 CHECK(Stock>=0);`}
+      ALTER TABLE dbo.WebProducts ADD Stock decimal(19,0) NOT NULL DEFAULT 8 CHECK(Stock>=0);`
+    }
     UPDATE dbo.WebStore SET Documents=JSON_MODIFY(Documents,'$.Sales',-1);`);
-  await start(true);
-  sql(`USE [${name}];
+    await start(true);
+    sql(`USE [${name}];
     IF OBJECT_ID('dbo.WebRevision') IS NOT NULL OR (SELECT FormatVersion FROM dbo.WebStore)<>${format}
       THROW 50000,'Migration did not roll back',1;
     UPDATE dbo.WebStore SET Documents=JSON_MODIFY(Documents,'$.Sales',${state.sales});`);
-  await start();
-  sql(`USE [${name}];
+    await start();
+    sql(`USE [${name}];
     IF NOT EXISTS(SELECT 1 FROM dbo.WebStore WHERE FormatVersion=3 AND Documents='{}' AND Employees='[]')
       OR (SELECT COUNT(*) FROM dbo.WebPurchaseLines)<>1 OR (SELECT COUNT(*) FROM dbo.WebCountLines)<>1
       OR (SELECT COUNT(*) FROM dbo.WebAccounts)<>2 OR (SELECT COUNT(*) FROM dbo.WebBasketLines)<>1
       THROW 50000,'Migration incomplete',1;`);
-    if(format===2) await stop(api);
+    if (format === 2) await stop(api);
   }
   assert.equal((await post("start")).status(), 401);
   await page.reload();
@@ -587,6 +592,55 @@ try {
     }
     const supplier = (s) => s.accounts.find((a) => a.id === 2);
     assert.equal(supplier(state).balance, supplier(prior).balance + 32.75);
+    await act("purchases", {
+      supplierId: 2,
+      reference: "CARTONS",
+      lines: [{ sku, quantity: 2, cost: 120, pack: 12, batch: "A1", expiry: "2099-01-15" }],
+    });
+    const purchaseNumber = state.purchases.length;
+    await act("stock-exits", { exitKind: "supplier", sku, quantity: 12, purchaseNumber });
+    await act("stock-exits", { exitKind: "loss", sku, quantity: 2, purchaseNumber });
+    await stop(api);
+    await start();
+    await act("staff/login", { role: "manager", password: manager });
+    const lot = state.purchases.at(-1).lines[0];
+    assert.equal(lot.remaining, 10);
+    assert.equal(lot.expiry, "2099-01-15");
+    assert.equal(lot.batch, "A1");
+    assert.equal(lot.pack, 12);
+    assert.equal(state.exits.at(-1).value, 20);
+    assert.equal(supplier(state).balance, supplier(prior).balance + 152.75);
+    const pricing = {wholesale: 15, minimum: 3, discount: 10, until: "2099-01-01"};
+    await act("products", {operation:"create",name:"Promo",category:"Test",price:20,unit:"PCS",
+      barcode:"778889001122",aliases:["778889001123"],openingStock:5,plan:pricing});
+    const promo = state.items[0].sku;
+    await act("operations",{control:"profile",name:"Store QA",rate:10});
+    await act("operations",{control:"warehouse",name:"Back"});
+    await act("operations",{control:"transfer",sku:promo,from:0,to:1,quantity:2});
+    await act("sales",{lines:[{sku:promo,quantity:3}],card:true,cardPart:30,expectedTotal:45});
+    await stop(api);
+    await start();
+    await act("staff/login", { role: "manager", password: manager });
+    assert.deepEqual(state.items[0].plan,pricing);
+    assert.deepEqual(state.items[0].aliases,["778889001123"]);
+    assert.equal(state.operations.stock[0].quantity,2);
+    assert.equal(state.operations.warehouses[1],"Back");
+    assert.equal(state.invoices.at(-1).profile.name,"Store QA");
+    assert.equal(state.invoices.at(-1).tax,4.09);
+    assert.equal(state.invoices.at(-1).cardPart,30);
+    assert.equal(state.invoices.at(-1).total,45);
+    await act("returns",{number:state.invoices.at(-1).number,restock:true,lines:[{sku:promo,quantity:2}]});
+    assert.equal(state.invoices.at(-1).refunded,30);
+    assert.equal(state.operations.taxToDate,1.36);
+    const summaryTax=await (await post("sales/summary",{version:state.version})).json();
+    assert.equal(summaryTax.periods.reduce((n,p)=>n+p.tax,0),1.36);
+    for (const shift of state.shifts.filter(s=>!s.closedAt))
+      await act("cash",{cashAction:"close",drawer:shift.drawer,amount:shift.expected});
+    await act("operations",{control:"close"});
+    await stop(api);
+    await start();
+    await act("staff/login",{role:"manager",password:manager});
+    assert.equal(state.operations.periods.at(-1).tax,1.36);
   }
   console.log(
     "Sales migration, rollback, independent sessions and concurrent last-item checkout OK",

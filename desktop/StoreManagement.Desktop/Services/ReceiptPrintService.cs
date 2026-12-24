@@ -26,7 +26,7 @@ public sealed class ReceiptPrintService
             TextAlignment = TextAlignment.Center,
             Margin = new Thickness(0, 0, 0, 8)
         };
-        header.Inlines.Add(new Run(isAr ? "سوبر ماركت النظام\n" : "StoreManagement POS\n") { FontSize = 15, FontWeight = FontWeights.Bold });
+        header.Inlines.Add(new Run(sale.Profile?.Name is {Length:>0} title ? title+"\n" : isAr ? "سوبر ماركت النظام\n" : "StoreManagement POS\n") { FontSize = 15, FontWeight = FontWeights.Bold });
         if (isReprint) header.Inlines.Add(new Run(Loc.Instance["HistoryReceiptCopy"] + "\n"));
         header.Inlines.Add(new Run($"{(isAr ? "فاتورة رقم:" : "Invoice:")} {sale.InvoiceNumber}\n"));
         if (!string.IsNullOrWhiteSpace(sale.Seller))
@@ -72,6 +72,8 @@ public sealed class ReceiptPrintService
         footer.Inlines.Add(new Run($"----------------------------------------\n"));
         footer.Inlines.Add(new Run($"{(isAr ? "الإجمالي:" : "Grand Total:")} {sale.GrandTotal:N2}\n") { FontSize = 13, FontWeight = FontWeights.Bold });
         footer.Inlines.Add(new Run($"{(isAr ? "المدفوع:" : "Paid:")} {sale.PaidTotal:N2}\n"));
+        if (sale.Profile is {Rate:>0} profile)
+            footer.Inlines.Add(new Run($"{(isAr?"ضريبة مشمولة":"Included tax")} {profile.Rate}%   {profile.Included(sale.GrandTotal):N2}\n"));
         if (sale.GrandTotal > sale.PaidTotal)
             footer.Inlines.Add(new Run($"{(isAr ? "المتبقي وقت البيع:" : "Due at checkout:")} {sale.GrandTotal - sale.PaidTotal:N2}\n"));
         if (sale.ChangeAmount > 0)

@@ -46,6 +46,10 @@ internal sealed class DemoAudit
     {
         switch (input)
         {
+            case StoreCommand inputCommand:
+                Record(actor,"staff","إدارة النشاط",inputCommand.Control,
+                    inputCommand.Control=="transfer" ? $"{inputCommand.Sku} • {inputCommand.Quantity} • {inputCommand.From} → {inputCommand.To}" : inputCommand.Name??"");
+                break;
             case BasketCommand basket:
                 var held = basket.BasketAction == "hold" ? after.Baskets[0] : before.Baskets.Single(b => b.Id == basket.Id);
                 Record(actor, "sales", basket.BasketAction switch { "hold" => "تعليق فاتورة", "resume" => "استرجاع فاتورة معلقة", _ => "إلغاء فاتورة معلقة" },
@@ -53,7 +57,7 @@ internal sealed class DemoAudit
                 break;
             case Order:
                 var sale = after.Invoices[^1];
-                Record(actor, "sales", sale.Card ? "بيع بالبطاقة" : sale.AccountId is null ? "بيع نقدي" : "بيع آجل",
+                Record(actor, "sales", sale.CardPart>0 ? $"نقدي {Money(sale.CashPaid)} وبطاقة {Money(sale.CardPart)}" : sale.Card ? "بيع بالبطاقة" : sale.AccountId is null ? "بيع نقدي" : "بيع آجل",
                     $"فاتورة #{sale.Number} • {Money(sale.Total)}" +
                     (sale.AccountId is null ? "" : $" • {sale.AccountName} • المتبقي {Money(sale.Outstanding)}"),
                     sale.Lines.Select(l => $"{l.Name} • {l.Sku} • {l.Quantity} × {Money(l.Price)}").ToArray());
@@ -63,7 +67,9 @@ internal sealed class DemoAudit
                 var invoice = after.Invoices.Single(i => i.Number == refund.Number);
                 var amount = invoice.Refunded - previous.Refunded;
                 var reduction = previous.Outstanding - invoice.Outstanding;
+                var cashRefund = Math.Min(amount, Math.Max(0, invoice.CashPaid - previous.Refunded));
                 Record(actor, "returns", refund.Restock ? "مرتجع للمخزون" : "مرتجع تالف",
+                    invoice.CardPart>0 ? $"فاتورة #{invoice.Number} • نقدي {Money(cashRefund)} • رد للبطاقة {Money(amount-cashRefund)}" :
                     invoice.Card ? $"فاتورة #{invoice.Number} • رد للبطاقة {Money(amount)}" :
                         $"فاتورة #{invoice.Number} • رد نقدي {Money(amount - reduction)} • خصم من الآجل {Money(reduction)}",
                     refund.Lines.Select(l => $"{l.Sku} • الكمية {l.Quantity}").ToArray());
@@ -81,6 +87,8 @@ internal sealed class DemoAudit
                     if (old.Price != item.Price) changes.Add($"السعر من {Money(old.Price)} إلى {Money(item.Price)}");
                     if (old.Name != item.Name) changes.Add($"الاسم السابق {old.Name}");
                     if (old.Category != item.Category) changes.Add($"الفئة من {old.Category} إلى {item.Category}");
+                    if (old.Plan != item.Plan && (old.Plan ?? new()) != (item.Plan ?? new())) changes.Add("تعديل سعر الجملة أو العرض");
+                    if (!(old.Aliases ?? []).SequenceEqual(item.Aliases ?? [])) changes.Add("تعديل الباركودات الإضافية");
                     if (old.Barcode != item.Barcode) changes.Add($"الباركود من {old.Barcode} إلى {item.Barcode}");
                     if (old.OpeningCost != item.OpeningCost && item.OpeningCost is decimal cost)
                         changes.Add($"التكلفة الافتتاحية {Money(cost)}");
@@ -92,6 +100,11 @@ internal sealed class DemoAudit
                 var count = after.StockCounts[^1];
                 Record(actor, "stock", "اعتماد جرد", $"جرد #{count.Number} • {count.Reason}",
                     count.Lines.Select(l => $"{l.Name} • {l.Sku} • من {l.Before} إلى {l.Counted}").ToArray());
+                break;
+            case ExitCommand:
+                var exit = after.Exits[^1];
+                Record(actor, "stock", exit.ExitKind == "supplier" ? "مرتجع مورد" : "هالك",
+                    $"#{exit.Number} • {exit.Sku} × {exit.Quantity} • {Money(exit.Value)} • {exit.Note}");
                 break;
             case PurchaseCommand:
                 var purchase = after.Purchases[^1];

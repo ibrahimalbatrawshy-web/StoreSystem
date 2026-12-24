@@ -151,6 +151,7 @@ public sealed class PurchasingViewModel : ViewModelBase
     public ObservableCollection<ProductUnitOption> ProductUnits { get; } = [];
     public ObservableCollection<LookupOption> PaymentMethods { get; } = [];
 
+    public LotService Lots => new(_dbFactory,_auth);
     public ICommand RefreshCommand { get; }
     public ICommand OpenReceiveFormCommand { get; }
     public ICommand OpenSupplierFormCommand { get; }
@@ -194,6 +195,7 @@ public sealed class PurchasingViewModel : ViewModelBase
         foreach (var pu in productUnits) ProductUnits.Add(pu);
         SelectedProductUnit = ProductUnits.FirstOrDefault(p => p.ProductUnitId == selectedUnitId);
 
+        var net = await db.SupplierDues().OrderByDescending(i => i.Id).Take(50).ToDictionaryAsync(i=>i.Id, i=>i.GrandTotal);
         var invoices = await db.PurchaseInvoices.AsNoTracking()
             .Include(x => x.Supplier)
             .OrderByDescending(x => x.Id)
@@ -220,7 +222,7 @@ public sealed class PurchasingViewModel : ViewModelBase
                 inv.InvoiceDateUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
                 inv.GrandTotal,
                 inv.PaidTotal,
-                inv.GrandTotal - inv.PaidTotal,
+                Math.Max(0, net.GetValueOrDefault(inv.Id, inv.GrandTotal) - inv.PaidTotal),
                 Loc.Instance[$"Document{inv.Status}"],
                 inv.LineCount));
         }
@@ -259,9 +261,8 @@ public sealed class PurchasingViewModel : ViewModelBase
         }
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        var openDue = await db.PurchaseInvoices
-            .AsNoTracking()
-            .Where(pi => pi.SupplierId == SelectedSupplier.Id && pi.Status == PurchaseDocumentStatus.Posted && pi.GrandTotal > pi.PaidTotal)
+        var openDue = await db.SupplierDues()
+            .Where(pi => pi.SupplierId == SelectedSupplier.Id && pi.GrandTotal > pi.PaidTotal)
             .SumAsync(pi => (decimal?)(pi.GrandTotal - pi.PaidTotal)) ?? 0m;
 
         SelectedSupplierBalance = openDue;
@@ -338,7 +339,8 @@ public sealed class PurchasingViewModel : ViewModelBase
             var lines = await db.PurchaseInvoiceLines.AsNoTracking().Where(line => line.PurchaseInvoiceId == selected.Id)
                 .OrderBy(line => line.Id)
                 .Select(line => new PostedPurchaseLine(isAr ? line.Product.NameAr ?? line.Product.Name : line.Product.Name,
-                    isAr ? line.ProductUnit.Unit.NameAr ?? line.ProductUnit.Unit.Name : line.ProductUnit.Unit.Name,
+                    line.ConversionToBaseSnapshot > 1 ? (isAr ? "عبوة × " : "Pack × ") + line.ConversionToBaseSnapshot :
+                        isAr ? line.ProductUnit.Unit.NameAr ?? line.ProductUnit.Unit.Name : line.ProductUnit.Unit.Name,
                     line.Quantity, line.UnitCost, line.LineTotal)).ToListAsync();
             if (SelectedInvoice != selected) return;
             InvoiceLines.Clear();
@@ -513,6 +515,11 @@ public sealed class PurchaseDraftLine(ProductUnitOption unit) : ViewModelBase
             if (SetProperty(ref _unitCost, value)) OnPropertyChanged(nameof(LineTotal));
         }
     }
+    private string _batch = "", _pack = "1", _expiry = "";
+    public string Batch { get => _batch; set => SetProperty(ref _batch, value); }
+    public string Pack { get => _pack; set { if (SetProperty(ref _pack, value)) OnPropertyChanged(nameof(LineTotal)); } }
+    public string Expiry { get => _expiry; set { if (SetProperty(ref _expiry, value)) OnPropertyChanged(nameof(LineTotal)); } }
+
     public PurchaseReceiptLine? ReceiptLine
     {
         get
@@ -520,7 +527,16 @@ public sealed class PurchaseDraftLine(ProductUnitOption unit) : ViewModelBase
             const NumberStyles style = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
             if (!decimal.TryParse(Quantity.Trim(), style, CultureInfo.CurrentCulture, out var quantity)
                 || !decimal.TryParse(UnitCost.Trim(), style, CultureInfo.CurrentCulture, out var cost)) return null;
-            var result = new PurchaseReceiptLine(unit.ProductId, unit.ProductUnitId, quantity, cost);
+            if (!int.TryParse(Pack, out var pack)) return null;
+            DateTime? expiry = null;
+            if (!string.IsNullOrWhiteSpace(Expiry))
+            {
+                if (!DateTime.TryParseExact(Expiry.Trim(),"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var date)
+                    || date < DateTime.Today) return null;
+                expiry = date;
+            }
+            var result = new PurchaseReceiptLine(unit.ProductId, unit.ProductUnitId, quantity, cost, pack,
+                string.IsNullOrWhiteSpace(Batch) ? null : Batch.Trim(), expiry);
             return result.HasValidAmounts ? result : null;
         }
     }

@@ -70,9 +70,8 @@ public sealed class ReportService : IReportService
                 .ToListAsync();
             var openReceivables = customerBalances.Where(balance => balance > 0m).Sum();
 
-            var openPayables = await db.PurchaseInvoices
-                .AsNoTracking()
-                .Where(p => p.Status == PurchaseDocumentStatus.Posted && p.GrandTotal > p.PaidTotal)
+            var openPayables = await db.SupplierDues()
+                .Where(p => p.GrandTotal > p.PaidTotal)
                 .SumAsync(p => (decimal?)(p.GrandTotal - p.PaidTotal)) ?? 0m;
 
             return Result.Success(new DailyReportDto(

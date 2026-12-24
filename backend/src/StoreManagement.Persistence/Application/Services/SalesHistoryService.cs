@@ -19,9 +19,9 @@ public sealed record ReturnableInvoiceLine(long ProductUnitId, string Product, s
         decimal.Round(total * cumulativeQuantity / sold, 2) - refunded;
 }
 public sealed record PostedReturnItem(string Number, DateTime DateUtc, decimal Total);
-public sealed record InvoiceReturns(IReadOnlyList<ReturnableInvoiceLine> Lines, IReadOnlyList<PostedReturnItem> Posted, string? BlockReason, decimal Outstanding = 0m);
+public sealed record InvoiceReturns(IReadOnlyList<ReturnableInvoiceLine> Lines, IReadOnlyList<PostedReturnItem> Posted, string? BlockReason, decimal Outstanding = 0m, decimal? RemainingCash = null);
 public sealed record ReturnItemRequest(long ProductUnitId, decimal Quantity, bool Resalable);
-public sealed record InvoiceReturnRequest(long InvoiceId, Guid OperationId, IReadOnlyList<ReturnItemRequest> Items, decimal ExpectedRefund, decimal? ExpectedDebtReduction = null);
+public sealed record InvoiceReturnRequest(long InvoiceId, Guid OperationId, IReadOnlyList<ReturnItemRequest> Items, decimal ExpectedRefund, decimal? ExpectedDebtReduction = null, decimal? ExpectedCash = null);
 
 public sealed class SalesHistoryService(IDbContextFactory<StoreDbContext> dbFactory, IAuthorizationService _auth)
 {
@@ -75,8 +75,9 @@ public sealed class SalesHistoryService(IDbContextFactory<StoreDbContext> dbFact
         var history = await posted.OrderByDescending(r => r.Id)
             .Select(r => new PostedReturnItem(r.ReturnNumber, r.CreatedAtUtc, r.GrandTotal)).ToListAsync(ct);
         var blockReason = _auth.IsInRole(AppRole.Manager) ? await GetBlockReasonAsync(db, invoice, ct) : "ManagerReturnsOnly";
+        var cashAvailable = await MixedCashAsync(db,invoiceId,history.Sum(r => r.Total),ct);
         return new InvoiceReturns(lines, history, blockReason, blockReason == null && invoice.CustomerId.HasValue
-            ? Math.Max(0, invoice.BalanceDue - history.Sum(r => r.Total)) : 0m);
+            ? Math.Max(0, invoice.BalanceDue - history.Sum(r => r.Total)) : 0m,cashAvailable);
     }
 
     public async Task<Result<PostedReturnItem>> PostReturnAsync(InvoiceReturnRequest request, CancellationToken ct = default)
@@ -136,7 +137,9 @@ public sealed class SalesHistoryService(IDbContextFactory<StoreDbContext> dbFact
             ? Math.Min(document.GrandTotal, Math.Max(0m, invoice.BalanceDue - prior.Sum(l => l.LineTotal))) : 0m;
         if (request.ExpectedDebtReduction is decimal expected && expected != reduction)
             return Failure("ReturnSplitChanged");
-        var cash = document.GrandTotal - reduction;
+        var available = await MixedCashAsync(db,invoice.Id,prior.Sum(l => l.LineTotal),ct);
+        var cash = Math.Min(available ?? decimal.MaxValue, document.GrandTotal - reduction);
+        if (request.ExpectedCash is decimal preview && preview != cash) return Failure("ReturnSplitChanged");
         long? sessionId = null;
         if (cash > 0m)
         {
@@ -193,6 +196,14 @@ public sealed class SalesHistoryService(IDbContextFactory<StoreDbContext> dbFact
     private static IQueryable<SalesReturn> PostedReturns(StoreDbContext db, long invoiceId) =>
         db.SalesReturns.Where(r => r.OriginalSalesInvoiceId == invoiceId && r.Status == SalesDocumentStatus.Posted);
 
+    private static async Task<decimal?> MixedCashAsync(StoreDbContext db,long id,decimal refunded,CancellationToken ct)
+    {
+        var paid = await db.SalesPayments.Where(p => p.SalesInvoiceId == id && p.Status == PaymentStatus.Completed)
+            .Select(p => new {p.Amount,p.PaymentMethod.MethodType}).ToListAsync(ct);
+        return paid.Any(p => p.MethodType == PaymentMethodType.Card)
+            ? Math.Max(0, paid.Where(p => p.MethodType == PaymentMethodType.Cash).Sum(p => p.Amount) - refunded) : null;
+    }
+
     private static async Task<string?> GetBlockReasonAsync(StoreDbContext db, SalesInvoice invoice, CancellationToken ct)
     {
         if (invoice.Status != SalesDocumentStatus.Posted) return "ReturnPostedOnly";
@@ -210,7 +221,9 @@ public sealed class SalesHistoryService(IDbContextFactory<StoreDbContext> dbFact
                 t.TransactionType == CustomerTransactionType.Sale && t.ReferenceId == invoice.Id &&
                 t.ReferenceType == 2 && t.Debit == invoice.GrandTotal, ct)) return null;
         return invoice.GrandTotal > 0m && payments.Count > 0
-            && payments.All(p => p.MethodType == PaymentMethodType.Cash && p.AffectsCashDrawer)
+            && payments.Any(p => p.MethodType == PaymentMethodType.Cash)
+            && payments.All(p => p.MethodType == PaymentMethodType.Cash && p.AffectsCashDrawer ||
+                p.MethodType == PaymentMethodType.Card && !p.AffectsCashDrawer)
             && payments.Sum(p => p.Amount) == invoice.GrandTotal
             ? null : "ReturnCashOnly";
     }

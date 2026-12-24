@@ -1,9 +1,10 @@
 namespace StoreManagement.Application;
 
-public record PurchaseInput(string Sku, int Quantity, decimal Cost);
+public record PurchaseInput(string Sku, int Quantity, decimal Cost, int Pack = 1, string? Batch = null, DateOnly? Expiry = null);
 public record PurchaseCommand(Guid Version, int SupplierId, string Reference, PurchaseInput[] Lines,
     decimal Paid = 0, DateOnly? Due = null);
-public record PurchaseLine(string Sku, string Name, string Unit, int Quantity, decimal Cost);
+public record PurchaseLine(string Sku, string Name, string Unit, int Quantity, decimal Cost,
+    int Pack = 1, string? Batch = null, DateOnly? Expiry = null, decimal? Remaining = null);
 public record Purchase(int SupplierId, string Reference, DateTimeOffset CreatedAt,
     PurchaseLine[] Lines, decimal Total, decimal Paid, DateOnly? Due);
 
@@ -34,8 +35,16 @@ public sealed partial class DemoStore
                     || decimal.Round(line.Cost, 2) != line.Cost) return null;
 
                 total += line.Quantity * line.Cost;
-                lines.Add(new(item.Sku, item.Name, item.Unit, line.Quantity, line.Cost));
-                stock[item.Sku] = item with { Stock = item.Stock + line.Quantity, LastCost = line.Cost };
+                var batch = line.Batch?.Trim();
+                if (line.Pack is < 1 or > 10000 || (line.Pack > 1 && item.Unit != "PCS") ||
+                    line.Quantity * (long)line.Pack > 1000000 || batch?.Length > 50 ||
+                    batch?.Any(char.IsControl) == true || line.Expiry < StoreDay) return null;
+                var units = line.Quantity * line.Pack;
+                var unitCost = decimal.Round(line.Cost / line.Pack, 2, MidpointRounding.AwayFromZero);
+                if (unitCost <= 0) return null;
+                lines.Add(new(item.Sku, item.Name, item.Unit, line.Quantity, line.Cost, line.Pack,
+                    string.IsNullOrEmpty(batch) ? null : batch, line.Expiry, units));
+                stock[item.Sku] = item with { Stock = item.Stock + units, LastCost = unitCost };
             }
             if (total > 999999999.99m || command.Paid > total ||
                 (command.Paid == total && command.Due.HasValue)) return null;

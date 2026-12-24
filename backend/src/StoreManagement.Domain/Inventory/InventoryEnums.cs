@@ -8,7 +8,8 @@ public enum StockMovementType : short
     PurchaseReturn = 4,
     Adjustment = 5,
     StockCountVariance = 6,
-    Reversal = 7
+    Reversal = 7,
+    Transfer = 8
 }
 
 public enum InventoryDocumentStatus : short

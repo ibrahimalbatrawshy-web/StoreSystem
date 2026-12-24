@@ -62,6 +62,10 @@ public sealed class AsyncRelayCommand(Func<Task> execute, Func<bool>? canExecute
         {
             await _execute();
         }
+        catch (Persistence.Common.Exceptions.UnauthorizedActionException)
+        {
+            System.Windows.MessageBox.Show(Localization.Loc.Instance.IsArabic ? "العملية دي غير متاحة لحسابك. راجع صاحب المحل." : "Your account cannot perform this action.");
+        }
         finally
         {
             _isRunning = false;

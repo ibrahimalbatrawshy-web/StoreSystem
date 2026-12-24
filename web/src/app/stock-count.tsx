@@ -81,7 +81,9 @@ export function StockTaking({
       (i) =>
         !i.archived &&
         !draft.some((r) => r.sku === i.sku) &&
-        [i.sku, i.name, i.barcode].some((s) => s.toLowerCase().includes(term)),
+        [i.sku, i.name, i.barcode, ...(i.aliases ?? [])].some((s) =>
+          s.toLowerCase().includes(term),
+        ),
     )
     .slice(0, 6);
   const rows = draft.map((r) => {

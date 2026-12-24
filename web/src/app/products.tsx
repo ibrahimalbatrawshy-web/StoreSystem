@@ -4,6 +4,8 @@ import { Barcode, PackagePlus, PencilLine } from "lucide-react";
 import type { Item } from "./page";
 
 type Fields = Pick<Item, "name" | "category" | "barcode" | "price"> & {
+  plan?: Item["plan"];
+  aliases?: string[];
   openingCost?: number;
 };
 export type ProductCommand =
@@ -18,7 +20,9 @@ export type ProductActions = {
 
 // Local EAN-13 labels. Keep the store's own codes separate from supplier labels.
 function generateBarcode(items: Item[], current: string) {
-  const used = new Set(items.map((item) => item.barcode));
+  const used = new Set(
+    items.flatMap((item) => [item.barcode, ...(item.aliases ?? [])]),
+  );
   used.add(current);
   let seed = crypto.getRandomValues(new Uint32Array(1))[0];
   for (;;) {
@@ -63,16 +67,51 @@ export function ProductEditor({
           category: field("category"),
           barcode: field("barcode"),
           price: Number(field("price")),
+          aliases: field("aliases")
+            .split(/[،,;\s]+/)
+            .filter(Boolean),
+          plan: {
+            wholesale: Number(field("wholesale")) || null,
+            minimum: Number(field("minimum")) || 2,
+            discount: Number(field("discount")),
+            until: field("until") || null,
+          },
           openingCost: field("openingCost")
             ? Number(field("openingCost"))
             : undefined,
         };
+        const codes = [fields.barcode, ...fields.aliases];
+        if (
+          fields.aliases.length > 20 ||
+          new Set(codes).size !== codes.length ||
+          fields.aliases.some((c) => !/^\d{6,20}$/.test(c))
+        )
+          return setError(
+            tr(
+              "اكتب حتى ٢٠ باركود مختلف من ٦ إلى ٢٠ رقم.",
+              "Use up to 20 distinct barcodes of 6–20 digits.",
+            ),
+          );
+        if (
+          (fields.plan.wholesale ?? 0) > fields.price ||
+          Math.round(fields.price * 100) * (100 - fields.plan.discount) < 50
+        )
+          return setError(
+            tr(
+              "راجع سعر الجملة ونسبة الخصم.",
+              "Check wholesale price and discount.",
+            ),
+          );
         if (!fields.name || !fields.category)
           return setError(
             tr("اكتب اسم الصنف والفئة.", "Enter a product name and category."),
           );
         if (
-          items.some((i) => i.sku !== item?.sku && i.barcode === fields.barcode)
+          items.some(
+            (i) =>
+              i.sku !== item?.sku &&
+              [i.barcode, ...(i.aliases ?? [])].some((c) => codes.includes(c)),
+          )
         )
           return setError(
             tr(
@@ -188,6 +227,67 @@ export function ProductEditor({
             placeholder="0.00"
           />
         </label>
+        <details className="selling-options">
+          <summary>
+            {tr(
+              "الجملة والعروض والباركودات الإضافية",
+              "Wholesale, offers and extra barcodes",
+            )}
+          </summary>
+          <label>
+            {tr("سعر الجملة للوحدة", "Wholesale price per unit")}
+            <input
+              name="wholesale"
+              type="number"
+              step=".01"
+              min=".01"
+              defaultValue={item?.plan?.wholesale ?? ""}
+            />
+          </label>
+          <label>
+            {tr("أقل كمية للجملة", "Wholesale minimum")}
+            <input
+              name="minimum"
+              type="number"
+              min="1"
+              max="1000000"
+              defaultValue={item?.plan?.minimum ?? 2}
+            />
+          </label>
+          <label>
+            {tr("خصم القطاعي %", "Retail discount %")}
+            <input
+              name="discount"
+              type="number"
+              min="0"
+              max="99"
+              defaultValue={item?.plan?.discount ?? 0}
+            />
+          </label>
+          <label>
+            {tr("آخر يوم للعرض (اختياري)", "Offer through (optional)")}
+            <input
+              name="until"
+              type="date"
+              defaultValue={item?.plan?.until ?? ""}
+            />
+          </label>
+          <small>
+            {tr(
+              "يتطبق السعر الأقل تلقائيًا بدون جمع الخصمين.",
+              "The lower price applies automatically. Discounts do not stack.",
+            )}
+          </small>
+          <label>
+            {tr("باركودات إضافية لنفس الوحدة", "Extra barcodes for this unit")}
+            <input
+              name="aliases"
+              dir="ltr"
+              placeholder="123456, 789012"
+              defaultValue={item?.aliases?.join(", ")}
+            />
+          </label>
+        </details>
         {!forPurchase &&
           item?.lastCost == null &&
           item?.openingCost == null && (

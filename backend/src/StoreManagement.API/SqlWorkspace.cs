@@ -25,6 +25,12 @@ internal sealed class SqlWorkspace(string connectionString)
             DECLARE @lock int;
             EXEC @lock=sys.sp_getapplock @Resource='SystemStoreWebSchema', @LockMode='Exclusive', @LockTimeout=15000;
             IF @lock<0 THROW 50000,'Store schema busy',1;
+            IF OBJECT_ID('dbo.WebInvoiceLines','U') IS NOT NULL AND COL_LENGTH('dbo.WebInvoiceLines','Allocations') IS NULL
+                ALTER TABLE dbo.WebInvoiceLines ADD Allocations nvarchar(max);
+            IF OBJECT_ID('dbo.WebProducts','U') IS NOT NULL AND COL_LENGTH('dbo.WebProducts','Pricing') IS NULL
+                ALTER TABLE dbo.WebProducts ADD Pricing nvarchar(max), Aliases nvarchar(max);
+            IF OBJECT_ID('dbo.WebInvoices','U') IS NOT NULL AND COL_LENGTH('dbo.WebInvoices','CardPart') IS NULL
+                ALTER TABLE dbo.WebInvoices ADD CardPart decimal(19,2) NOT NULL DEFAULT 0;
             IF OBJECT_ID('dbo.WebStore', 'U') IS NULL
             BEGIN
                 CREATE TABLE dbo.WebStore (
@@ -36,6 +42,9 @@ internal sealed class SqlWorkspace(string connectionString)
                     Id int PRIMARY KEY, Entry nvarchar(max) NOT NULL CHECK(ISJSON(Entry)=1));
                 INSERT dbo.WebStore(Id, FormatVersion, Documents, Employees) VALUES (1,1,@empty,N'[]');
             END;
+            IF COL_LENGTH('dbo.WebStore','ControlJson') IS NULL ALTER TABLE dbo.WebStore ADD ControlJson nvarchar(max);
+            IF OBJECT_ID('dbo.WebInvoices','U') IS NOT NULL AND COL_LENGTH('dbo.WebInvoices','Profile') IS NULL
+                ALTER TABLE dbo.WebInvoices ADD Profile nvarchar(max);
             SELECT Employees, FormatVersion, Documents FROM dbo.WebStore WITH (UPDLOCK,HOLDLOCK) WHERE Id=1;
             """,db,tx);
         var empty = new Snapshot(Guid.NewGuid(), [], 0m, [], []) { DemoOpening = 0m };
@@ -69,6 +78,7 @@ internal sealed class SqlWorkspace(string connectionString)
             if (legacy.Sales != legacy.Invoices.Sum(i => i.Total - i.Refunded))
                 throw new InvalidDataException("Sales migration reconciliation failed.");
             await operations.Create();
+            await operations.EnsureLots();
             await operations.Save(null,legacy,employees,events);
             var check = await operations.Load(await sales.Load(empty with { Version=legacy.Version, Sales=legacy.Sales, DemoOpening=legacy.DemoOpening }));
             var restoredStaff = await operations.Employees();
@@ -85,6 +95,7 @@ internal sealed class SqlWorkspace(string connectionString)
             await upgrade.ExecuteNonQueryAsync();
         }
         else if (format != 3) throw new InvalidDataException("Unknown store format.");
+        else await operations.EnsureLots();
         var configured = (await operations.Employees()).Length > 0;
         await tx.CommitAsync();
         if (!configured)

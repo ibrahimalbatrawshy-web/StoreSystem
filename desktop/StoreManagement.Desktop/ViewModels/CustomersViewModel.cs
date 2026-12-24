@@ -235,8 +235,8 @@ public sealed class CustomersViewModel : ViewModelBase
 
         var suppliers = await db.Suppliers.AsNoTracking().OrderBy(s => s.Name)
             .Select(s => new { s.Id, s.SupplierCode, s.Name, s.NameAr, s.IsActive }).ToListAsync();
-        var dues = await db.PurchaseInvoices.AsNoTracking()
-            .Where(i => i.Status == PurchaseDocumentStatus.Posted && i.GrandTotal > i.PaidTotal)
+        var dues = await db.SupplierDues()
+            .Where(i => i.GrandTotal > i.PaidTotal)
             .GroupBy(i => i.SupplierId)
             .Select(g => new { Id = g.Key, Due = g.Sum(i => i.GrandTotal - i.PaidTotal) })
             .ToDictionaryAsync(x => x.Id, x => x.Due);
@@ -426,7 +426,7 @@ public sealed class CustomersViewModel : ViewModelBase
         await using var db = await _dbFactory.CreateDbContextAsync();
 
         var query = account.IsSupplier
-            ? db.PurchaseInvoices.Where(i => i.SupplierId == account.Id && i.Status == PurchaseDocumentStatus.Posted)
+            ? db.SupplierDues().Where(i => i.SupplierId == account.Id)
                 .Select(i => new { i.InvoiceNumber, i.InvoiceDateUtc, i.GrandTotal, i.PaidTotal })
             : db.SalesInvoices.Where(i => i.CustomerId == account.Id && i.Status == SalesDocumentStatus.Posted)
                 .Select(i => new { i.InvoiceNumber, i.InvoiceDateUtc,

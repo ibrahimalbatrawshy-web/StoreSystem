@@ -30,6 +30,7 @@
                         <TextBlock Text="{Binding [PaySupplier], Source={x:Static loc:Loc.Instance}}"/>
                     </StackPanel>
                 </Button>
+                <Button x:Name="ShowLots" Style="{StaticResource D365CommandButton}" Click="OpenLots"/>
                 <Button Style="{StaticResource D365CommandButton}" Command="{Binding RefreshCommand}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -159,6 +160,21 @@
                                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                         <TextBox Style="{StaticResource D365TextBox}" Text="{Binding UnitCost, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight"
                                                  AutomationProperties.Name="{Binding [FieldUnitCost], Source={x:Static loc:Loc.Instance}}"/>
+                                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn x:Name="PackColumn" Header="قطع / كرتونة" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                        <TextBox Style="{StaticResource D365TextBox}" Text="{Binding Pack, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" MaxLength="5" ToolTip="Pieces / carton"/>
+                                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn x:Name="BatchColumn" Header="التشغيلة" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                        <TextBox Style="{StaticResource D365TextBox}" Text="{Binding Batch, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" MaxLength="50" ToolTip="Batch"/>
+                                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn x:Name="ExpiryColumn" Header="الصلاحية" Width="140">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                        <TextBox Style="{StaticResource D365TextBox}" Text="{Binding Expiry, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" MaxLength="10" ToolTip="yyyy-MM-dd"/>
                                     </DataTemplate></DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="{Binding [Total], Source={x:Static loc:Loc.Instance}}" Binding="{Binding LineTotal, StringFormat=N2, TargetNullValue=—}" Width="115" ElementStyle="{StaticResource StoreGridNumber}"/>

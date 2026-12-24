@@ -26,7 +26,7 @@ public sealed class PurchaseInvoice : Entity
     public decimal BalanceDue => GrandTotal - PaidTotal;
     public ICollection<PurchaseInvoiceLine> Lines { get; } = new List<PurchaseInvoiceLine>();
 
-    public PurchaseInvoiceLine AddLine(Product product, ProductUnit productUnit, decimal quantity, decimal unitCost, decimal taxRate = 0, decimal discountAmount = 0, string? batchNumber = null, DateTime? expiryDate = null)
+    public PurchaseInvoiceLine AddLine(Product product, ProductUnit productUnit, decimal quantity, decimal unitCost, decimal taxRate = 0, decimal discountAmount = 0, string? batchNumber = null, DateTime? expiryDate = null, int pack = 1)
     {
         if (Status != PurchaseDocumentStatus.Draft) throw new InvalidOperationException("Only draft invoices can be edited.");
         ArgumentNullException.ThrowIfNull(product); ArgumentNullException.ThrowIfNull(productUnit);
@@ -35,7 +35,9 @@ public sealed class PurchaseInvoice : Entity
         if (taxRate is < 0 or > 100) throw new ArgumentOutOfRangeException(nameof(taxRate));
         if (discountAmount < 0) throw new ArgumentOutOfRangeException(nameof(discountAmount));
         if (productUnit.Product != product) throw new ArgumentException("The product unit does not belong to the product.", nameof(productUnit));
-        var line = new PurchaseInvoiceLine(product, productUnit, quantity, unitCost, taxRate, discountAmount, batchNumber, expiryDate);
+        if (pack is < 1 or > 10000 || (pack > 1 && (!productUnit.IsBaseUnit || quantity != decimal.Truncate(quantity))))
+            throw new ArgumentOutOfRangeException(nameof(pack));
+        var line = new PurchaseInvoiceLine(product, productUnit, quantity, unitCost, taxRate, discountAmount, batchNumber, expiryDate, pack);
         Lines.Add(line); RecalculateTotals(); return line;
     }
 
@@ -62,9 +64,9 @@ public sealed class PurchaseInvoice : Entity
 public sealed class PurchaseInvoiceLine
 {
     private PurchaseInvoiceLine() { }
-    internal PurchaseInvoiceLine(Product product, ProductUnit productUnit, decimal quantity, decimal unitCost, decimal taxRate, decimal discountAmount, string? batchNumber, DateTime? expiryDate)
+    internal PurchaseInvoiceLine(Product product, ProductUnit productUnit, decimal quantity, decimal unitCost, decimal taxRate, decimal discountAmount, string? batchNumber, DateTime? expiryDate, int pack)
     {
-        Product = product; ProductUnit = productUnit; Quantity = quantity; ConversionToBaseSnapshot = productUnit.ConversionToBase; QuantityBase = quantity * ConversionToBaseSnapshot; UnitCost = unitCost; GrossAmount = decimal.Round(quantity * unitCost, 2); DiscountAmount = decimal.Round(discountAmount, 2); TaxRateSnapshot = taxRate; TaxAmount = decimal.Round((GrossAmount - DiscountAmount) * taxRate / 100m, 2); LineTotal = GrossAmount - DiscountAmount + TaxAmount; BatchNumber = batchNumber; ExpiryDate = expiryDate;
+        Product = product; ProductUnit = productUnit; Quantity = quantity; ConversionToBaseSnapshot = productUnit.ConversionToBase * pack; QuantityBase = quantity * ConversionToBaseSnapshot; UnitCost = unitCost; GrossAmount = decimal.Round(quantity * unitCost, 2); DiscountAmount = decimal.Round(discountAmount, 2); TaxRateSnapshot = taxRate; TaxAmount = decimal.Round((GrossAmount - DiscountAmount) * taxRate / 100m, 2); LineTotal = GrossAmount - DiscountAmount + TaxAmount; BatchNumber = batchNumber; ExpiryDate = expiryDate;
     }
     public long Id { get; private set; }
     public long PurchaseInvoiceId { get; private set; }

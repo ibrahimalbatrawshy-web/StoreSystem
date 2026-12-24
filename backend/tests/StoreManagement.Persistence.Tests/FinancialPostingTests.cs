@@ -746,6 +746,202 @@ public sealed class FinancialPostingTests
         finally { await db.Database.EnsureDeletedAsync(); }
     }
 
+    [SqlServerFact]
+    public async Task CartonsReturnsAndWriteOffsReconcileWithSupplierAndDrawer()
+    {
+        var factory = CreateSqlOptions(TemporaryConnectionString());
+        await using var db = factory.CreateDbContext();
+        try
+        {
+            await db.Database.MigrateAsync();
+            var product = new Product("LOT-01", "Milk", await db.Categories.FirstAsync(), await db.Units.SingleAsync(u => u.Code == "PCS"));
+            var supplier = new Supplier("LOT-SUP","Vendor");
+            db.AddRange(product,supplier);
+            await db.SaveChangesAsync();
+            var posting = new FinancialPostingService(factory,TestManager.Instance);
+            var shift = await posting.OpenSessionAsync(500m);
+            var warehouse = await db.Warehouses.SingleAsync(w => w.IsDefault);
+            var service = new LotService(factory, TestManager.Instance);
+            var workflow = new PhaseOneWorkflow(db);
+            var input = new PurchaseReceiptLine(product.Id,product.ProductUnits.Single().Id,2,120,12,"Milk-A",DateTime.Today.AddDays(12));
+            var op = Guid.NewGuid();
+            await workflow.ReceivePurchaseAsync(supplier.Id,warehouse.Id,[input],op,cashPaid:180);
+            await workflow.ReceivePurchaseAsync(supplier.Id,warehouse.Id,[input],op,cashPaid:180);
+            var lot = Assert.Single(await service.ReadAsync());
+            Assert.True(lot.Alert);
+            Assert.Equal(24,lot.Available);
+            Assert.Equal(60,lot.Due);
+            await Assert.ThrowsAsync<ArgumentException>(()=>service.PostAsync(lot,1,null,""));
+            await service.PostAsync(lot,12,null,"");
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(()=>service.PostAsync(lot,12,null,""));
+            lot = Assert.Single(await service.ReadAsync());
+            Assert.Equal(0,lot.Due);
+            await service.PostAsync(lot,2,StockAdjustmentReason.Damage,"Broken");
+            Assert.Equal(10,Assert.Single(await service.ReadAsync()).Available);
+            Assert.Equal(1,await db.PurchaseReturns.CountAsync());
+            Assert.Equal(1,await db.StockAdjustmentDocuments.CountAsync());
+            var report = new BusinessReportService(factory, TestManager.Instance);
+            var earnings = await report.EarningsAsync(DateTime.Today,DateTime.Today);
+            Assert.Equal(20,earnings.WriteOffs);
+            Assert.Equal(-20,earnings.Net);
+            Assert.Empty(await report.OpenInvoicesAsync(true));
+            var sale = new SalesService(factory, NullLogger<SalesService>.Instance, TestManager.Instance);
+            var unit = product.ProductUnits.Single();
+            var item = new CartItemDto(product.Id,unit.Id,product.SKU,product.Name,"Piece",1m,15m);
+            var order = new PostSaleRequest([item],await MethodIdAsync(db,"CASH"),15m);
+            var posted = await sale.PostSaleAsync(order);
+            Assert.True(posted.IsSuccess);
+            Assert.Equal(9, Assert.Single(await service.ReadAsync()).Available);
+            var history = new SalesHistoryService(factory,TestManager.Instance);
+            Assert.True((await history.PostReturnAsync(new(posted.Value.InvoiceId,Guid.NewGuid(),
+                [new(unit.Id,1m,true)],15m,0m))).IsSuccess);
+            Assert.Equal(10, Assert.Single(await service.ReadAsync()).Available);
+            // Simulate a batch aging past its date without modifying the computer clock.
+            await db.PurchaseInvoiceLines.ExecuteUpdateAsync(u=>u.SetProperty(l=>l.ExpiryDate,DateTime.Today.AddDays(-1)));
+            Assert.Equal("INSUFFICIENT_STOCK",(await sale.PostSaleAsync(order)).ErrorCode);
+            Assert.Equal(0,await posting.CloseSessionAsync(shift,380m));
+        }
+        finally { await db.Database.EnsureDeletedAsync(); }
+    }
+
+    [SqlServerFact]
+    public async Task VolumeOfferBarcodeAndSplitPaymentsReconcile()
+    {
+        var factory = CreateSqlOptions(TemporaryConnectionString());
+        await using var db = factory.CreateDbContext();
+        try
+        {
+            await db.Database.MigrateAsync();
+            var product = new Product("PROMO", "Tea", await db.Categories.FirstAsync(), await db.Units.SingleAsync(u => u.Code == "PCS"));
+            var unit = product.ProductUnits.Single();
+            unit.SetDefaultPrices(10m,20m);
+            var supplier = new Supplier("PROMO-SUP","Vendor");
+            db.AddRange(product,supplier);
+            await db.SaveChangesAsync();
+            var posting = new FinancialPostingService(factory,TestManager.Instance);
+            var shift = await posting.OpenSessionAsync(500m);
+            var warehouse = await db.Warehouses.SingleAsync(w => w.IsDefault);
+            await new PhaseOneWorkflow(db).ReceivePurchaseAsync(supplier.Id,warehouse.Id,
+                [new PurchaseReceiptLine(product.Id,unit.Id,10,10)],Guid.NewGuid(),cashPaid:0);
+            var products = new ProductService(factory,NullLogger<ProductService>.Instance,TestManager.Instance);
+            var original = await products.OfferAsync(product.Id);
+            var plan = new SellingPlan(15,3,10,SellingPlan.Today.AddDays(1));
+            await products.SaveOfferAsync(original,plan,["01234567"]);
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => products.SaveOfferAsync(original,plan,[]));
+            var read = await products.OfferAsync(product.Id);
+            Assert.Equal(plan,read.Plan);
+            var found = (await products.FindByBarcodeOrSkuAsync("01234567")).Value!;
+            Assert.Equal(product.Id,found.Id);
+            var item = new CartItemDto(product.Id,unit.Id,product.SKU,product.Name,"Piece",1,20){Retail=20,Plan=found.Plan};
+            var cart = new CartService();
+            cart.AddOrIncrement(item);
+            Assert.Equal(18,cart.GrandTotal);
+            cart.UpdateQuantity(unit.Id,3);
+            Assert.Equal(45,cart.GrandTotal);
+            var sale = new SalesService(factory,NullLogger<SalesService>.Instance,TestManager.Instance);
+            var order = new PostSaleRequest(cart.Items,await MethodIdAsync(db,"CASH"),45,CardPart:30);
+            Assert.Equal("INVALID_SPLIT",(await sale.PostSaleAsync(order with { CardPart=45 })).ErrorCode);
+            var posted = await sale.PostSaleAsync(order);
+            Assert.True(posted.IsSuccess,posted.Error);
+            Assert.Equal(2,await db.SalesPayments.CountAsync());
+            Assert.Equal(45,await db.SalesPayments.SumAsync(p => p.Amount));
+            var history = new SalesHistoryService(factory,TestManager.Instance);
+            var id=posted.Value.InvoiceId;
+            Assert.Equal(15,(await history.GetReturnsAsync(id)).RemainingCash);
+            foreach(var quantity in new[]{1,2})
+            {
+                var result = await history.PostReturnAsync(new(id,Guid.NewGuid(),[new(unit.Id,quantity,true)],
+                    quantity*15m,0,quantity==1 ? 15 : 0));
+                Assert.True(result.IsSuccess,result.Error);
+            }
+            Assert.Equal(0,await posting.CloseSessionAsync(shift,500m));
+            await products.SaveOfferAsync(read,new(),[]);
+            Assert.Empty((await products.OfferAsync(product.Id)).Aliases);
+        }
+        finally { await db.Database.EnsureDeletedAsync(); }
+    }
+
+    [SqlServerFact]
+    public async Task TransfersPreserveLotsAndPeriodCloseKeepsTaxAndCreditHistory()
+    {
+        var factory = CreateSqlOptions(TemporaryConnectionString());
+        await using var db = factory.CreateDbContext();
+        try
+        {
+            await db.Database.MigrateAsync();
+            var user=new AuthorizationService(factory);
+            var key=Guid.NewGuid().ToString();
+            var cashier=Guid.NewGuid().ToString();
+            await user.SetupAsync(key,cashier);
+            Assert.Equal(LoginResult.Success,await user.LoginAsync("admin",key));
+            var service=new ControlService(factory,user);
+            var other=new AuthorizationService(factory);
+            Assert.Equal(LoginResult.Success,await other.LoginAsync("cashier",cashier));
+            await service.RulesAsync(other.CurrentUserId,["sale"],0);
+            await Assert.ThrowsAsync<UnauthorizedActionException>(()=>other.EnsureCurrentAsync(AppRole.Cashier,"PostSaleAsync"));
+            await Assert.ThrowsAsync<UnauthorizedActionException>(()=>new ControlService(factory,other).ReadAsync());
+            async Task<long> Revision()=> (await service.ReadAsync()).Revision;
+            await service.RulesAsync(other.CurrentUserId,[],await Revision());
+            await other.EnsureCurrentAsync(AppRole.Cashier,"PostSaleAsync");
+            await service.ProfileAsync(new("Super",10),await Revision());
+            await service.AddAsync("Back",await Revision());
+            var sites=(await service.ReadAsync()).Warehouses;
+            var main=sites.First().Id;
+            var back=sites.Single(w=>w.Name=="Back").Id;
+            var product=new Product("TR-01","Tea",await db.Categories.FirstAsync(),await db.Units.SingleAsync(u=>u.Code=="PCS"));
+            var unit=product.ProductUnits.Single();
+            unit.SetDefaultPrices(10,22);
+            var supplier=new Supplier("TR-SUP","Factory");
+            db.AddRange(product,supplier);
+            await db.SaveChangesAsync();
+            await new PhaseOneWorkflow(db).ReceivePurchaseAsync(supplier.Id,main,
+                [new PurchaseReceiptLine(product.Id,unit.Id,10,10,1,"ABC",DateTime.Today.AddDays(7))],Guid.NewGuid(),cashPaid:0);
+            var original=Assert.Single(await service.LotsAsync(main));
+            var revision=await Revision();
+            await service.TransferAsync(main,back,original,4,revision);
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(()=>service.TransferAsync(main,back,original,4,revision));
+            var lot=Assert.Single(await service.LotsAsync(back));
+            Assert.Equal(4,lot.Available);
+            Assert.Equal(original.Expiry,lot.Expiry);
+            Assert.Equal("ABC",lot.Batch);
+            await service.TransferAsync(back,main,lot,3,await Revision());
+            Assert.Equal(9,Assert.Single(await service.LotsAsync(main)).Available);
+            Assert.Equal(1,Assert.Single(await service.LotsAsync(back)).Available);
+            Assert.Equal(10,await db.StockBalances.SumAsync(b=>b.QuantityBase));
+            var posting=new FinancialPostingService(factory,user);
+            var shift=await posting.OpenSessionAsync(100);
+            var sale=new SalesService(factory,NullLogger<SalesService>.Instance,user);
+            var item=new CartItemDto(product.Id,unit.Id,product.SKU,product.Name,"PCS",1,22);
+            var posted=await sale.PostSaleAsync(new([item],await MethodIdAsync(db,"CASH"),22));
+            Assert.True(posted.IsSuccess,posted.Error);
+            await Assert.ThrowsAsync<InvalidOperationException>(async ()=>await service.CloseAsync(await Revision()));
+            await posting.CloseSessionAsync(shift,122);
+            await service.CloseAsync(await Revision());
+            var end=Assert.Single((await service.ReadAsync()).Periods);
+            Assert.Equal(22,end.NetSales);
+            Assert.Equal(2,end.Tax);
+            var report=new BusinessReportService(factory,user);
+            var profit=await report.EarningsAsync(DateTime.Today.AddDays(-1),DateTime.Today.AddDays(1));
+            Assert.Equal(2,profit.IncludedTax);
+            Assert.Equal(10,profit.Net);
+            Assert.Equal(100,Assert.Single(end.Balances).Balance);
+            await service.ProfileAsync(new("Other",0),await Revision());
+            var print=await sale.GetSaleDetailsAsync(posted.Value.InvoiceId);
+            Assert.Equal("Super",print.Value.Profile?.Name);
+            shift=await posting.OpenSessionAsync(122);
+            var refund=await new SalesHistoryService(factory,user).PostReturnAsync(new(posted.Value.InvoiceId,Guid.NewGuid(),
+                [new(unit.Id,1,true)],22,0));
+            Assert.True(refund.IsSuccess,refund.Error);
+            await posting.CloseSessionAsync(shift,100);
+            await service.CloseAsync(await Revision());
+            var periods=(await service.ReadAsync()).Periods;
+            Assert.Equal(-2,periods[0].Tax);
+            Assert.Equal(0,(await report.EarningsAsync(DateTime.Today.AddDays(-1),DateTime.Today.AddDays(1))).IncludedTax);
+            Assert.Equal(22,periods[1].NetSales);
+        }
+        finally {await db.Database.EnsureDeletedAsync();}
+    }
+
     private static Task<long> MethodIdAsync(StoreDbContext db, string code) =>
         db.PaymentMethods.Where(m => m.Code == code).Select(m => m.Id).SingleAsync();
 

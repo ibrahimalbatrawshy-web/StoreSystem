@@ -6,6 +6,8 @@ namespace StoreManagement.Persistence.Application.Interfaces;
 
 public interface IProductService
 {
+    Task<UnitOffer> OfferAsync(long productId);
+    Task SaveOfferAsync(UnitOffer original, Domain.Catalog.SellingPlan plan, string[] aliases);
     Task<Result<IReadOnlyList<ProductDto>>> GetProductsAsync(string? search = null, int? take = 100, bool isArabic = true);
     Task<Result<ProductDto>> GetProductByIdAsync(long id, bool isArabic = true);
     Task<Result<ProductDto?>> FindByBarcodeOrSkuAsync(string term, bool isArabic = true);

@@ -46,12 +46,13 @@ public sealed class PhaseOneWorkflow(StoreDbContext db, long? actorId = null)
 
         var number = $"PUR-{operationId:N}";
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        var existing = await db.PurchaseInvoices.AsNoTracking().Include(i => i.Lines)
+        var existing = await db.PurchaseInvoices.AsNoTracking().Include(i => i.Lines).ThenInclude(l => l.ProductUnit)
             .SingleOrDefaultAsync(i => i.InvoiceNumber == number, cancellationToken);
         if (existing is not null)
         {
             var postedLines = existing.Lines
-                .Select(l => new PurchaseReceiptLine(l.ProductId, l.ProductUnitId, l.Quantity, l.UnitCost));
+                .Select(l => new PurchaseReceiptLine(l.ProductId, l.ProductUnitId, l.Quantity, l.UnitCost,
+                    l.ProductUnit.IsBaseUnit ? (int)l.ConversionToBaseSnapshot : 1, l.BatchNumber, l.ExpiryDate));
             var initialPaid = await db.SupplierPayments.Where(p => p.PaymentNumber == paymentNo)
                 .Select(p => p.Amount).SingleOrDefaultAsync(cancellationToken);
             if (initialPaid != cashPaid || existing.SupplierId != supplierId || existing.WarehouseId != warehouseId
@@ -80,10 +81,13 @@ public sealed class PhaseOneWorkflow(StoreDbContext db, long? actorId = null)
         {
             if (!units.TryGetValue(line.ProductUnitId, out var unit) || unit.ProductId != line.ProductId)
                 throw new InvalidOperationException("A line contains an unavailable purchase unit.");
-            var quantityBase = line.Quantity * unit.ConversionToBase;
+            if (line.Pack > 1 && (!unit.IsBaseUnit || unit.Unit.Code != "PCS") || line.Expiry?.Date < DateTime.Today)
+                throw new InvalidOperationException("Invalid packaging or expired batch.");
+            var quantityBase = line.Quantity * unit.ConversionToBase * line.Pack;
             if (decimal.Round(quantityBase, 3) != quantityBase || quantityBase is <= 0m or >= 1_000_000_000_000_000m)
                 throw new InvalidOperationException("A line cannot be represented in the base unit to three decimal places.");
-            invoice.AddLine(unit.Product, unit, line.Quantity, line.UnitCost);
+            invoice.AddLine(unit.Product, unit, line.Quantity, line.UnitCost,
+                batchNumber: line.Batch, expiryDate: line.Expiry, pack: line.Pack);
         }
 
         invoice.Post();
@@ -168,7 +172,8 @@ public sealed class PhaseOneWorkflow(StoreDbContext db, long? actorId = null)
         new(invoice.Id, invoice.GrandTotal, invoice.Lines.Sum(l => l.Quantity)) { InvoiceNumber = invoice.InvoiceNumber };
 
     private static IOrderedEnumerable<PurchaseReceiptLine> OrderForComparison(IEnumerable<PurchaseReceiptLine> lines) =>
-        lines.OrderBy(l => l.ProductUnitId).ThenBy(l => l.ProductId).ThenBy(l => l.Quantity).ThenBy(l => l.UnitCost);
+        lines.OrderBy(l => l.ProductUnitId).ThenBy(l => l.ProductId).ThenBy(l => l.Quantity).ThenBy(l => l.UnitCost)
+            .ThenBy(l => l.Pack).ThenBy(l => l.Batch).ThenBy(l => l.Expiry);
 
     internal static async Task<decimal> GetSupplierBalanceAsync(StoreDbContext db, long supplierId, CancellationToken ct) =>
         // Historical purchase receipts stored the liability on the debit side.
@@ -225,6 +230,9 @@ public sealed class PhaseOneWorkflow(StoreDbContext db, long? actorId = null)
         await db.SaveChangesAsync(cancellationToken);
 
         var before = balance.QuantityBase;
+        var expired = await LotService.ExpiredAsync(db, warehouseId, productId);
+        if (expired > 0 && line.QuantityBase > balance.AvailableBase - expired)
+            throw new InvalidOperationException("Insufficient non-expired stock.");
         balance.ApplyMovement(-line.QuantityBase, balance.AverageCostBase, product.AllowNegativeStock, invoice.InvoiceDateUtc);
         db.StockMovements.Add(new StockMovement(
             warehouseId,
@@ -270,12 +278,16 @@ public sealed class PhaseOneWorkflow(StoreDbContext db, long? actorId = null)
     }
 }
 
-public sealed record PurchaseReceiptLine(long ProductId, long ProductUnitId, decimal Quantity, decimal UnitCost)
+public sealed record PurchaseReceiptLine(long ProductId, long ProductUnitId, decimal Quantity, decimal UnitCost,
+    int Pack = 1, string? Batch = null, DateTime? Expiry = null)
 {
     public const decimal MaxAmount = 9_999_999_999_999_999.99m;
 
     public bool HasValidAmounts => Quantity is > 0m and < 1_000_000_000_000_000m && decimal.Round(Quantity, 3) == Quantity
         && UnitCost is >= 0m and < 100_000_000_000_000m && decimal.Round(UnitCost, 4) == UnitCost
+        && Pack is >= 1 and <= 10000 && (Pack == 1 || Quantity == decimal.Truncate(Quantity))
+        && Batch?.Length is not > 50 && Batch?.Any(char.IsControl) != true
+        && (Expiry == null || Expiry == Expiry.Value.Date)
         && (UnitCost == 0m || Quantity <= MaxAmount / UnitCost);
 }
 

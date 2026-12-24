@@ -16,6 +16,7 @@ const labels = () => ({
   refund: tr("مرتجع نقدي", "Cash refund"),
   collection: tr("تحصيل من عميل", "Customer payment"),
   purchase: tr("دفع عند الاستلام", "Payment on receipt"),
+  supplierRefund: tr("استرداد من مورد", "Supplier refund"),
   supplier: tr("سداد لمورد", "Supplier payment"),
   expense: tr("مصروف", "Expense"),
   deposit: tr("إيداع", "Deposit"),

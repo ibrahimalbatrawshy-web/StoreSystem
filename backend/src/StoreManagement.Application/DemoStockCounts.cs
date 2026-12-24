@@ -29,13 +29,16 @@ public sealed partial class DemoStore
             }
 
             // Only counted items change. The original document remains immutable after future edits.
+            var lots = state.Purchases.ToArray();
+            foreach (var row in counted.Values.Where(r => r.Before > r.Counted))
+                if (!Consume(lots, catalog[row.Sku], row.Before - row.Counted, false)) return null;
             var document = new StockCount(state.StockCounts.Length + 1, DateTimeOffset.UtcNow, reason, counted.Values.ToArray());
             return state = state with
             {
                 Version = Guid.NewGuid(),
                 Items = state.Items.Select(i => counted.TryGetValue(i.Sku, out var row)
                     ? i with { Stock = row.Counted } : i).ToArray(),
-                StockCounts = [.. state.StockCounts, document]
+                Purchases = lots, StockCounts = [.. state.StockCounts, document]
             };
         }
     }

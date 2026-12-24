@@ -9,7 +9,16 @@ import { useScreenField } from "./resume";
 import { ProductEditor, type ProductActions } from "./products";
 import { PurchasePaste } from "./purchase-paste";
 
-type Line = { sku: string; quantity: number; cost: number };
+import { StockExits, type ExitProps, cairoDate } from "./stock-exits";
+type Line = {
+  sku: string;
+  quantity: number;
+  cost: number;
+  pack: number;
+  batch?: string;
+  expiry?: string;
+  remaining?: number | null;
+};
 export type PurchaseCommand = {
   supplierId: number;
   reference: string;
@@ -23,8 +32,15 @@ export type Purchase = Omit<PurchaseCommand, "lines" | "due"> & {
   createdAt: string;
   due: string | null;
 };
-export type Row = { sku: string; quantity: string; cost: string };
-type Props = {
+export type Row = {
+  sku: string;
+  quantity: string;
+  cost: string;
+  pack?: string;
+  batch?: string;
+  expiry?: string;
+};
+type Props = ExitProps & {
   items: Item[];
   createProduct: ProductActions["submit"];
   suppliers: Account[];
@@ -39,6 +55,8 @@ const subtotal = (row: Row) => Number(row.quantity) * cents(Number(row.cost));
 
 export function Purchases({
   items: allItems,
+  exits,
+  postExit,
   createProduct,
   suppliers,
   purchases,
@@ -99,7 +117,7 @@ export function Purchases({
   const matches = query.trim()
     ? items
         .filter((i) =>
-          [i.sku, i.name, i.barcode].some((s) =>
+          [i.sku, i.name, i.barcode, ...(i.aliases ?? [])].some((s) =>
             s.toLowerCase().includes(query.trim().toLowerCase()),
           ),
         )
@@ -142,6 +160,9 @@ export function Purchases({
       lines: rows.map((r) => ({
         sku: r.sku,
         quantity: Number(r.quantity),
+        pack: Number(r.pack || 1),
+        batch: r.batch?.trim() || undefined,
+        expiry: r.expiry || undefined,
         cost: Number(r.cost),
       })),
     };
@@ -181,6 +202,9 @@ export function Purchases({
   return (
     <div className="books purchasing">
       {dialog}
+      <StockExits
+        {...{ items: allItems, suppliers, purchases, exits, postExit, busy }}
+      />
       {notice && (
         <p className="badge" role="status">
           {notice}
@@ -398,7 +422,9 @@ export function Purchases({
                     </small>
                   </div>
                   <label>
-                    {tr("الكمية", "Quantity")}
+                    {Number(r.pack) > 1
+                      ? tr("عدد الكراتين", "Cartons")
+                      : tr("الكمية", "Quantity")}
                     <input
                       type="number"
                       step="1"
@@ -412,7 +438,9 @@ export function Purchases({
                     />
                   </label>
                   <label>
-                    {tr("تكلفة الوحدة", "Unit cost")}
+                    {Number(r.pack) > 1
+                      ? tr("تكلفة الكرتونة", "Carton cost")
+                      : tr("تكلفة الوحدة", "Unit cost")}
                     <input
                       type="number"
                       step=".01"
@@ -432,6 +460,62 @@ export function Purchases({
                   >
                     <Trash2 size={19} />
                   </button>
+                  <details
+                    className="lot-fields"
+                    open={!!(r.pack || r.batch || r.expiry) || undefined}
+                  >
+                    <summary>
+                      {tr(
+                        "التشغيلة والصلاحية والتعبئة",
+                        "Batch, expiry and packaging",
+                      )}
+                    </summary>
+                    <div>
+                      {item.unit === "PCS" && (
+                        <label>
+                          {tr("قطع في الكرتونة", "Pieces per carton")}
+                          <input
+                            type="number"
+                            min="1"
+                            max="10000"
+                            step="1"
+                            placeholder="1"
+                            value={r.pack ?? ""}
+                            onChange={(e) =>
+                              change(r.sku, { pack: e.target.value })
+                            }
+                          />
+                        </label>
+                      )}
+                      <label>
+                        {tr("رقم التشغيلة", "Batch number")}
+                        <input
+                          maxLength={50}
+                          value={r.batch ?? ""}
+                          onChange={(e) =>
+                            change(r.sku, { batch: e.target.value })
+                          }
+                        />
+                      </label>
+                      <label>
+                        {tr("تاريخ الصلاحية", "Expiry date")}
+                        <input
+                          type="date"
+                          min={cairoDate()}
+                          value={r.expiry ?? ""}
+                          onChange={(e) =>
+                            change(r.sku, { expiry: e.target.value })
+                          }
+                        />
+                      </label>
+                    </div>
+                    {Number(r.pack) > 1 && (
+                      <strong>
+                        {tr("هيضاف للمخزون ", "Units received ")}
+                        {Number(r.quantity) * Number(r.pack)} {tr("قطعة", "pc")}
+                      </strong>
+                    )}
+                  </details>
                 </div>
               );
             })}
@@ -542,8 +626,23 @@ export function Purchases({
                 {p.lines.map((l) => (
                   <p key={l.sku}>
                     {l.name} ({l.sku}) • {l.quantity}{" "}
-                    {l.unit === "KG" ? tr("كجم", "kg") : tr("قطعة", "pc")} ×{" "}
-                    {cash(cents(l.cost))} = {cash(cents(l.cost) * l.quantity)}
+                    {l.pack > 1
+                      ? tr("كرتونة", "cartons") +
+                        " (" +
+                        l.pack +
+                        " × " +
+                        tr("قطعة", "pc") +
+                        ")"
+                      : l.unit === "KG"
+                        ? tr("كجم", "kg")
+                        : tr("قطعة", "pc")}{" "}
+                    × {cash(cents(l.cost))} = {cash(cents(l.cost) * l.quantity)}
+                    <small className="block">
+                      {[l.batch, l.expiry].filter(Boolean).join(" • ")}{" "}
+                      {l.remaining != null &&
+                        tr(" المتاح من الدفعة ", " Available from batch ") +
+                          l.remaining}
+                    </small>
                   </p>
                 ))}
               </details>

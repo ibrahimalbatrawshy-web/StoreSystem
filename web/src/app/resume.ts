@@ -11,6 +11,7 @@ export type Draft = {
   lowOnly: boolean;
   buyer: number | null;
   card?: boolean;
+  split?: string | null;
   paid: string;
   due: string;
   quantities: Record<string, number>;

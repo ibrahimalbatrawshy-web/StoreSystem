@@ -1,5 +1,7 @@
 # SystemStore
 
+[نشر الديمو العام وتحديثه](docs/DEPLOY_AR.md) · Build the root Dockerfile for the isolated demo. Use one replica behind HTTPS with health path `/api/health`. Never attach a store database.
+
 [التشغيل بالعربي](docs/RUN_AR.md) · [Web demo](#run-the-web-demo) · [Windows app](#run-the-windows-app) · [Tests](#build-and-test) · [Roadmap](docs/WEB_ROADMAP_AR.md) · [قائمة النواقص](docs/WEB_ROADMAP_AR.md#delivery)
 
 SystemStore is a supermarket point-of-sale and inventory system built by [Ibrahim Al-Batrawshy](https://www.linkedin.com/in/ibrahimal-batrawshy/). Two years working in a supermarket inspired the workflows, from deciding whether a returned item goes back on the shelf to tracking how much a customer still owes.
@@ -66,11 +68,13 @@ Supplier balances in the web demo are manual entries. Recording one leaves inven
 
 On Windows, install the demo prerequisites plus SQL Server Express and `sqlcmd`. From the project root run `.\Start-LocalStore.ps1`. The launcher uses Windows authentication and defaults to `.\SQLEXPRESS03`. Pass `-Server '.\SQLEXPRESS'` to select a different local instance. It creates the dedicated database if missing and starts the API on port 5207 and the [local storefront](http://127.0.0.6:3027) on port 3027. The launcher prints both process IDs. Stop those processes before rebuilding or running the launcher again.
 
-On first launch, copy the code from the local file path printed by the launcher, then set the manager and cashier passwords. Keep the code private. It changes on restart until setup succeeds. Add a product and open a shift with the actual drawer balance. Separate browser profiles can sign in as different employees on one API instance. Each employee has one active eight-hour sign-in. Signing in again replaces that employee's previous ticket. Restarting the API requires signing in again. There is still one shared cash drawer and shift. Concurrent sales against the same revision cannot both commit. Refresh and review the basket after a conflict.
+On first launch, copy the code from the local file path printed by the launcher, then set the manager and cashier passwords. Keep the code private. It changes on restart until setup succeeds. Add a product and open a shift with the actual drawer balance. Separate browser profiles can sign in as different employees on one API instance. Each employee has one active eight-hour sign-in. Signing in again replaces that employee's previous ticket. Restarting the API requires signing in again. Managers open a separate drawer for each cashier. The main drawer handles management transactions. Concurrent sales against the same revision cannot both commit. Refresh and review the basket after a conflict.
 
-**Back up an existing SystemStoreWeb database before starting the new API.** Startup automatically migrates format 1 to format 2 in a transaction, checking product, invoice, line and net sales values before commit. Earlier API versions cannot read format 2. For rollback use the matching backup and API together.
+**Back up an existing SystemStoreWeb database before starting the new API.** Startup migrates formats 1 and 2 to 3 in one transaction and checks the reconstructed state before committing. Keep the previous database backup and matching API together for rollback. Check weighed items after upgrading from format 2 because earlier rounding cannot be reversed.
 
-The local SQL store now persists products, invoices and historical lines in `dbo.WebProducts`, `dbo.WebInvoices` and `dbo.WebInvoiceLines`. Remaining records and credentials in `dbo.WebStore` and append-only events in `dbo.WebAudit` commit with those rows. The API still serves full snapshots. Paging, separate registers and synchronization with Windows remain future work. Keep the host local and restrict database and build folder access. The SQL connection is set on the API only through `STORE_WEB_SQL`. A separate Next.js build uses `NEXT_PUBLIC_STORE_MODE=sql`. The demo reset endpoint is absent from this API.
+The SQL store uses relational tables for inventory, invoices, accounts, purchases, counts, cash, held baskets, employees and audit records. Invoice history uses server-side paging. Other histories use client-side pages. Only the API needs `STORE_WEB_SQL`. Build Next.js separately with `NEXT_PUBLIC_STORE_MODE=sql`. This API has no demo reset endpoint.
+
+Windows runs standalone by default. With WebView2 installed, use `StoreManagement.Desktop.exe --shared` to open the same web store inside Windows. This mode does not copy or synchronize the standalone database. See the [network and setup guide](docs/RUN_AR.md).
 
 To test persistence before starting the local store, run the following in a separate PowerShell window. The test creates and drops its own uniquely named database and restarts its own API. It requires free ports 5207 and 3027 and permission to create databases.
 

@@ -38,8 +38,16 @@ public partial class MainWindow : Window
             new BusinessWindow(_reports) { Owner = this }.ShowDialog();
     }
 
-    public MainWindow(StaffService staff, BusinessReportService reports)
+    private readonly ControlService control;
+    private void Control_Click(object sender,RoutedEventArgs e)
     {
+        if(DataContext is MainViewModel {IsManager:true} && !AsyncRelayCommand.IsBusy)
+            new ControlWindow(control,_staff){Owner=this}.ShowDialog();
+    }
+
+    public MainWindow(StaffService staff, BusinessReportService reports,ControlService service)
+    {
+        control=service;
         _reports = reports;
         _staff = staff;
         InitializeComponent();

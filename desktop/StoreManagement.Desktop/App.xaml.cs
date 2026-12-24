@@ -76,6 +76,7 @@ public partial class App : Application
         // Application Services
         services.AddScoped<AuthorizationService>();
         services.AddScoped<StaffService>();
+        services.AddScoped<ControlService>();
         services.AddScoped<BusinessReportService>();
         services.AddScoped<IAuthorizationService>(s => s.GetRequiredService<AuthorizationService>());
         services.AddScoped<IProductService, ProductService>();
@@ -107,7 +108,7 @@ public partial class App : Application
             if (login.ShowDialog() != true) break;
 
             var window = new MainWindow(scope.ServiceProvider.GetRequiredService<StaffService>(),
-                scope.ServiceProvider.GetRequiredService<BusinessReportService>())
+                scope.ServiceProvider.GetRequiredService<BusinessReportService>(),scope.ServiceProvider.GetRequiredService<ControlService>())
                 { DataContext = scope.ServiceProvider.GetRequiredService<MainViewModel>() };
             MainWindow = window;
             window.ShowDialog();

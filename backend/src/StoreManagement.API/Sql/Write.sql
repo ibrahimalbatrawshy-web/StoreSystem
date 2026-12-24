@@ -32,9 +32,15 @@ SELECT @offset+CONVERT(int,j.[key])+1 AS Id,s.* INTO #Purchases FROM OPENJSON(@p
     WITH (SupplierId int,Reference nvarchar(60),CreatedAt datetimeoffset(7),Total decimal(19,2),
         Paid decimal(19,2),Due date,Lines nvarchar(max) AS JSON) s;
 INSERT dbo.WebPurchases SELECT Id,SupplierId,Reference,CreatedAt,Total,Paid,Due FROM #Purchases;
-INSERT dbo.WebPurchaseLines SELECT p.Id,j.[key],l.Sku,l.[Name],l.Unit,l.Quantity,l.Cost
+INSERT dbo.WebPurchaseLines SELECT p.Id,j.[key],l.Sku,l.[Name],l.Unit,l.Quantity,l.Cost,l.Pack,l.Batch,l.Expiry,l.Remaining
     FROM #Purchases p CROSS APPLY OPENJSON(p.Lines) j CROSS APPLY OPENJSON(j.value)
-    WITH (Sku nvarchar(64),[Name] nvarchar(100),Unit nvarchar(20),Quantity int,Cost decimal(19,2)) l;
+    WITH (Sku nvarchar(64),[Name] nvarchar(100),Unit nvarchar(20),Quantity int,Cost decimal(19,2),
+        Pack int,Batch nvarchar(50),Expiry date,Remaining decimal(18,3)) l;
+UPDATE l SET Remaining=c.Remaining FROM dbo.WebPurchaseLines l
+    JOIN OPENJSON(@lotChanges) WITH(PurchaseId int,Position int,Remaining decimal(18,3)) c
+    ON l.PurchaseId=c.PurchaseId AND l.Position=c.Position;
+INSERT dbo.WebStockExits SELECT * FROM OPENJSON(@exits) WITH(Number int,[At] datetimeoffset(7),ExitKind varchar(16),
+    Sku nvarchar(64),Quantity decimal(18,3),[Value] decimal(19,2),PurchaseNumber int,Note nvarchar(120),Cash decimal(19,2));
 SELECT * INTO #Counts FROM OPENJSON(@counts) WITH(Number int,[At] datetimeoffset(7),Reason nvarchar(160),Lines nvarchar(max) AS JSON);
 INSERT dbo.WebCounts SELECT Number,[At],Reason FROM #Counts;
 INSERT dbo.WebCountLines SELECT c.Number,j.[key],l.Sku,l.[Name],l.Unit,l.[Before],l.Counted

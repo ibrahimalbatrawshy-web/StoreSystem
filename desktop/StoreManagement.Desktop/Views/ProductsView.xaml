@@ -17,6 +17,7 @@
                         <TextBlock Text="{Binding [NewProduct], Source={x:Static loc:Loc.Instance}}"/>
                     </StackPanel>
                 </Button>
+                <Button Style="{StaticResource D365CommandButton}" Content="{Binding OfferLabel}" Click="EditOffer"/>
                 <Button Style="{StaticResource D365CommandButton}" Command="{Binding RefreshCommand}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -50,7 +51,7 @@
                     <Border Style="{StaticResource StoreBadge}" Margin="10,0,0,0"><TextBlock Text="{Binding Products.Count}"/></Border>
                 </StackPanel>
                 <Grid>
-                    <DataGrid Style="{StaticResource StoreDetailGrid}" ItemsSource="{Binding Products}">
+                    <DataGrid x:Name="ProductGrid" Style="{StaticResource StoreDetailGrid}" ItemsSource="{Binding Products}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{Binding [ColSku], Source={x:Static loc:Loc.Instance}}" Binding="{Binding SKU}" Width="110" ElementStyle="{StaticResource StoreGridText}"/>
                             <DataGridTextColumn Header="{Binding [Name], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Name}" Width="*" MinWidth="120" ElementStyle="{StaticResource StoreGridText}"/>

@@ -22,6 +22,7 @@ public sealed class SalesHistoryViewModel : ViewModelBase
     private InvoiceHistoryRow? _selected;
     private InvoiceHistoryRow? _openInvoice;
     private InvoiceReturnRequest? _pendingReturn;
+    private decimal? _remainingCash;
     private decimal _outstanding;
     private bool _busy;
     private bool _hasMore;
@@ -114,6 +115,7 @@ public sealed class SalesHistoryViewModel : ViewModelBase
     private void ShowDetails(InvoiceHistoryRow invoice, InvoiceReturns details)
     {
         _outstanding = details.Outstanding;
+        _remainingCash = details.RemainingCash;
         ClearLines();
         Returns.Clear();
         foreach (var line in details.Lines)
@@ -174,15 +176,19 @@ public sealed class SalesHistoryViewModel : ViewModelBase
         if (items.Length == 0) return;
 
         var reduction = Math.Min(_outstanding, EstimatedRefund);
+        var cash=Math.Min(EstimatedRefund-reduction,_remainingCash??decimal.MaxValue);
         var prompt = string.Format(CultureInfo.CurrentCulture, Loc.Instance["ReturnConfirm"],
-            invoice.Invoice.Number, EstimatedRefund, reduction, EstimatedRefund - reduction);
+            invoice.Invoice.Number, EstimatedRefund, reduction, cash);
+        if (_remainingCash.HasValue)
+            prompt = Loc.Instance.IsArabic ? $"تأكيد رد {cash:N2} نقدًا و{EstimatedRefund-cash:N2} على جهاز البطاقة الخارجي؟" :
+                $"Confirm {cash:N2} cash and {EstimatedRefund-cash:N2} refunded on the external terminal?";
         var owner = Application.Current.MainWindow;
         if (MessageBox.Show(owner, prompt, Loc.Instance["PostReturn"], MessageBoxButton.YesNo,
                 MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
         if (_pendingReturn is not { } previous || previous.InvoiceId != invoice.Invoice.Id
-            || previous.ExpectedRefund != EstimatedRefund || previous.ExpectedDebtReduction != reduction || !previous.Items.SequenceEqual(items))
-            _pendingReturn = new InvoiceReturnRequest(invoice.Invoice.Id, Guid.NewGuid(), items, EstimatedRefund, reduction);
+            || previous.ExpectedCash != cash || previous.ExpectedRefund != EstimatedRefund || previous.ExpectedDebtReduction != reduction || !previous.Items.SequenceEqual(items))
+            _pendingReturn = new InvoiceReturnRequest(invoice.Invoice.Id, Guid.NewGuid(), items, EstimatedRefund, reduction,cash);
 
         var result = await _history.PostReturnAsync(_pendingReturn);
         if (result.IsFailure)

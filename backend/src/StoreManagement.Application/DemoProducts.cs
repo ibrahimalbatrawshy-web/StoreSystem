@@ -1,8 +1,10 @@
+using StoreManagement.Domain.Catalog;
+
 namespace StoreManagement.Application;
 
 public record ProductCommand(Guid Version, string Operation, string? Sku = null,
     string? Name = null, string? Category = null, string? Barcode = null,
-    decimal? Price = null, string? Unit = null, decimal? OpeningStock = null, decimal? OpeningCost = null);
+    decimal? Price = null, string? Unit = null, decimal? OpeningStock = null, decimal? OpeningCost = null, SellingPlan? Plan = null, string[]? Aliases = null);
 
 public sealed partial class DemoStore
 {
@@ -21,7 +23,7 @@ public sealed partial class DemoStore
             if (command.Operation is "archive" or "restore")
             {
                 var archive = command.Operation == "archive";
-                if (current is null || current.Archived == archive) return null;
+                if (current is null || current.Archived == archive || (archive && state.Operations.Stock.Any(b=>b.Sku==current.Sku))) return null;
                 next = current with { Archived = archive };
             }
             else
@@ -36,6 +38,14 @@ public sealed partial class DemoStore
                     || command.Price is not decimal price || price is <= 0 or > 1000000
                     || decimal.Round(price, 2) != price) return null;
 
+                var plan = command.Plan ?? current?.Plan;
+                var aliases = command.Aliases ?? current?.Aliases ?? [];
+                if (plan?.Valid(price) == false || aliases.Length > 20 ||
+                    aliases.Any(c => c is not { Length: >= 6 and <= 20 } || !c.All(char.IsAsciiDigit))) return null;
+                var codes = aliases.Append(barcode).ToHashSet();
+                if (codes.Count != aliases.Length + 1 || items.Any(i => i.Sku != command.Sku &&
+                    (codes.Contains(i.Barcode) || i.Aliases?.Any(codes.Contains) == true))) return null;
+
                 if (command.Operation == "create" && command.Sku is null)
                 {
                     if (items.Length >= (state.DemoOpening == 0m ? 100000 : 1000) || command.Unit is not ("PCS" or "KG")
@@ -49,6 +59,7 @@ public sealed partial class DemoStore
                     next = current with { Name = name, Category = category, Barcode = barcode, Price = price,
                         OpeningCost = command.OpeningCost ?? current.OpeningCost };
                 else return null;
+                next = next with { Plan = plan, Aliases = aliases.Length == 0 ? null : aliases.ToArray() };
             }
 
             // Never mutate the shared seed or a snapshot returned to another request.

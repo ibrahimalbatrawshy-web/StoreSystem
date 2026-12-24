@@ -359,7 +359,7 @@ export function Inventory({
       (i) =>
         i.archived === archived &&
         (!lowOnly || low(i)) &&
-        [i.name, i.sku, i.barcode, i.category].some((v) =>
+        [i.name, i.sku, i.barcode, ...(i.aliases ?? []), i.category].some((v) =>
           v.toLowerCase().includes(text.trim().toLowerCase()),
         ),
     )

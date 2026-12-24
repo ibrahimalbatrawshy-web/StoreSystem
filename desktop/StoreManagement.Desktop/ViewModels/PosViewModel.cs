@@ -129,6 +129,18 @@ public sealed class PosViewModel : ViewModelBase
     }
 
     public bool IsCreditPayment => SelectedPaymentMethod?.MethodType == PaymentMethodType.CustomerCredit;
+    private string _cardText="";
+    public string SplitLabel => Loc.Instance.IsArabic ? "جزء بالبطاقة (اختياري)" : "Card portion (optional)";
+    public string CardText
+    {
+        get => _cardText;
+        set { if(SetProperty(ref _cardText,value)) OnPropertyChanged(nameof(CashPreview)); }
+    }
+    private decimal CardPart => string.IsNullOrWhiteSpace(CardText) ? 0 :
+        decimal.TryParse(CardText, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.CurrentCulture,out var n) && n>0 ? n : -1;
+    public string CashPreview => CardPart==0 ? "" : CardPart>0 && CardPart<GrandTotal && decimal.Round(CardPart,2)==CardPart ?
+        (Loc.Instance.IsArabic ? $"المطلوب نقدًا {GrandTotal-CardPart:N2}" : $"Cash due {GrandTotal-CardPart:N2}") :
+        (Loc.Instance.IsArabic ? "راجع مبلغ البطاقة" : "Check card amount");
     public bool IsCashPayment => SelectedPaymentMethod?.MethodType == PaymentMethodType.Cash;
     public PostedSaleDto? LastPostedSale => _lastPostedSale;
     public bool HasRegisteredCustomerSelected => SelectedCustomer is { IsWalkIn: false };
@@ -224,13 +236,14 @@ public sealed class PosViewModel : ViewModelBase
                 QuickCatalog.Add(new PosCatalogItem(
                     p.Id, p.BaseProductUnitId, p.SKU,
                     isAr ? (p.NameAr ?? p.Name) : p.Name,
-                    p.BaseUnitName, p.DefaultRetailPrice));
+                    p.BaseUnitName, p.DefaultRetailPrice,p.Plan));
             }
         }
     }
 
     private void OnPaymentMethodChanged()
     {
+        CardText="";
         DepositText = "";
         if (IsCreditPayment)
         {
@@ -300,7 +313,7 @@ public sealed class PosViewModel : ViewModelBase
             AddCatalogItem(new PosCatalogItem(
                 p.Id, p.BaseProductUnitId, p.SKU,
                 Loc.Instance.IsArabic ? (p.NameAr ?? p.Name) : p.Name,
-                p.BaseUnitName, p.DefaultRetailPrice));
+                p.BaseUnitName, p.DefaultRetailPrice,p.Plan));
             SearchText = string.Empty;
             return;
         }
@@ -312,7 +325,7 @@ public sealed class PosViewModel : ViewModelBase
     public void AddCatalogItem(PosCatalogItem item)
     {
         var addRes = _cartService.AddOrIncrement(new CartItemDto(
-            item.ProductId, item.ProductUnitId, item.SKU, item.Name, item.UnitName, 1m, item.UnitPrice));
+            item.ProductId, item.ProductUnitId, item.SKU, item.Name, item.UnitName, 1m, item.UnitPrice) { Plan=item.Plan, Retail=item.UnitPrice });
 
         if (addRes.IsFailure)
         {
@@ -334,8 +347,10 @@ public sealed class PosViewModel : ViewModelBase
         foreach (var item in _cartService.Items)
         {
             var line = new PosCartLine(item.ProductId, item.ProductUnitId, item.SKU, item.ProductName, item.UnitName, item.Quantity, item.UnitPrice);
-            line.PropertyChanged += (_, _) =>
+            line.PropertyChanged += (_, e) =>
             {
+                if(e.PropertyName != nameof(line.Quantity)) return;
+                line.UnitPrice=item.Reprice(line.Quantity).UnitPrice;
                 _cartService.UpdateQuantity(line.ProductUnitId, line.Quantity);
                 RecalculateTotals();
             };
@@ -371,6 +386,8 @@ public sealed class PosViewModel : ViewModelBase
 
     private void RecalculateTotals()
     {
+        if (_cartService.Items.Count==0) CardText="";
+        OnPropertyChanged(nameof(CashPreview));
         OnPropertyChanged(nameof(Subtotal));
         OnPropertyChanged(nameof(GrandTotal));
         if (!IsCreditPayment) TenderAmount = GrandTotal;
@@ -399,6 +416,19 @@ public sealed class PosViewModel : ViewModelBase
             StatusMessage = Loc.Instance["InvalidDeposit"];
             return;
         }
+        var split = IsManager && IsCashPayment ? CardPart : 0;
+        if (split != 0)
+        {
+            if (split<=0 || split>=GrandTotal || decimal.Round(split,2)!=split || TenderAmount!=GrandTotal)
+            {
+                HasError=true;
+                StatusMessage=Loc.Instance.IsArabic ? "راجع مبلغ البطاقة. المدفوع لازم يساوي إجمالي الفاتورة." : "Check the card portion. Total tender must equal the invoice.";
+                return;
+            }
+            if (System.Windows.MessageBox.Show(Loc.Instance.IsArabic ? $"تم دفع {split:N2} على الجهاز واستلام {GrandTotal-split:N2} نقدًا؟" :
+                $"Confirmed {split:N2} on terminal and {GrandTotal-split:N2} cash?",SplitLabel,System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question,System.Windows.MessageBoxResult.No)!=System.Windows.MessageBoxResult.Yes) return;
+        }
         var val = _cartService.ValidateForCheckout(
             IsCreditPayment,
             customerId,
@@ -416,7 +446,7 @@ public sealed class PosViewModel : ViewModelBase
             _cartService.Items.ToArray(),
             SelectedPaymentMethod.Id,
             TenderAmount,
-            customerId));
+            customerId,CardPart:split));
 
         if (postRes.IsFailure)
         {
@@ -428,7 +458,8 @@ public sealed class PosViewModel : ViewModelBase
                 RequestShift();
                 return;
             }
-            StatusMessage = postRes.Error ?? "Failed to post sale.";
+            StatusMessage = postRes.ErrorCode=="INVALID_PRICE" && Loc.Instance.IsArabic
+                ? "السعر اتغير. راجع الأصناف وأضفها للسلة من جديد." : postRes.Error ?? "Failed to post sale.";
             return;
         }
 
@@ -567,7 +598,10 @@ public sealed class PosCartLine : ViewModelBase
     public decimal LineTotal => decimal.Round(Quantity * UnitPrice, 2);
 }
 
-public sealed record PosCatalogItem(long ProductId, long ProductUnitId, string SKU, string Name, string UnitName, decimal UnitPrice);
+public sealed record PosCatalogItem(long ProductId, long ProductUnitId, string SKU, string Name, string UnitName, decimal UnitPrice, Domain.Catalog.SellingPlan? Plan = null)
+{
+    public decimal DisplayPrice => Plan?.Price(UnitPrice,1,Domain.Catalog.SellingPlan.Today) ?? UnitPrice;
+}
 public sealed record CustomerOption(
     long Id,
     string Code,

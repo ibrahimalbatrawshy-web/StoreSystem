@@ -10,7 +10,7 @@ using StoreManagement.Persistence.Common.Exceptions;
 
 namespace StoreManagement.Persistence.Application.Services;
 
-public sealed class ProductService : IProductService
+public sealed partial class ProductService : IProductService
 {
     private readonly IAuthorizationService _auth;
     private readonly IDbContextFactory<StoreDbContext> _dbFactory;
@@ -41,7 +41,7 @@ public sealed class ProductService : IProductService
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
-                query = query.Where(x => x.SKU.Contains(term) || x.Name.Contains(term) || (x.NameAr != null && x.NameAr.Contains(term)));
+                query = query.Where(x => x.ProductUnits.Any(u => u.Barcodes.Any(b => b.Barcode.Contains(term))) || x.SKU.Contains(term) || x.Name.Contains(term) || (x.NameAr != null && x.NameAr.Contains(term)));
             }
 
             query = query.OrderBy(x => x.Name).ThenBy(x => x.Id);
@@ -56,6 +56,7 @@ public sealed class ProductService : IProductService
                 .Select(g => new { ProductId = g.Key, Total = g.Sum(x => x.QuantityBase) })
                 .ToDictionaryAsync(x => x.ProductId, x => x.Total);
 
+            var plans = await PlansAsync(db, rows.SelectMany(p => p.ProductUnits).Select(u => u.Id).ToArray());
             var result = rows.Select(p =>
             {
                 var basePu = p.ProductUnits.FirstOrDefault(x => x.IsBaseUnit) ?? p.ProductUnits.FirstOrDefault();
@@ -73,7 +74,7 @@ public sealed class ProductService : IProductService
                     _auth.IsInRole(AppRole.Manager) ? basePu?.DefaultPurchasePrice ?? 0m : 0m,
                     basePu?.DefaultRetailPrice ?? 0m,
                     onHand,
-                    p.IsActive);
+                    p.IsActive, plans.GetValueOrDefault(basePu?.Id ?? 0));
             }).ToList();
 
             return Result.Success<IReadOnlyList<ProductDto>>(result);
@@ -173,7 +174,7 @@ public sealed class ProductService : IProductService
                 _auth.IsInRole(AppRole.Manager) ? pu.DefaultPurchasePrice ?? 0m : 0m,
                 pu.DefaultRetailPrice ?? 0m,
                 onHand,
-                pu.Product.IsActive));
+                pu.Product.IsActive, (await PlansAsync(db,[pu.Id])).GetValueOrDefault(pu.Id)));
         }
         catch (Exception ex)
         {
@@ -239,7 +240,7 @@ public sealed class ProductService : IProductService
             await using var db = await _dbFactory.CreateDbContextAsync();
 
             var skuTrimmed = request.SKU.Trim();
-            if (await db.Products.AnyAsync(p => p.SKU == skuTrimmed))
+            if (await db.Products.AnyAsync(p => p.SKU == skuTrimmed) || await db.ProductBarcodes.AnyAsync(b => b.Barcode == skuTrimmed))
                 return Result.Failure<long>($"SKU '{skuTrimmed}' already exists.", "DUPLICATE_SKU");
 
             var category = await db.Categories.FirstOrDefaultAsync(x => x.Id == request.CategoryId);

@@ -1,4 +1,4 @@
-name: Windows build and tests
+name: SystemStore release checks
 
 on:
   push:
@@ -14,10 +14,10 @@ jobs:
     env:
       STOREMANAGEMENT_TEST_SQLSERVER: 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v6.1.0
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
       - name: Start SQL Server LocalDB
@@ -38,3 +38,49 @@ jobs:
         run: dotnet build SystemStore.slnx -c Release --no-restore
       - name: Test
         run: dotnet test SystemStore.slnx -c Release --no-build --no-restore --logger "console;verbosity=normal"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: Browser tests
+        working-directory: web
+        env:
+          NEXT_PUBLIC_STORE_MODE: demo
+        run: |
+          npm run build
+          if ($LASTEXITCODE) { exit 1 }
+          npm test -- --workers=2 --reporter=line
+      - name: SQL store migration, restart and isolation
+        working-directory: web
+        env:
+          NEXT_PUBLIC_STORE_MODE: sql
+          TEST_SQL_INSTANCE: '(localdb)\MSSQLLocalDB'
+          DEMO_PREVIEW: '1'
+          DEMO_API_PORT: '5207'
+          PORT: '3027'
+        run: |
+          dotnet build ../backend/src/StoreManagement.API -c WebStoreTest
+          if ($LASTEXITCODE) { exit 1 }
+          npm run build
+          if ($LASTEXITCODE) { exit 1 }
+          node scripts/test-local-store.mjs
+
+  demo-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker build -t systemstore-demo:check .
+      - run: docker run --name demo -d -p 127.0.0.1:3000:3000 systemstore-demo:check
+      - run: node deploy/smoke.mjs
+      - if: failure()
+        run: docker logs demo
+      - if: always()
+        run: docker rm -f demo || true

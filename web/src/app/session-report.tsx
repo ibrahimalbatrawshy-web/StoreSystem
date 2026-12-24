@@ -43,6 +43,7 @@ function forPeriod(data: Snapshot, key: string): Snapshot {
       ? summary.periods.reduce((n, p) => n + p.receipts, 0)
       : invoices.length,
     purchases: data.purchases.filter((p) => includes(p.createdAt)),
+    exits: (data.exits ?? []).filter((e) => includes(e.at)),
     shifts: data.shifts.map((s) => ({
       ...s,
       movements: s.movements.filter((m) => includes(m.at)),
@@ -177,6 +178,14 @@ function summarize(data: Snapshot) {
     unknownDamage,
     expenses,
     purchased,
+    writeOffs: (data.exits ?? []).reduce(
+      (s, e) => (e.exitKind === "supplier" ? s : s + cents(e.value)),
+      0,
+    ),
+    supplierReturns: (data.exits ?? []).reduce(
+      (s, e) => (e.exitKind === "supplier" ? s + cents(e.value) : s),
+      0,
+    ),
     ranked,
     need,
     debts,
@@ -199,6 +208,7 @@ export function SessionReport({
         ...(data.summary?.periods.map((p) => p.period) ?? []),
         ...data.invoices.map((i) => period(i.createdAt)),
         ...data.purchases.map((p) => period(p.createdAt)),
+        ...(data.exits ?? []).map((e) => period(e.at)),
         ...data.shifts.flatMap((s) => s.movements.map((m) => period(m.at))),
       ].map((p) => p.slice(0, 4)),
     ),
@@ -212,20 +222,46 @@ export function SessionReport({
   );
   const s = summarize(selected);
   const cardSales = selected.summary
-    ? selected.summary.lines.reduce(
-        (sum, l) =>
-          l.card ? sum + cents(l.price) * (l.quantity - l.returned) : sum,
-        0,
-      )
+    ? selected.summary.periods.some((p) => p.cardNet != null)
+      ? selected.summary.periods.reduce((n, p) => n + cents(p.cardNet ?? 0), 0)
+      : selected.summary.lines.reduce(
+          (sum, l) =>
+            l.card ? sum + cents(l.price) * (l.quantity - l.returned) : sum,
+          0,
+        )
     : selected.invoices.reduce(
         (amount, i) =>
-          i.card ? amount + cents(i.total) - cents(i.refunded) : amount,
+          i.card
+            ? amount +
+              Math.min(
+                cents(i.cardPart || i.total),
+                cents(i.total) - cents(i.refunded),
+              )
+            : amount,
         0,
       );
   const [all, expand] = useState(false);
   const [stock, expandStock] = useState(false);
   const incomplete = s.unknownRevenue > 0 || s.unknownDamage > 0;
-  const profit = s.net - s.unknownRevenue - s.cost - s.damage;
+  const tax = selected.summary
+    ? selected.summary.periods.reduce((n, p) => n + cents(p.tax ?? 0), 0)
+    : selected.invoices.reduce((n, i) => n + cents(i.tax ?? 0), 0);
+  const knownTax = selected.summary
+    ? selected.summary.periods.reduce((n, p) => n + cents(p.knownTax ?? 0), 0)
+    : selected.invoices.reduce((n, i) => {
+        const known = i.lines.reduce(
+          (sum, l) =>
+            sum +
+            (l.unitCost == null
+              ? 0
+              : cents(l.price) * (l.quantity - l.returned)),
+          0,
+        );
+        const rate = cents(i.profile?.rate ?? 0);
+        return n + Math.round((known * rate) / (10000 + rate));
+      }, 0);
+  const profit =
+    s.net - knownTax - s.unknownRevenue - s.cost - s.damage - s.writeOffs;
   return (
     <div className="reports live-report">
       <section className="panel">
@@ -346,11 +382,14 @@ export function SessionReport({
             [
               [tr("إجمالي البيع", "Gross sales"), s.gross],
               [tr("قيمة المرتجعات", "Returns"), s.refunds],
+              [tr("الضريبة المشمولة", "Included sales tax"), tax],
               [tr("تكلفة المباع المعروفة", "Known cost of goods sold"), s.cost],
               [
                 tr("تكلفة التالف المعروفة", "Known cost of damaged items"),
                 s.damage,
               ],
+              [tr("هالك المخزون", "Inventory write-offs"), s.writeOffs],
+              [tr("مرتجعات الموردين", "Supplier returns"), s.supplierReturns],
               [tr("مصروفات الورديات", "Shift expenses"), s.expenses],
             ] as const
           ).map(([name, value]) => (
@@ -452,7 +491,12 @@ export function SessionReport({
                   tr(" • تالف ", " • Damaged ") + r.damaged} •{" "}
                 {r.missing
                   ? tr("التكلفة غير مكتملة", "Incomplete costs")
-                  : tr("الربح قبل المصروفات ", "Profit before expenses ") +
+                  : (tax
+                      ? tr(
+                          "الفارق قبل الضريبة والمصروفات ",
+                          "Margin before tax and expenses ",
+                        )
+                      : tr("الربح قبل المصروفات ", "Profit before expenses ")) +
                     egp(r.revenue - r.cost)}
               </small>
             </div>

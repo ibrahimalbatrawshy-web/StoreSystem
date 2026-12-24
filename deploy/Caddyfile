@@ -1,0 +1,7 @@
+# Optional LAN proxy. Set SYSTEMSTORE_HOST to the internal DNS name.
+https://{$SYSTEMSTORE_HOST} {
+    tls internal
+    reverse_proxy 127.0.0.6:3027 {
+        header_down Set-Cookie "^(.+)$" "$1; Secure"
+    }
+}

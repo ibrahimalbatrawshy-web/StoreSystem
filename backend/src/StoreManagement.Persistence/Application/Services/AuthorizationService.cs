@@ -40,6 +40,18 @@ public sealed class AuthorizationService(IDbContextFactory<StoreDbContext> facto
             .SingleOrDefaultAsync(u => u.Id == CurrentUserId);
         if (user == null || user.PasswordHash != credential || RoleOf(user) != CurrentRole)
             throw new UnauthorizedActionException(actionName);
+        var permission = actionName switch
+        {
+            "PostSaleAsync" => "sale", "PostReturnAsync" => "return",
+            "CreateProductAsync" or "UpdateProductAsync" or "DeleteProductAsync" or "SaveOfferAsync" => "catalog",
+            "Purchase" or "CreateSupplier" => "purchase", "PostAsync" => "stock",
+            "CollectCustomerPaymentAsync" or "PaySupplierAsync" or "CreateCustomerAsync" => "accounts",
+            "PostExpenseAsync" or "OpenSessionAsync" or "CloseSessionAsync" => "cash",
+            "Transfer" => "transfer", _ => null
+        };
+        if (CurrentRole!=AppRole.Admin && permission!=null &&
+            (await ControlService.LatestAsync<Domain.Restrictions>(db,"Rules",CurrentUserId.ToString()))?.Blocked.Contains(permission)==true)
+            throw new UnauthorizedActionException(actionName);
     }
 
     internal static AppRole RoleOf(User user)
